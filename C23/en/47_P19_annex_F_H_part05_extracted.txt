@@ -1,0 +1,625 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+_DecimalN nearbyintdN(_DecimalN x);
+_DecimalNx nearbyintd Nx(_DecimalNx x);
+_FloatN rintfN(_FloatN x);
+_FloatNx rintf Nx(_FloatNx x);
+_DecimalN rintdN(_DecimalN x);
+_DecimalNx rintd Nx(_DecimalNx x);
+long int lrintf N(_FloatN x);
+long int lrintf Nx(_FloatNx x);
+long int lrintd N(_DecimalN x);
+long int lrintd Nx(_DecimalNx x);
+long long int llrintf N(_FloatN x);
+long long int llrintf Nx(_FloatNx x);
+long long int llrintd N(_DecimalN x);
+long long int llrintd Nx(_DecimalNx x);
+_FloatN roundfN(_FloatN x);
+_FloatNx roundf Nx(_FloatNx x);
+_DecimalN rounddN(_DecimalN x);
+_DecimalNx roundd Nx(_DecimalNx x);
+long int lroundf N(_FloatN x);
+long int lroundf Nx(_FloatNx x);
+long int lroundd N(_DecimalN x);
+long int lroundd Nx(_DecimalNx x);
+long long int llroundf N(_FloatN x);
+long long int llroundf Nx(_FloatNx x);
+long long int llroundd N(_DecimalN x);
+long long int llroundd Nx(_DecimalNx x);
+_FloatN roundevenfN(_FloatN x);
+_FloatNx roundevenf Nx(_FloatNx x);
+_DecimalN roundevendN(_DecimalN x);
+_DecimalNx roundevend Nx(_DecimalNx x);
+_FloatN truncfN(_FloatN x);
+_FloatNx truncf Nx(_FloatNx x);
+_DecimalN truncdN(_DecimalN x);
+_DecimalNx truncd Nx(_DecimalNx x);
+_FloatN fromfpfN(_FloatN x, int rnd, unsigned int width);
+_FloatNx fromfpf Nx(_FloatNx x, int rnd, unsigned int width);
+_DecimalN fromfpdN(_DecimalN x, int rnd, unsigned int width);
+_DecimalNx fromfpd Nx(_DecimalNx x, int rnd, unsigned int width);
+_FloatN ufromfpfN(_FloatN x, int rnd, unsigned int width);
+_FloatNx ufromfpf Nx(_FloatNx x, int rnd, unsigned int width);
+_DecimalN ufromfpdN(_DecimalN x, int rnd, unsigned int width);
+_DecimalNx ufromfpd Nx(_DecimalNx x, int rnd, unsigned int width);
+_FloatN fromfpxfN(_FloatN x, int rnd, unsigned int width);
+_FloatNx fromfpxf Nx(_FloatNx x, int rnd, unsigned int width);
+_DecimalN fromfpxdN(_DecimalN x, int rnd, unsigned int width);
+_DecimalNx fromfpxd Nx(_DecimalNx x, int rnd, unsigned int width);
+_FloatN ufromfpxfN(_FloatN x, int rnd, unsigned int width);
+_FloatNx ufromfpxf Nx(_FloatNx x, int rnd, unsigned int width);
+_DecimalN ufromfpxdN(_DecimalN x, int rnd, unsigned int width);
+_DecimalNx ufromfpxd Nx(_DecimalNx x, int rnd, unsigned int width);
+§ H.11.2 IEC 60559 interchange and extended types 569
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.12.10.2 Remainder functions
+_FloatN fmodfN(_FloatN x, _FloatN y);
+_FloatNx fmodf Nx(_FloatNx x, _FloatNx y);
+_DecimalN fmoddN(_DecimalN x, _DecimalN y);
+_DecimalNx fmodd Nx(_DecimalNx x, _DecimalNx y);
+_FloatN remainderfN(_FloatN x, _FloatN y);
+_FloatNx remainderf Nx(_FloatNx x, _FloatNx y);
+_DecimalN remainderdN(_DecimalN x, _DecimalN y);
+_DecimalNx remainderd Nx(_DecimalNx x, _DecimalNx y);
+_FloatN remquofN(_FloatN x, _FloatN y, int *quo);
+_FloatNx remquof Nx(_FloatNx x, _FloatNx y, int *quo);
+7.12.11 Manipulation functions
+_FloatN copysignfN(_FloatN x, _FloatN y);
+_FloatNx copysignf Nx(_FloatNx x, _FloatNx y);
+_DecimalN copysigndN(_DecimalN x, _DecimalN y);
+_DecimalNx copysignd Nx(_DecimalNx x, _DecimalNx y);
+_FloatN nanfN(const char *tagp);
+_FloatNx nanf Nx(const char *tagp);
+_DecimalN nandN(const char *tagp);
+_DecimalNx nand Nx(const char *tagp);
+_FloatN nextafterfN(_FloatN x, _FloatN y);
+_FloatNx nextafterf Nx(_FloatNx x, _FloatNx y);
+_DecimalN nextafterdN(_DecimalN x, _DecimalN y);
+_DecimalNx nextafterd Nx(_DecimalNx x, _DecimalNx y);
+_FloatN nextupfN(_FloatN x);
+_FloatNx nextupf Nx(_FloatNx x);
+_DecimalN nextupdN(_DecimalN x);
+_DecimalNx nextupd Nx(_DecimalNx x);
+_FloatN nextdownfN(_FloatN x);
+_FloatNx nextdownf Nx(_FloatNx x);
+_DecimalN nextdowndN(_DecimalN x);
+_DecimalNx nextdownd Nx(_DecimalNx x);
+int canonicalizef N(_FloatN * cx, const _FloatN * x);
+int canonicalizef Nx(_FloatNx * cx, const _FloatNx * x);
+int canonicalized N(_DecimalN * cx, const _DecimalN * x);
+int canonicalized Nx(_DecimalNx * cx, const _DecimalNx * x);
+7.12.12 Maximum, minimum, and positive difference functions
+_FloatN fdimfN(_FloatN x, _FloatN y);
+_FloatNx fdimf Nx(_FloatNx x, _FloatNx y);
+_DecimalN fdimdN(_DecimalN x, _DecimalN y);
+_DecimalNx fdimd Nx(_DecimalNx x, _DecimalNx y);
+_FloatN fmaximumfN(_FloatN x, _FloatN y);
+_FloatNx fmaximumf Nx(_FloatNx x, _FloatNx y);
+_DecimalN fmaximumdN(_DecimalN x, _DecimalN y);
+_DecimalNx fmaximumd Nx(_DecimalNx x, _DecimalNx y);
+_FloatN fminimumfN(_FloatN x, _FloatN y);
+_FloatNx fminimumf Nx(_FloatNx x, _FloatNx y);
+570 IEC 60559 interchange and extended types § H.11.2
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+_DecimalN fminimumdN(_DecimalN x, _DecimalN y);
+_DecimalNx fminimumd Nx(_DecimalNx x, _DecimalNx y);
+_FloatN fmaximum_magfN(_FloatN x, _FloatN y);
+_FloatNx fmaximum _magfNx(_FloatNx x, _FloatNx y);
+_DecimalN fmaximum_magdN(_DecimalN x, _DecimalN y);
+_DecimalNx fmaximum _magdNx(_DecimalNx x, _DecimalNx y);
+_FloatN fminimum_magfN(_FloatN x, _FloatN y);
+_FloatNx fminimum _magfNx(_FloatNx x, _FloatNx y);
+_DecimalN fminimum_magdN(_DecimalN x, _DecimalN y);
+_DecimalNx fminimum _magdNx(_DecimalNx x, _DecimalNx y);
+_FloatN fmaximum_numfN(_FloatN x, _FloatN y);
+_FloatNx fmaximum _numfNx(_FloatNx x, _FloatNx y);
+_DecimalN fmaximum_numdN(_DecimalN x, _DecimalN y);
+_DecimalNx fmaximum _numdNx(_DecimalNx x, _DecimalNx y);
+_FloatN fminimum_numfN(_FloatN x, _FloatN y);
+_FloatNx fminimum _numfNx(_FloatNx x, _FloatNx y);
+_DecimalN fminimum_numdN(_DecimalN x, _DecimalN y);
+_DecimalNx fminimum _numdNx(_DecimalNx x, _DecimalNx y);
+_FloatN fmaximum_mag_numfN(_FloatN x, _FloatN y);
+_FloatNx fmaximum _mag_numfNx(_FloatNx x, _FloatNx y);
+_DecimalN fmaximum_mag_numdN(_DecimalN x, _DecimalN y);
+_DecimalNx fmaximum _mag_numdNx(_DecimalNx x, _DecimalNx y);
+_FloatN fminimum_mag_numfN(_FloatN x, _FloatN y);
+_FloatNx fminimum _mag_numfNx(_FloatNx x, _FloatNx y);
+_DecimalN fminimum_mag_numdN(_DecimalN x, _DecimalN y);
+_DecimalNx fminimum _mag_numdNx(_DecimalNx x, _DecimalNx y);
+7.12.13.1 Fused multiply-add
+_FloatN fmafN(_FloatN x, _FloatN y, _FloatN z);
+_FloatNx fmaf Nx(_FloatNx x, _FloatNx y, _FloatNx z);
+_DecimalN fmadN(_DecimalN x, _DecimalN y, _DecimalN z);
+_DecimalNx fmad Nx(_DecimalNx x, _DecimalNx y, _DecimalNx z);
+7.12.14 Functions that round result to narrower type
+_FloatM fMaddfN(_FloatN x, _FloatN y); // M < N
+_FloatM fMaddfNx(_FloatNx x, _FloatNx y); // M ≤ N
+_FloatMx f MxaddfN(_FloatN x, _FloatN y); // M < N
+_FloatMx f MxaddfNx(_FloatNx x, _FloatNx y); // M < N
+_DecimalM dMadddN(_DecimalN x, _DecimalN y); // M < N
+_DecimalM dMadddNx(_DecimalNx x, _DecimalNx y); // M ≤ N
+_DecimalMx d MxadddN(_DecimalN x, _DecimalN y); // M < N
+_DecimalMx d MxadddNx(_DecimalNx x, _DecimalNx y); // M < N
+_FloatM fMsubfN(_FloatN x, _FloatN y); // M < N
+_FloatM fMsubfNx(_FloatNx x, _FloatNx y); // M ≤ N
+_FloatMx f MxsubfN(_FloatN x, _FloatN y); // M < N
+_FloatMx f MxsubfNx(_FloatNx x, _FloatNx y); // M < N
+_DecimalM dMsubdN(_DecimalN x, _DecimalN y); // M < N
+_DecimalM dMsubdNx(_DecimalNx x, _DecimalNx y); // M ≤ N
+_DecimalMx d MxsubdN(_DecimalN x, _DecimalN y); // M < N
+_DecimalMx d MxsubdNx(_DecimalNx x, _DecimalNx y); // M < N
+_FloatM fMmulfN(_FloatN x, _FloatN y); // M < N
+§ H.11.2 IEC 60559 interchange and extended types 571
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+_FloatM fMmulfNx(_FloatNx x, _FloatNx y); // M ≤ N
+_FloatMx f MxmulfN(_FloatN x, _FloatN y); // M < N
+_FloatMx f MxmulfNx(_FloatNx x, _FloatNx y); // M < N
+_DecimalM dMmuldN(_DecimalN x, _DecimalN y); // M < N
+_DecimalM dMmuldNx(_DecimalNx x, _DecimalNx y); // M ≤ N
+_DecimalMx d MxmuldN(_DecimalN x, _DecimalN y); // M < N
+_DecimalMx d MxmuldNx(_DecimalNx x, _DecimalNx y); // M < N
+_FloatM fMdivfN(_FloatN x, _FloatN y); // M < N
+_FloatM fMdivfNx(_FloatNx x, _FloatNx y); // M ≤ N
+_FloatMx f MxdivfN(_FloatN x, _FloatN y); // M < N
+_FloatMx f MxdivfNx(_FloatNx x, _FloatNx y); // M < N
+_DecimalM dMdivdN(_DecimalN x, _DecimalN y); // M < N
+_DecimalM dMdivdNx(_DecimalNx x, _DecimalNx y); // M ≤ N
+_DecimalMx d MxdivdN(_DecimalN x, _DecimalN y); // M < N
+_DecimalMx d MxdivdNx(_DecimalNx x, _DecimalNx y); // M < N
+_FloatM fMfmafN(_FloatN x, _FloatN y, _FloatN z); // M < N
+_FloatM fMfmafNx(_FloatNx x, _FloatNx y, _FloatNx z); // M ≤ N
+_FloatMx f MxfmafN(_FloatN x, _FloatN y, _FloatN z); // M < N
+_FloatMx f MxfmafNx(_FloatNx x, _FloatNx y, _FloatNx z); // M < N
+_DecimalM dMfmadN(_DecimalN x, _DecimalN y, _DecimalN z); // M < N
+_DecimalM dMfmadNx(_DecimalNx x, _DecimalNx y, _DecimalNx z); // M ≤ N
+_DecimalMx d MxfmadN(_DecimalN x, _DecimalN y, _DecimalN z); // M < N
+_DecimalMx d MxfmadNx(_DecimalNx x, _DecimalNx y, _DecimalNx z); // M < N
+_FloatM fMsqrtfN(_FloatN x); // M < N
+_FloatM fMsqrtfNx(_FloatNx x); // M ≤ N
+_FloatMx f MxsqrtfN(_FloatN x); // M < N
+_FloatMx f MxsqrtfNx(_FloatNx x); // M < N
+_DecimalM dMsqrtdN(_DecimalN x); // M < N
+_DecimalM dMsqrtdNx(_DecimalNx x); // M ≤ N
+_DecimalMx d MxsqrtdN(_DecimalN x); // M < N
+_DecimalMx d MxsqrtdNx(_DecimalNx x); // M < N
+7.12.15 Quantum and quantum exponent functions
+_DecimalN quantizedN(_DecimalN x, _DecimalN y);
+_DecimalNx quantized Nx(_DecimalNx x, _DecimalNx y);
+bool samequantumd N(_DecimalN x, _DecimalN y);
+bool samequantumd Nx(_DecimalNx x, _DecimalNx y);
+_DecimalN quantumdN(_DecimalN x);
+_DecimalNx quantumd Nx(_DecimalNx x);
+long long int llquantexpd N(_DecimalN x);
+long long int llquantexpd Nx(_DecimalNx x);
+7.12.16 Decimal re-encoding functions
+void encodedecd N(unsigned char * restrict encptr,
+const _DecimalN * restrict xptr);
+void decodedecd N(_DecimalN * restrict xptr,
+const unsigned char * restrict encptr);
+void encodebind N(unsigned char * restrict encptr,
+const _DecimalN * restrict xptr);
+void decodebind N(_DecimalN * restrict xptr,
+const unsigned char * restrict encptr);
+F.10.12 Total order functions
+572 IEC 60559 interchange and extended types § H.11.2
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+int totalorderf N(const _FloatN *x, const _FloatN *y);
+int totalorderf Nx(const _FloatNx *x, const _FloatNx *y);
+int totalorderd N(const _DecimalN *x, const _DecimalN *y);
+int totalorderd Nx(const _DecimalNx *x, const _DecimalNx *y);
+int totalordermagf N(const _FloatN *x, const _FloatN *y);
+int totalordermagf Nx(const _FloatNx *x, const _FloatNx *y);
+int totalordermagd N(const _DecimalN *x, const _DecimalN *y);
+int totalordermagd Nx(const _DecimalNx *x, const _DecimalNx *y);
+F.10.13 Payload functions
+_FloatN getpayloadfN(const _FloatN *x);
+_FloatNx getpayloadf Nx(const _FloatNx *x);
+_DecimalN getpayloaddN(const _DecimalN *x);
+_DecimalNx getpayloadd Nx(const _DecimalNx *x);
+int setpayloadf N(_FloatN *res, _FloatN pl);
+int setpayloadf Nx(_FloatNx *res, _FloatNx pl);
+int setpayloadd N(_DecimalN *res, _DecimalN pl);
+int setpayloadd Nx(_DecimalNx *res, _DecimalNx pl);
+int setpayloadsigf N(_FloatN *res, _FloatN pl);
+int setpayloadsigf Nx(_FloatNx *res, _FloatNx pl);
+int setpayloadsigd N(_DecimalN *res, _DecimalN pl);
+int setpayloadsigd Nx(_DecimalNx *res, _DecimalNx pl);
+2 The specification of the frexp functions (7.12.6.7) applies to the functions for binary floating types
+like those for standard floating types: the exponent is an integral power of 2 and, when applicable,
+value equals x × 2*exp .
+3 The specification of the ldexp functions (7.12.6.9) applies to the functions for binary floating types
+like those for standard floating types: they return x × 2exp.
+4 The specification of the logb functions (7.12.6.17) applies to binary floating types, with b = 2.
+5 The specification of the scalbn and scalbln functions (7.12.6.19) applies to binary floating types,
+with b = 2.
+H.11.3 Encoding conversion functions
+1 This subclause introduces<math.h> functions that, together with the numerical conversion functions
+for encodings in H.12, support the non-arithmetic interchange formats specified by IEC 60559.
+Support for these formats is an optional feature of this annex. Implementations that do not support
+non-arithmetic interchange formats need not declare the functions in this subclause.
+2 Non-arithmetic interchange formats are not associated with floating types. Arrays of element
+type unsigned char are used as parameters for conversion functions, to represent encodings in
+interchange formats that might be non-arithmetic formats.
+H.11.3.1 Encode and decode functions
+1 This subclause specifies functions to map representations in binary floating types to and from
+encodings in unsigned char arrays.
+H.11.3.1.1 The encodefN functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_TYPES_EXT__
+#include <math.h>
+void encodef N(unsigned char encptr[restrict static N/8],
+const _FloatN * restrict xptr);
+§ H.11.3.1.1 IEC 60559 interchange and extended types 573
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The encodefN functions convert *xptr into an IEC 60559 binaryN encoding and store the resulting
+encoding as an N/8 element array, with 8 bits per array element, in the object pointed to by encptr.
+The order of bytes in the array is implementation-defined. These functions preserve the value of
+*xptr and raise no floating-point exceptions. If *xptr is non-canonical, these functions may or may
+not produce a canonical encoding.
+Returns
+3 The encodefN functions return no value.
+H.11.3.1.2 The decodefN functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_TYPES_EXT__
+#include <math.h>
+void decodef N(_FloatN * restrict xptr,
+const unsigned char encptr[restrict static N/8]);
+Description
+2 The decodefN functions interpret the N/8 element array pointed to by encptr as an IEC 60559
+binaryN encoding, with 8 bits per array element. The order of bytes in the array is implementation-
+defined. These functions convert the given encoding into a representation in the type _FloatN, and
+store the result in the object pointed to by xptr. These functions preserve the encoded value and
+raise no floating-point exceptions. If the encoding is non-canonical, these functions may or may not
+produce a canonical representation.
+Returns
+3 The decodefN functions return no value.
+4 See EXAMPLE in H.11.3.2.1.
+H.11.3.2 Encoding-to-encoding conversion functions
+1 An implementation shall declare an fMencfN function for each M and N equal to the width of
+a supported IEC 60559 arithmetic or non-arithmetic binary interchange format, M ̸= N. An
+implementation shall provide both dMencdecdN and dMencbindNfunctions for each M and N equal
+to the width of a supported IEC 60559 arithmetic or non-arithmetic decimal interchange format,
+M ̸= N.
+H.11.3.2.1 The fMencfN functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_TYPES_EXT__
+#include <math.h>
+void fMencfN(unsigned char encMptr[restrict static M/8],
+const unsigned char encNptr[restrict static N/8]);
+Description
+2 The fMencfN functions convert between IEC 60559 binary interchange formats. These functions
+interpret the N/8 element array pointed to by encNptr as an encoding of width N bits. They
+convert the encoding to an encoding of width M bits and store the resulting encoding as an M/8
+element array in the object pointed to by encMptr. The conversion rounds and raises floating-point
+exceptions as specified in IEC 60559. The order of bytes in the arrays is implementation-defined.
+Returns
+3 These functions return no value.
+574 IEC 60559 interchange and extended types § H.11.3.2.1
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+4 EXAMPLE If the IEC 60559 binary16 format is supported as a non-arithmetic format, data in
+binary16 format can be converted to type float as follows:
+#define __STDC_WANT_IEC_60559_TYPES_EXT__
+#include <math.h>
+unsigned char b16[2]; // for input binary16 datum
+float f; // for result
+unsigned char b32[4];
+_Float32 f32;
+// store input binary16 datum in array b16
+...
+f32encf16(b32, b16);
+decodef32(&f32, b32);
+f = f32;
+...
+H.11.3.2.2 The dMencdecdN and dMencbindN functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_TYPES_EXT__
+#include <math.h>
+void dMencdecdN(unsigned char encMptr[restrict static M/8],
+const unsigned char encNptr[restrict static N/8]);
+void dMencbindN(unsigned char encMptr[restrict static M/8],
+const unsigned char encNptr[restrict static N/8]);
+Description
+2 The dMencdecdN and dMencbindN functions convert between IEC 60559 decimal interchange formats
+that use the same encoding scheme. The dMencdecdN functions convert between formats using the
+encoding scheme based on decimal encoding of the significand. The dMencbindN functions convert
+between formats using the encoding scheme based on binary encoding of the significand. These
+functions interpret the N/8 element array pointed to by encNptr as an encoding of width N bits.
+They convert the encoding to an encoding of widthM bits and store the resulting encoding as anM/8
+element array in the object pointed to by encMptr. The conversion rounds and raises floating-point
+exceptions as specified in IEC 60559. The order of bytes in the arrays is implementation-defined.
+Returns
+3 These functions return no value.
+H.12 Numeric conversion functions <stdlib.h>
+1 This clause expands the specification of numeric conversion functions in <stdlib.h> (7.24.1) to also
+include conversions of strings from and to interchange and extended floating types. The conversions
+from floating are provided by functions analogous to the strfromd function. The conversions to
+floating are provided by functions analogous to the strtod function.
+2 This clause also specifies functions to convert strings from and to IEC 60559 interchange format
+encodings.
+3 For each interchange or extended floating type that the implementation provides, <stdlib.h> shall
+declare the associated functions specified below in H.12.1 and H.12.2 (see H.8). Conversely, for each
+such type that the implementation does not provide, <stdlib.h> shall not declare the associated
+functions.
+4 For each IEC 60559 arithmetic or non-arithmetic format that the implementation supports,
+<stdlib.h> shall declare the associated functions specified below in H.12.3 and H.12.4 (see H.8).
+Conversely, for each such format that the implementation does not provide, <stdlib.h> shall not
+declare the associated functions.
+§ H.12 IEC 60559 interchange and extended types 575
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+H.12.1 String from floating
+1 This subclause expands 7.24.1.3 and 7.24.1.4 to also include functions for the interchange and
+extended floating types. It adds to the synopsis in 7.24.1.3 the prototypes
+int strfromf N(char * restrict s, size_t n,
+const char * restrict format, _FloatN fp);
+int strfromf Nx(char * restrict s, size_t n,
+const char * restrict format, _FloatNx fp);
+It encompasses the prototypes in 7.24.1.4 by replacing them with
+int strfromd N(char * restrict s, size_t n,
+const char * restrict format, _DecimalN fp);
+int strfromd Nx(char * restrict s, size_t n,
+const char * restrict format, _DecimalNx fp);
+2 The descriptions and returns for the added functions are analogous to the ones in 7.24.1.3 and
+7.24.1.4.
+H.12.2 String to floating
+1 This subclause expands 7.24.1.5 and 7.24.1.6 to also include functions for the interchange and
+extended floating types. It adds to the synopsis in 7.24.1.5 the prototypes
+_FloatN strtofN(const char * restrict nptr,
+char ** restrict endptr);
+_FloatNx strtof Nx(const char * restrict nptr,
+char ** restrict endptr);
+It encompasses the prototypes in 7.24.1.6 by replacing them with
+_DecimalN strtodN(const char * restrict nptr,
+char ** restrict endptr);
+_DecimalNx strtod Nx(const char * restrict nptr,
+char ** restrict endptr);
+2 The descriptions and returns for the added functions are analogous to the ones in 7.24.1.5 and
+7.24.1.6.
+3 For implementations that support both binary and decimal floating types and a (binary or dec-
+imal) non-arithmetic interchange format, the strtodN and strtodNx functions (and hence the
+strtoencdecdN and strtoencbindN functions in H.12.4.2) shall accept subject sequences that have
+the form of hexadecimal floating numbers (excluding any digit separators (6.4.4.1)) and other-
+wise meet the requirements of subject sequences (7.24.1.6). Then the decimal results shall be
+correctly rounded if the subject sequence has at most M significant hexadecimal digits, where
+M ≥ ⌈(P − 1)/4⌉ + 1 is implementation-defined, and P is the maximum precision of the supported
+binary floating types and binary non-arithmetic formats. If all subject sequences of hexadecimal
+form are correctly rounded, M may be regarded as infinite. If the subject sequence has more than M
+significant hexadecimal digits, the implementation may first round to M significant hexadecimal
+digits according to the applicable rounding direction mode, signaling exceptions as though convert-
+ing from a wider format, then correctly round the result of the shortened hexadecimal input to the
+result type.
+4 EXAMPLE If the IEC 60559 binary128 format is supported as a non-arithmetic format, data in
+binary128 format can be converted to type _Decimal128 as follows:
+#define __STDC_WANT_IEC_60559_TYPES_EXT__
+#include <stdlib.h>
+#define MAXSIZE 41 // > intermediate hex string length
+unsigned char b128[16]; // for input binary128 datum
+576 IEC 60559 interchange and extended types § H.12.2
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+_Decimal128 d128; // for result
+char s[MAXSIZE];
+// store input binary128 datum in array b128
+...
+strfromencf128(s, MAXSIZE, "%a", b128);
+d128 = strtod128(s, NULL);
+...
+Use of "%a" for formatting assures an exact conversion of the value in binary format to character
+sequence. The value of that character sequence will be correctly rounded to _Decimal128, as
+specified above in this subclause. The array s for the output of strfromencf128 need have no
+greater size than 41, which is the maximum length of strings of the form
+[−]0xh.h . . . hp ± d
+where there are up to 29 hexadecimal digits h and d has 5 digits plus 1 for the null character.
+H.12.3 String from encoding
+1 An implementation shall declare the strfromencfN function for each N equal to the width of a
+supported IEC 60559 arithmetic or non-arithmetic binary interchange format. An implementation
+shall declare both the strfromencdecdN and strfromencbindN functions for each N equal to the
+width of a supported IEC 60559 arithmetic or non-arithmetic decimal interchange format.
+H.12.3.1 The strfromencf N functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_TYPES_EXT__
+#include <stdlib.h>
+int strfromencf N(char * restrict s, size_t n, const char * restrict format,
+const unsigned char encptr[restrict static N/8]);
+Description
+2 The strfromencfN functions are similar to the strfromfN functions, except the input is the value of
+the N/8 element array pointed to by encptr, interpreted as an IEC 60559 binaryN encoding. The
+order of bytes in the arrays is implementation-defined.
+Returns
+3 The strfromencfN functions return the same values as corresponding strfromfN functions.
+H.12.3.2 The strfromencdecdN and strfromencbindN functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_TYPES_EXT__
+#include <stdlib.h>
+int strfromencdecd N(char * restrict s, size_t n, const char * restrict format,
+const unsigned char encptr[restrict static N/8]);
+int strfromencbind N(char * restrict s, size_t n, const char * restrict format,
+const unsigned char encptr[restrict static N/8]);
+Description
+2 The strfromencdecdN functions are similar to the strfromdN functions except the input is the value
+of the N/8 element array pointed to by encptr, interpreted as an IEC 60559 decimalN encoding in
+the coding scheme based on decimal encoding of the significand. The strfromencbindN functions
+are similar to the strfromdN functions except the input is the value of theN/8 element array pointed
+to by encptr, interpreted as an IEC 60559 decimalN encoding in the coding scheme based on binary
+encoding of the significand. The order of bytes in the arrays is implementation-defined.
+§ H.12.3.2 IEC 60559 interchange and extended types 577
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+3 The strfromencdecdN and strfromencbindN functions return the same values as corresponding
+strfromdN functions.
+H.12.4 String to encoding
+1 An implementation shall declare the strtoencfN function for each N equal to the width of a
+supported IEC 60559 arithmetic or non-arithmetic binary interchange format. An implementation
+shall declare both the strtoencdecdN and strtoencbindN functions for each N equal to the width
+of a supported IEC 60559 arithmetic or non-arithmetic decimal interchange format.
+H.12.4.1 The strtoencfN functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_TYPES_EXT__
+#include <stdlib.h>
+void strtoencf N(unsigned char encptr[restrict static N/8],
+const char * restrict nptr, char ** restrict endptr);
+Description
+2 The strtoencfN functions are similar to the strtofN functions, except they store an IEC 60559
+encoding of the result as an N/8 element array in the object pointed to by encptr. The order of
+bytes in the arrays is implementation-defined.
+Returns
+3 These functions return no value.
+H.12.4.2 The strtoencdecdN and strtoencbindN functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_TYPES_EXT__
+#include <stdlib.h>
+void strtoencdecd N(unsigned char encptr[restrict static N/8],
+const char * restrict nptr, char ** restrict endptr);
+void strtoencbind N(unsigned char encptr[restrict static N/8],
+const char * restrict nptr, char ** restrict endptr);
+Description
+2 The strtoencdecdN and strtoencbindN functions are similar to the strtodN functions, except
+they store an IEC 60559 encoding of the result as an N/8 element array in the object pointed to
+by encptr. The strtoencdecdN functions produce an encoding in the encoding scheme based on
+decimal encoding of the significand. The strtoencbindN functions produce an encoding in the
+encoding scheme based on binary encoding of the significand. The order of bytes in the arrays is
+implementation-defined.
+Returns
+3 These functions return no value.
+H.13 Type-generic macros <tgmath.h>
+1 This clause enhances the specification of type-generic macros in <tgmath.h> (7.27) to apply to
+interchange and extended floating types, as well as standard floating types.
+2 If arguments for generic parameters of a type-generic macro are such that some argument has
+a corresponding real type that is a standard floating type or a binary floating type and another
+argument is of decimal floating type, the behavior is undefined.
+3 The treatment of arguments of integer type in 7.27 is expanded to cases where another argument
+578 IEC 60559 interchange and extended types § H.13
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+has extended type. Arguments of integer type are regarded as having type:
+— _Decimal64x, if any argument has a decimal extended type; otherwise
+— _Float32x, if any argument has a binary extended type; otherwise
+— _Decimal64, if any argument has decimal type; otherwise
+— double
+4 Use of the macros carg, cimag, conj, cproj, or creal with any argument of standard floating type,
+binary floating type, complex type, or imaginary type invokes a complex function. Use of the macro
+with an argument of a decimal floating type results in undefined behavior.
+5 The functions that round results to a narrower type have type-generic macros whose names are
+obtained by omitting any suffix from the function names. Thus, the macros with f or d prefix are (as
+in 7.27):
+fadd fmul ffma
+dadd dmul dfma
+fsub fdiv fsqrt
+dsub ddiv dsqrt
+and the macros with fM, fMx, dM, or dMx prefix are:
+fMadd f Mxmul d Mfma
+fMsub f Mxdiv d Msqrt
+fMmul f Mxfma d Mxadd
+fMdiv fMxsqrt d Mxsub
+fMfma dMadd d Mxmul
+fMsqrt dMsub d Mxdiv
+fMxadd d Mmul d Mxfma
+fMxsub d Mdiv dMxsqrt
+All arguments are generic. If any argument is not real, use of the macro results in undefined behavior.
+The following specification uses the notation type1 ⊆ type2 to mean the values of type1 are a subset
+of (or the same as) the values of type2. The generic parameter type T for the function invoked by the
+macro is determined as follows:
+— First, obtain a preliminary type P for the generic parameters: if all arguments are of integer
+type, then P is double if the macro prefix is f, d, fN, or fNx and P is _Decimal64 if the macro
+prefix is dN or dNx; otherwise (if some argument is not of integer type), apply the rules (for
+determining the corresponding real type of the generic parameters) in 7.27 for macros that
+do not round result to narrower type, using the usual arithmetic conversion rules in H.4.2, to
+obtain P .
+— If there exists a corresponding function whose generic parameters have type P , then T is P .
+— Otherwise, T is determined from P and the macro prefix as follows:
+• For prefix f: if P is a standard or binary floating type, then T is the first standard floating
+type of either double or long double , such that P ⊆ T , if such a typeT exists. Otherwise
+(if no such type T exists or P is a decimal floating type), the behavior is undefined.
+• For prefix d: if P is a standard or binary floating type, then T is long double if P ⊆
+long double . Otherwise (if P ⊆ long double is false or P is a decimal floating type),
+the behavior is undefined.
+§ H.13 IEC 60559 interchange and extended types 579
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+• For prefix fM: if P is a standard or binary floating type, then T is _FloatN for minimum
+N > M such that P ⊆ T , if such a type T is supported; otherwise T is _FloatNx for
+minimum N ≥ M such that P ⊆ T , if such a type T is supported. Otherwise (if no
+such _FloatN or _FloatNx is supported or P is a decimal floating type), the behavior is
+undefined.
+• For prefix fMx: if P is a standard or binary floating type, thenT is _FloatNx for minimum
+N > M such that P ⊆ T , if such a type T is supported; otherwise T is _FloatN for
+minimum N > M such that P ⊆ T , if such a type T is supported. Otherwise (if no
+such _FloatNx or _FloatN is supported or P is a decimal floating type), the behavior is
+undefined.
+• For prefix dM: if P is a decimal floating type, then T is _DecimalN for minimum N > M
+such that P ⊆ T , if such a type T is supported; otherwise T is _DecimalNx for minimum
+N ≥ M such that P ⊆ T . Otherwise (P is a standard or binary floating type), the behavior
+is undefined.
+• For prefix dMx: if P is a decimal floating type, thenT is _DecimalNx for minimum N > M
+such that P ⊆ T , if such a type T is supported; otherwise T is _DecimalN for minimum
+N > M such that P ⊆ T , if such a type T is supported. Otherwise ( P is a standard or
+binary floating type), the behavior is undefined.
+6 EXAMPLE With the declarations
+#define __STDC_WANT_IEC_60559_TYPES_EXT__
+#include <tgmath.h>
+int n;
+double d;
+long double ld;
+double complex dc;
+_Float32x f32x;
+_Float64 f64;
+_Float64x f64x;
+_Float128 f128;
+_Float64x complex f64xc;
+functions invoked by use of type-generic macros are shown in the following table, where type1 ⊆
+type2 means the values of type1 are a subset of (or the same as) the values oftype2, and type1 ⊂ type2
+means the values of type1 are a strict subset of the values of type2:
+macro use invokes
+cos(f64xc) ccosf64x
+pow(dc, f128) cpowf128
+pow(f64, d) powf64
+pow(d, f32x) pow, the function, if _Float32x ⊆ double, else powf32x
+if double ⊂ _Float32x, else undefined
+pow(f32, n) pow, the function
+pow(f32x, n) pow32x
+580 IEC 60559 interchange and extended types § H.13
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Macros that round the result to a narrower type. . .
+macro use invokes
+fsub(d, ld) fsubl
+dsub(d, f32) dsubl
+fmul(dc, d)
+undefined
+ddiv(ld, f128) ddivl if _Float128 ⊆ long double , else undefined
+f32add(f64x, f64) f32addf64x
+f32xsqrt(n) f32xsqrtf64
+f32mul(f128, f32x) f32mulf128 if _Float32x ⊆ _Float128, else f32mulf32x
+if _Float128 ⊂ _Float32x, else undefined
+f32fma(f32x, n, f32x
+)
+f32fmaf32x
+f32add(f32, f32) f32addf64
+f32xsqrt(f32) f32xsqrtf64x, as declaration above shows _Float64x is
+supported
+f64div(f32x, f32x) f64divf128 if _Float32x ⊆ _Float128, else f64divf64x
+§ H.13 IEC 60559 interchange and extended types 581
+

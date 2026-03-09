@@ -1,0 +1,525 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+}
+7.6.5.6 The fe_dec_setround function
+Synopsis
+1 #include <fenv.h>
+#ifdef __STDC_IEC_60559_DFP__
+int fe _dec_setround(int rnd);
+#endif
+Description
+2 The fe_dec_setround function sets the dynamic rounding direction mode for decimal floating-
+point operations to be the rounding direction represented by its argument rnd. If the argument is
+not equal to the value of a decimal rounding direction macro, the rounding direction is not changed.
+3 If FLT_RADIX is not 10, the rounding direction altered by the fesetround function is independent
+of the rounding direction altered by the fe_dec_setround function; otherwise if FLT_RADIX is
+10, whether the fesetround and fe_dec_setround functions alter the rounding direction of both
+standard and decimal floating-point operations is implementation-defined.
+Returns
+4 The fe_dec_setround function returns a zero value if and only if the argument is equal to a decimal
+rounding direction macro (that is, if and only if the dynamic rounding direction mode for decimal
+floating-point operations was set to the requested rounding direction).
+7.6.6 Environment
+1 The functions in this section manage the floating-point environment — status flags and control
+modes — as one entity.
+7.6.6.1 The fegetenv function
+Synopsis
+1 #include <fenv.h>
+int fegetenv (fenv_t *envp);
+Description
+2 The fegetenv function attempts to store the current dynamic floating-point environment in the
+object pointed to by envp.
+Returns
+3 The fegetenv function returns zero if the environment was successfully stored. Otherwise, it returns
+a nonzero value.
+7.6.6.2 The feholdexcept function
+Synopsis
+1 #include <fenv.h>
+int feholdexcept (fenv_t *envp);
+Description
+2 The feholdexcept function saves the current dynamic floating-point environment in the object
+pointed to by envp, clears the floating-point status flags, and then installs a non-stop (continue on
+floating-point exceptions) mode, if available, for all floating-point exceptions.269)
+269)IEC 60559 systems have a default non-stop mode, and typically at least one other mode for trap handling or aborting; if
+the system provides only the non-stop mode then installing it is trivial. For such systems, the feholdexcept function can be
+used in conjunction with the feupdateenv function to write routines that hide spurious floating-point exceptions from their
+callers.
+§ 7.6.6.2 Library 221
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+3 The feholdexcept function returns zero if and only if non-stop floating-point exception handling
+was successfully installed.
+7.6.6.3 The fesetenv function
+Synopsis
+1 #include <fenv.h>
+int fesetenv (const fenv _t *envp);
+Description
+2 The fesetenv function attempts to establish the dynamic floating-point environment represented by
+the object pointed to by envp. The argument envp shall point to an object set by a call tofegetenv or
+feholdexcept, or equal a dynamic floating-point environment macro. Note that fesetenv merely
+installs the state of the floating-point status flags represented through its argument, and does not
+raise these floating-point exceptions.
+Returns
+3 The fesetenv function returns zero if the environment was successfully established. Otherwise, it
+returns a nonzero value.
+7.6.6.4 The feupdateenv function
+Synopsis
+1 #include <fenv.h>
+int feupdateenv (const fenv _t *envp);
+Description
+2 The feupdateenv function attempts to save the currently raised floating-point exceptions in its
+automatic storage, install the dynamic floating-point environment represented by the object pointed
+to by envp, and then raise the saved floating-point exceptions. The argument envp shall point to an
+object set by a call to feholdexcept or fegetenv, or equal a dynamic floating-point environment
+macro.
+Returns
+3 The feupdateenv function returns zero if all the actions were successfully carried out. Otherwise, it
+returns a nonzero value.
+4 EXAMPLE Hide spurious underflow floating-point exceptions:
+#include <fenv.h>
+double f(double x)
+{
+#pragma STDC FENV _ACCESS ON
+double result;
+fenv_t save_env;
+if (feholdexcept(&save_env))
+return /* indication of an environmental problem */;
+// compute result
+if (/* test spurious underflow */)
+if (feclearexcept(FE_UNDERFLOW))
+return /* indication of an environmental problem */;
+if (feupdateenv(&save_env))
+return /* indication of an environmental problem */;
+return result;
+}
+222 Library § 7.6.6.4
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.7 Characteristics of floating types <float.h>
+1 The header <float.h> defines several macros that expand to various limits and parameters of the
+real floating types.
+2 The macros, their meanings, and the constraints (or restrictions) on their values are listed in 5.2.4.2.2
+and 5.2.4.2.3. A summary is given in Annex E.
+§ 7.7 Library 223
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.8 Format conversion of integer types <inttypes.h>
+1 The header <inttypes.h> includes the header <stdint.h> and extends it with additional facilities
+provided by hosted implementations.
+2 It declares functions for manipulating greatest-width integers and converting numeric character
+strings to greatest-width integers, and it declares the type
+imaxdiv_t
+which is a structure type that is the type of the value returned by the imaxdiv function. For each
+type declared in <stdint.h>, it defines corresponding macros for conversion specifiers for use with
+the formatted input/output functions.270)
+Forward references: integer types <stdint.h> (7.22), formatted input/output functions (7.23.6),
+formatted wide character input/output functions (7.31.2).
+7.8.1 Macros for format specifiers
+1 Each of the following object-like macros expands to a character string literal containing a conversion
+specifier, possibly modified by a length modifier, suitable for use within the format argument of a
+formatted input/output function when converting the corresponding integer type. These macro
+names have the general form of PRI (character string literals for the fprintf and fwprintf family)
+or SCN (character string literals for the fscanf and fwscanf family),271) followed by the conversion
+specifier, followed by a name corresponding to a similar type name in 7.22.1. In these names, N
+represents the width of the type as described in 7.22.1. For example, PRIdFAST32 can be used in a
+format string to print the value of an integer of type int_fast32_t.
+2 The fprintf macros for signed integers are:
+PRIdN PRIdLEASTN PRIdFASTN PRIdMAX PRIdPTR
+PRIiN PRIiLEASTN PRIiFASTN PRIiMAX PRIiPTR
+3 The fprintf macros for unsigned integers are:
+PRIoN PRIoLEASTN PRIoFASTN PRIoMAX PRIoPTR
+PRIuN PRIuLEASTN PRIuFASTN PRIuMAX PRIuPTR
+PRIxN PRIxLEASTN PRIxFASTN PRIxMAX PRIxPTR
+PRIXN PRIXLEASTN PRIXFASTN PRIXMAX PRIXPTR
+4 The fscanf macros for signed integers are:
+SCNdN SCNdLEASTN SCNdFASTN SCNdMAX SCNdPTR
+SCNiN SCNiLEASTN SCNiFASTN SCNiMAX SCNiPTR
+5 The fscanf macros for unsigned integers are:
+SCNoN SCNoLEASTN SCNoFASTN SCNoMAX SCNoPTR
+SCNuN SCNuLEASTN SCNuFASTN SCNuMAX SCNuPTR
+SCNxN SCNxLEASTN SCNxFASTN SCNxMAX SCNxPTR
+6 For each type that the implementation provides in <stdint.h>, the corresponding fprintf macros
+shall be defined and the corresponding fscanf macros shall be defined unless the implementation
+does not have a suitable fscanf length modifier for the type.
+7 EXAMPLE
+#include <inttypes.h>
+#include <wchar.h>
+int main (void)
+{
+uintmax_t i = UINTMAX_MAX; // this type always exists
+wprintf(L"The largest integer value is %020"
+270)See "future library directions" (7.33.6).
+271)Separate macros are given for use with fprintf and fscanf functions because, in the general case, different format
+specifiers might be required for fprintf and fscanf, even when the type is the same.
+224 Library § 7.8.1
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+PRIxMAX "\n", i);
+return 0;
+}
+7.8.2 Functions for greatest-width integer types
+7.8.2.1 The imaxabs function
+Synopsis
+1 #include <inttypes.h>
+intmax_t imaxabs (intmax_t j);
+Description
+2 The imaxabs function computes the absolute value of an integerj. If the result cannot be represented,
+the behavior is undefined.272)
+Returns
+3 The imaxabs function returns the absolute value.
+7.8.2.2 The imaxdiv function
+Synopsis
+1 #include <inttypes.h>
+imaxdiv_t imaxdiv (intmax_t numer, intmax_t denom);
+Description
+2 The imaxdiv function computes numer / denom and numer % denom in a single operation.
+Returns
+3 The imaxdiv function returns a structure of type imaxdiv_t comprising both the quotient and the
+remainder. The structure shall contain (in either order) the members quot (the quotient) and rem
+(the remainder), each of which has type intmax_t. If either part of the result cannot be represented,
+the behavior is undefined.
+7.8.2.3 The strtoimax and strtoumax functions
+Synopsis
+1 #include <inttypes.h>
+intmax_t strtoimax (const char * restrict nptr, char ** restrict endptr, int base);
+uintmax_t strtoumax (const char * restrict nptr, char ** restrict endptr, int base);
+Description
+2 The strtoimax and strtoumax functions are equivalent to the strtol, strtoll, strtoul, and
+strtoull functions, except that the initial portion of the string is converted to intmax_t and
+uintmax_t representation, respectively.
+Returns
+3 The strtoimax and strtoumax functions return the converted value, if any. If no conversion could
+be performed, zero is returned. If the correct value is outside the range of representable values,
+INTMAX_MAX, INTMAX_MIN, or UINTMAX_MAX is returned (according to the return type and sign of the
+value, if any), and the value of the macro ERANGE is stored in errno.
+Forward references: the strtol, strtoll, strtoul, and strtoull functions (7.24.1.7).
+7.8.2.4 The wcstoimax and wcstoumax functions
+272)The absolute value of the most negative number may not be representable.
+§ 7.8.2.4 Library 225
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Synopsis
+1 #include <stddef.h> // for wchar_t
+#include <inttypes.h>
+intmax_t wcstoimax (const wchar _t *restrict nptr, wchar_t **restrict endptr, int base);
+uintmax_t wcstoumax (const wchar _t *restrict nptr, wchar_t **restrict endptr, int base);
+Description
+2 The wcstoimax and wcstoumax functions are equivalent to the wcstol, wcstoll, wcstoul, and
+wcstoull functions except that the initial portion of the wide string is converted to intmax_t and
+uintmax_t representation, respectively.
+Returns
+3 The wcstoimax function returns the converted value, if any. If no conversion could be performed,
+zero is returned. If the correct value is outside the range of representable values, INTMAX_MAX,
+INTMAX_MIN, or UINTMAX_MAX is returned (according to the return type and sign of the value, if any),
+and the value of the macro ERANGE is stored in errno.
+Forward references: the wcstol, wcstoll, wcstoul, and wcstoull functions (7.31.4.1.4).
+226 Library § 7.8.2.4
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.9 Alternative spellings <iso646.h>
+1 The header <iso646.h> defines the following eleven macros (on the left) that expand to the corre-
+sponding tokens (on the right):
+and &&
+and_eq &=
+bitand &
+bitor |
+compl ~
+not !
+not_eq !=
+or ||
+or_eq |=
+xor ^
+xor_eq ^=
+§ 7.9 Library 227
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.10 Characteristics of integer types <limits.h>
+1 The header <limits.h> defines several macros that expand to various limits and parameters of the
+standard integer types.
+2 The macro
+__STDC_VERSION_LIMITS_H__
+is an integer constant expression with a value equivalent to 202311L.
+3 The rest of the macros, their meanings, and the constraints (or restrictions) on their values are listed
+in 5.2.4.2.1. A summary is given in Annex E.
+228 Library § 7.10
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.11 Localization <locale.h>
+1 The header <locale.h> declares two functions, one type, and defines several macros.
+2 The type is
+struct lconv
+which contains members related to the formatting of numeric values. The structure shall contain
+at least the following members, in any order. The semantics of the members and their normal
+ranges are explained in 7.11.2.1. In the "C" locale, the members shall have the values specified in the
+comments.
+char *decimal_point; // "."
+char *thousands_sep; // ""
+char *grouping; // ""
+char *mon_decimal_point; // ""
+char *mon_thousands_sep; // ""
+char *mon_grouping; // ""
+char *positive_sign; // ""
+char *negative_sign; // ""
+char *currency_symbol; // ""
+char frac _digits; // CHAR _MAX
+char p _cs_precedes; // CHAR _MAX
+char n _cs_precedes; // CHAR _MAX
+char p _sep_by_space; // CHAR _MAX
+char n _sep_by_space; // CHAR _MAX
+char p _sign_posn; // CHAR _MAX
+char n _sign_posn; // CHAR _MAX
+char *int_curr_symbol; // ""
+char int _frac_digits; // CHAR _MAX
+char int _p_cs_precedes; // CHAR _MAX
+char int _n_cs_precedes; // CHAR _MAX
+char int _p_sep_by_space; // CHAR _MAX
+char int _n_sep_by_space; // CHAR _MAX
+char int _p_sign_posn; // CHAR _MAX
+char int _n_sign_posn; // CHAR _MAX
+3 The macros defined are NULL (described in 7.21); and
+LC_ALL
+LC_COLLATE
+LC_CTYPE
+LC_MONETARY
+LC_NUMERIC
+LC_TIME
+which expand to integer constant expressions with distinct values, suitable for use as the first argu-
+ment to the setlocale function.273) Additional macro definitions, beginning with the characters
+LC_ and an uppercase letter,274) may also be specified by the implementation.
+7.11.1 Locale control
+7.11.1.1 The setlocale function
+Synopsis
+1 #include <locale.h>
+char *setlocale(int category, const char *locale);
+273)ISO/IEC 9945–2 specifies locale and charmap formats that can be used to specify locales for C.
+274)See "future library directions" (7.33.7).
+§ 7.11.1.1 Library 229
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The setlocale function selects the appropriate portion of the program’s locale as specified by
+the category and locale arguments. The setlocale function may be used to change or query
+the program’s entire current locale or portions thereof. The value LC_ALL for category names
+the program’s entire locale; the other values for category name only a portion of the program’s
+locale. LC_COLLATE affects the behavior of the strcoll and strxfrm functions. LC_CTYPE affects
+the behavior of the character handling functions275) and the multibyte and wide character functions.
+LC_MONETARY affects the monetary formatting information returned by the localeconv function.
+LC_NUMERIC affects the decimal-point character for the formatted input/output functions and the
+string conversion functions, as well as the nonmonetary formatting information returned by the
+localeconv function. LC_TIME affects the behavior of the strftime and wcsftime functions.
+3 A value of "C" for locale specifies the minimal environment for C translation; a value of "" for
+locale specifies the locale-specific native environment. Other implementation-defined strings may
+be passed as the second argument to setlocale.
+4 At program startup, the equivalent of
+setlocale(LC_ALL, "C");
+is executed.
+5 A call to the setlocale function may introduce a data race with other calls to the setlocale
+function or with calls to functions that are affected by the current locale. The implementation shall
+behave as if no library function calls the setlocale function.
+Returns
+6 If a pointer to a string is given for locale and the selection can be honored, the setlocale function
+returns a pointer to the string associated with the specified category for the new locale. If the
+selection cannot be honored, the setlocale function returns a null pointer and the program’s locale
+is not changed.
+7 A null pointer for locale causes the setlocale function to return a pointer to the string associated
+with the category for the program’s current locale; the program’s locale is not changed.276)
+8 The pointer to string returned by the setlocale function is such that a subsequent call with that
+string value and its associated category will restore that part of the program’s locale. The string
+pointed to shall not be modified by the program. The behavior is undefined if the returned value
+is used after a subsequent call to the setlocale function, or after the thread which called the
+setlocale function to obtain the returned value has exited.
+Forward references: formatted input/output functions (7.23.6), multibyte/wide character conver-
+sion functions (7.24.7), multibyte/wide string conversion functions (7.24.8), numeric conversion
+functions (7.24.1), the strcoll function (7.26.4.3), the strftime function (7.29.3.5), the strxfrm
+function (7.26.4.5).
+7.11.2 Numeric formatting convention inquiry
+7.11.2.1 The localeconv function
+Synopsis
+1 #include <locale.h>
+struct lconv *localeconv(void);
+Description
+2 The localeconv function sets the components of an object with type struct lconv with values
+appropriate for the formatting of numeric quantities (monetary and otherwise) according to the
+rules of the current locale.
+275)The only functions in 7.4 whose behavior is not affected by the current locale are isdigit and isxdigit.
+276)The implementation is thus required to arrange to encode in a string the various categories due to a heterogeneous locale
+when category has the value LC_ALL.
+230 Library § 7.11.2.1
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+3 The members of the structure with type char * are pointers to strings, any of which (except
+decimal_point) can point to "", to indicate that the value is not available in the current locale or is
+of zero length. Apart from grouping and mon_grouping, the strings shall start and end in the initial
+shift state. The members with type char are nonnegative numbers, any of which can be CHAR_MAX
+to indicate that the value is not available in the current locale. The members include the following:
+char *decimal_point
+The decimal-point character used to format nonmonetary quantities.
+char *thousands_sep
+The character used to separate groups of digits before the decimal-point character in
+formatted nonmonetary quantities.
+char *grouping
+A string whose elements indicate the size of each group of digits in formatted nonmon-
+etary quantities.
+char *mon_decimal_point
+The decimal-point used to format monetary quantities.
+char *mon_thousands_sep
+The separator for groups of digits before the decimal-point in formatted monetary
+quantities.
+char *mon_grouping
+A string whose elements indicate the size of each group of digits in formatted monetary
+quantities.
+char *positive_sign
+The string used to indicate a nonnegative-valued formatted monetary quantity.
+char *negative_sign
+The string used to indicate a negative-valued formatted monetary quantity.
+char *currency_symbol
+The local currency symbol applicable to the current locale.
+char frac _digits
+The number of fractional digits (those after the decimal-point) to be displayed in a
+locally formatted monetary quantity.
+char p _cs_precedes
+Set to 1 or 0 if the currency_symbol respectively precedes or succeeds the value for a
+nonnegative locally formatted monetary quantity.
+char n _cs_precedes
+Set to 1 or 0 if the currency_symbol respectively precedes or succeeds the value for a
+negative locally formatted monetary quantity.
+char p _sep_by_space
+Set to a value indicating the separation of the currency_symbol, the sign string, and
+the value for a nonnegative locally formatted monetary quantity.
+char n _sep_by_space
+Set to a value indicating the separation of the currency_symbol, the sign string, and
+the value for a negative locally formatted monetary quantity.
+char p _sign_posn
+Set to a value indicating the positioning of thepositive_sign for a nonnegative locally
+formatted monetary quantity.
+§ 7.11.2.1 Library 231
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+char n _sign_posn
+Set to a value indicating the positioning of the negative_sign for a negative locally
+formatted monetary quantity.
+char *int_curr_symbol
+The international currency symbol applicable to the current locale. The first three
+characters contain the alphabetic international currency symbol in accordance with
+those specified in ISO 4217. The fourth character (immediately preceding the null
+character) is the character used to separate the international currency symbol from the
+monetary quantity.
+char int _frac_digits
+The number of fractional digits (those after the decimal-point) to be displayed in an
+internationally formatted monetary quantity.
+char int _p_cs_precedes
+Set to 1 or 0 if the int_curr_symbol respectively precedes or succeeds the value for a
+nonnegative internationally formatted monetary quantity.
+char int _n_cs_precedes
+Set to 1 or 0 if the int_curr_symbol respectively precedes or succeeds the value for a
+negative internationally formatted monetary quantity.
+char int _p_sep_by_space
+Set to a value indicating the separation of the int_curr_symbol, the sign string, and
+the value for a nonnegative internationally formatted monetary quantity.
+char int _n_sep_by_space
+Set to a value indicating the separation of the int_curr_symbol, the sign string, and
+the value for a negative internationally formatted monetary quantity.
+char int _p_sign_posn
+Set to a value indicating the positioning of the positive_sign for a nonnegative
+internationally formatted monetary quantity.
+char int _n_sign_posn
+Set to a value indicating the positioning of the negative_sign for a negative interna-
+tionally formatted monetary quantity.
+4 The elements of grouping and mon_grouping are interpreted according to the following:
+CHAR_MAX No further grouping is to be performed.
+0 The previous element is to be repeatedly used for the remainder of the digits.
+other The integer value is the number of digits that compose the current group. The next
+element is examined to determine the size of the next group of digits before the current
+group.
+5 The values of p_sep_by_space, n_sep_by_space, int_p_sep_by_space, and
+int_n_sep_by_space are interpreted according to the following:
+0 No space separates the currency symbol and value.
+1 If the currency symbol and sign string are adjacent, a space separates them from the value;
+otherwise, a space separates the currency symbol from the value.
+2 If the currency symbol and sign string are adjacent, a space separates them; otherwise, a space
+separates the sign string from the value.
+232 Library § 7.11.2.1
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+For int_p_sep_by_space and int_n_sep_by_space, the fourth character of int_curr_symbol is
+used instead of a space.
+6 The values of p_sign_posn, n_sign_posn, int_p_sign_posn, and int_n_sign_posn are inter-
+preted according to the following:
+0 Parentheses surround the quantity and currency symbol.
+1 The sign string precedes the quantity and currency symbol.
+2 The sign string succeeds the quantity and currency symbol.
+3 The sign string immediately precedes the currency symbol.
+4 The sign string immediately succeeds the currency symbol.
+7 The implementation shall behave as if no library function calls the localeconv function.
+Returns
+8 The localeconv function returns a pointer to the filled-in object. The structure pointed to by the
+return value shall not be modified by the program, but may be overwritten by a subsequent call
+to the localeconv function. In addition, calls to the setlocale function with categories LC_ALL,
+LC_MONETARY, or LC_NUMERIC may overwrite the contents of the structure.
+9 EXAMPLE 1 The following table illustrates rules which might well be used by four countries to
+format monetary quantities.
+Local format International format
+Country Positive Negative Positive Negative
+Country1 1.234,56 mk -1.234,56 mk FIM 1.234,56 FIM -1.234,56
+Country2 L.1.234 -L.1.234 ITL 1.234 -ITL 1.234
+Country3 ƒ 1.234,56 ƒ -1.234,56 NLG 1.234,56 NLG -1.234,56
+Country4 SFrs.1,234.56 SFrs.1,234.56C CHF 1,234.56 CHF 1,234.56C
+10 For these four countries, the respective values for the monetary members of the structure returned
+by localeconv could be:
+Country1 Country2 Country3 Country4
+mon_decimal_point "," "" "," "."
+mon_thousands_sep "." "." "." ","
+mon_grouping "\3" "\3" "\3" "\3"
+positive_sign "" "" "" ""
+negative_sign "-" "-" "-" "C"
+currency_symbol "mk" "L." "\u0192" "SFrs."
+frac_digits 2 0 2 2
+p_cs_precedes 0 1 1 1
+n_cs_precedes 0 1 1 1
+p_sep_by_space 1 0 1 0
+n_sep_by_space 1 0 2 0
+p_sign_posn 1 1 1 1
+n_sign_posn 1 1 4 2
+int_curr_symbol "FIM " "ITL " "NLG " "CHF "
+int_frac_digits 2 0 2 2
+int_p_cs_precedes 1 1 1 1
+int_n_cs_precedes 1 1 1 1
+int_p_sep_by_space 1 1 1 1
+int_n_sep_by_space 2 1 2 1
+int_p_sign_posn 1 1 1 1
+int_n_sign_posn 4 1 4 2
+§ 7.11.2.1 Library 233
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+11 EXAMPLE 2 The following table illustrates how the cs_precedes, sep_by_space, and sign_posn
+members affect the formatted value.
+p_sep_by_space
+p_cs_precedes p_sign_posn 0 1 2
+0 0 (1.25$) (1.25 $) (1.25$)
+1 +1.25$ +1.25 $ + 1.25$
+2 1.25$+ 1.25 $+ 1.25$ +
+3 1.25+$ 1.25 +$ 1.25+ $
+4 1.25$+ 1.25 $+ 1.25$ +
+1 0 ($1.25) ($ 1.25) ($1.25)
+1 +$1.25 +$ 1.25 + $1.25
+2 $1.25+ $ 1.25+ $1.25 +
+3 +$1.25 +$ 1.25 + $1.25
+4 $+1.25 $+ 1.25 $ +1.25
+234 Library § 7.11.2.1
+

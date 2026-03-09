@@ -1,0 +1,641 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+F.10.1.14 The tanpi functions
+1 — tanpi(±0) returns ±0.
+— tanpi(n) returns +0, for positive even and negative odd integers n.
+— tanpi(n) returns −0, for positive odd and negative even integers n.
+— tanpi(n + 1
+2) returns +∞ and raises the "divide-by-zero" floating-point exception, for even
+integers n.
+— tanpi(n + 1
+2) returns −∞ and raises the "divide-by-zero" floating-point exception, for odd
+integers n.
+— tanpi(±∞) returns a NaN and raises the "invalid" floating-point exception.
+F.10.2 Hyperbolic functions
+F.10.2.1 The acosh functions
+1 — acosh(1) returns +0.
+— acosh(x) returns a NaN and raises the "invalid" floating-point exception for x < 1.
+— acosh(+∞) returns +∞.
+F.10.2.2 The asinh functions
+1 — asinh(±0) returns ±0.
+— asinh(±∞) returns ±∞.
+F.10.2.3 The atanh functions
+1 — atanh(±0) returns ±0.
+— atanh(±1) returns ±∞ and raises the "divide-by-zero" floating-point exception.
+— atanh(x) returns a NaN and raises the "invalid" floating-point exception for |x| > 1.
+F.10.2.4 The cosh functions
+1 — cosh(±0) returns 1.
+— cosh(±∞) returns +∞.
+F.10.2.5 The sinh functions
+1 — sinh(±0) returns ±0.
+— sinh(±∞) returns ±∞.
+F.10.2.6 The tanh functions
+1 — tanh(±0) returns ±0.
+— tanh(±∞) returns ±1.
+F.10.3 Exponential and logarithmic functions
+F.10.3.1 The exp functions
+1 — exp(±0) returns 1.
+— exp(−∞) returns +0.
+— exp(+∞) returns +∞.
+524 IEC 60559 floating-point arithmetic § F.10.3.1
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+F.10.3.2 The exp10 functions
+1 — exp10(±0) returns 1.
+— exp10(−∞) returns +0.
+— exp10(+∞) returns +∞.
+F.10.3.3 The exp10m1 functions
+1 — exp10m1(±0) returns ±0.
+— exp10m1(−∞) returns −1.
+— exp10m1(+∞) returns +∞.
+F.10.3.4 The exp2 functions
+1 — exp2(±0) returns 1.
+— exp2(−∞) returns +0.
+— exp2(+∞) returns +∞.
+F.10.3.5 The exp2m1 functions
+1 — exp2m1(±0) returns ±0.
+— exp2m1(−∞) returns −1.
+— exp2m1(+∞) returns +∞.
+F.10.3.6 The expm1 functions
+1 — expm1(±0) returns ±0.
+— expm1(−∞) returns −1.
+— expm1(+∞) returns +∞.
+F.10.3.7 The frexp functions
+1 — frexp(±0, exp) returns ±0, and stores 0 in the object pointed to by exp.
+— frexp(±∞, exp) returns ±∞, and stores an unspecified value in the object pointed to by exp.
+— frexp(NaN, exp) stores an unspecified value in the object pointed to by exp (and returns a
+NaN).
+2 frexp raises no floating-point exceptions if value is not a signaling NaN.
+3 The returned value is independent of the current rounding direction mode.
+4 On a binary system, the body of the frexp function might be
+{
+*exp = (value == 0) ? 0: ( int)(1 + logb(value));
+return scalbn (value, -( *exp));
+}
+F.10.3.8 The ilogb functions
+1 When the correct result is representable in the range of the return type, the returned value is exact
+and is independent of the current rounding direction mode.
+2 If the correct result is outside the range of the return type, the numeric result is unspecified and the
+"invalid" floating-point exception is raised.
+3 ilogb(x), for x zero, infinite, or NaN, raises the "invalid" floating-point exception and returns the
+value specified in 7.12.6.8.
+§ F.10.3.8 IEC 60559 floating-point arithmetic 525
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+F.10.3.9 The ldexp functions
+1 On a binary system, ldexp(x, exp) is equivalent to scalbn(x, exp) .
+F.10.3.10 The llogb functions
+1 The llogb functions are equivalent to theilogb functions, except that thellogb functions determine
+a result in the long int type.
+F.10.3.11 The log functions
+1 — log(±0) returns −∞ and raises the "divide-by-zero" floating-point exception.
+— log(1) returns +0.
+— log(x) returns a NaN and raises the "invalid" floating-point exception for x < 0.
+— log(+∞) returns +∞.
+F.10.3.12 The log10 functions
+1 — log10(±0) returns −∞ and raises the "divide-by-zero" floating-point exception.
+— log10(1) returns +0.
+— log10(x) returns a NaN and raises the "invalid" floating-point exception for x < 0.
+— log10(+∞) returns +∞.
+F.10.3.13 The log10p1 functions
+1 — log10p1(±0) returns ±0.
+— log10p1(−1) returns −∞ and raises the "divide-by-zero" floating-point exception.
+— log10p1(x) returns a NaN and raises the "invalid" floating-point exception for x < −1.
+— log10p1(+∞) returns +∞.
+F.10.3.14 The log1p and logp1 functions
+1 — logp1(±0) returns ±0.
+— logp1(−1) returns −∞ and raises the "divide-by-zero" floating-point exception.
+— logp1(x) returns a NaN and raises the "invalid" floating-point exception for x < −1.
+— logp1(+∞) returns +∞.
+The log1p functions are equivalent to the logp1 functions.
+F.10.3.15 The log2 functions
+1 — log2(±0) returns −∞ and raises the "divide-by-zero" floating-point exception.
+— log2(1) returns +0.
+— log2(x) returns a NaN and raises the "invalid" floating-point exception for x < 0.
+— log2(+∞) returns +∞.
+F.10.3.16 The log2p1 functions
+1 — log2p1(±0) returns ±0.
+— log2p1(−1) returns −∞ and raises the "divide-by-zero" floating-point exception.
+— log2p1(x) returns a NaN and raises the "invalid" floating-point exception for x < −1.
+— log2p1(+∞) returns +∞.
+526 IEC 60559 floating-point arithmetic § F.10.3.16
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+F.10.3.17 The logb functions
+1 — logb(±0) returns −∞ and raises the "divide-by-zero" floating-point exception.
+— logb(±∞) returns +∞.
+2 The returned value is exact and is independent of the current rounding direction mode.
+F.10.3.18 The modf functions
+1 — modf(±x, iptr) returns a result with the same sign as x.
+— modf(±∞, iptr) returns ±0 and stores ±∞ in the object pointed to by iptr.
+— modf(NaN, iptr) stores a NaN in the object pointed to by iptr (and returns a NaN).
+2 The returned values are exact and are independent of the current rounding direction mode.
+3 modf behaves as though implemented by
+#include <math.h>
+#include <fenv.h>
+#pragma STDC FENV _ACCESS ON
+double modf (double value, double *iptr)
+{
+int save_round = fegetround();
+fesetround(FE_TOWARDZERO);
+*iptr = nearbyint(value);
+fesetround(save_round);
+return copysign (
+isinf(value) ? 0.0:
+value - ( *iptr), value);
+}
+F.10.3.19 The scalbn and scalbln functions
+1 — scalbn(±0, n) returns ±0.
+— scalbn(x, 0) returns x.
+— scalbn(±∞, n) returns ±∞.
+2 If the calculation does not overflow or underflow, the returned value is exact and independent of
+the current rounding direction mode.
+F.10.4 Power and absolute value functions
+F.10.4.1 The cbrt functions
+1 — cbrt(±0) returns ±0.
+— cbrt(±∞) returns ±∞.
+F.10.4.2 The compoundn functions
+1 — compoundn(x, 0) returns 1 for x ≥ −1 or x a NaN.
+— compoundn(x, n) returns a NaN and raises the "invalid" floating-point exception for x < −1.
+— compoundn(−1, n) returns +∞ and raises the divide-by-zero floating-point exception forn < 0.
+— compoundn(−1, n) returns +0 for n > 0.
+§ F.10.4.2 IEC 60559 floating-point arithmetic 527
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+F.10.4.3 The fabs functions
+1 — fabs(±0) returns +0.
+— fabs(±∞) returns +∞.
+2 fabs(x) raises no floating-point exceptions, even if x is a signaling NaN. The returned value is
+independent of the current rounding direction mode.
+F.10.4.4 The hypot functions
+1 — hypot(x, y), hypot(y, x), and hypot(x, −y) are equivalent.
+— hypot(x, ±0) returns the absolute value of x, if x is not a NaN.
+— hypot(±∞, y) returns +∞, even if y is a NaN.
+— hypot(x, NaN) returns a NaN, if x is not ±∞.
+F.10.4.5 The pow functions
+1 — pow(±0, y) returns ±∞ and raises the "divide-by-zero" floating-point exception for y an odd
+integer < 0.
+— pow(±0, y) returns +∞ and raises the "divide-by-zero" floating-point exception for y < 0,
+finite, and not an odd integer.
+— pow(±0, −∞) returns +∞.
+— pow(±0, y) returns ±0 for y an odd integer > 0.
+— pow(±0, y) returns +0 for y > 0 and not an odd integer.
+— pow(−1, ±∞) returns 1.
+— pow(+1, y) returns 1 for any y, even a NaN.
+— pow(x, ±0) returns 1 for any x, even a NaN.
+— pow(x, y) returns a NaN and raises the "invalid" floating-point exception for finite x < 0 and
+finite non-integer y.
+— pow(x, −∞) returns +∞ for |x| < 1.
+— pow(x, −∞) returns +0 for |x| > 1.
+— pow(x, +∞) returns +0 for |x| < 1.
+— pow(x, +∞) returns +∞ for |x| > 1.
+— pow(−∞, y) returns −0 for y an odd integer < 0.
+— pow(−∞, y) returns +0 for y < 0 and not an odd integer.
+— pow(−∞, y) returns −∞ for y an odd integer > 0.
+— pow(−∞, y) returns +∞ for y > 0 and not an odd integer.
+— pow(+∞, y) returns +0 for y < 0.
+— pow(+∞, y) returns +∞ for y > 0.
+528 IEC 60559 floating-point arithmetic § F.10.4.5
+
+===== PAGE 6 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+F.10.4.6 The pown functions
+1 — pown(x, 0) returns 1 for all x not a signalling NaN.
+— pown(±0, n) returns ±∞ and raises the "divide-by-zero" floating-point exception for odd
+n < 0.
+— pown(±0, n) returns +∞ and raises the "divide-by-zero" floating-point exception for even
+n < 0.
+— pown(±0, n) returns +0 for even n > 0.
+— pown(±0, n) returns ±0 for odd n > 0.
+— pown(±∞, n) is equivalent to pown(±0, −n) for n not 0, except that the "divide-by-zero"
+floating-point exception is not raised.
+F.10.4.7 The powr functions
+1 — powr(x, ±0) returns 1 for finite x > 0.
+— powr(±0, y) returns +∞ and raises the "divide-by-zero" floating-point exception for finite
+y < 0.
+— powr(±0, −∞) returns +∞.
+— powr(±0, y) returns +0 for y > 0.
+— powr(+1, y) returns 1 for finite y.
+— powr(+1, y)
+— powr(x, y) returns a NaN and raises the "invalid" floating-point exception for x < 0.
+— powr(±0, ±0) returns a NaN and raises the "invalid" floating-point exception.
+— powr(+∞, ±0) returns a NaN and raises the "invalid" floating-point exception.
+F.10.4.8 The rootn functions
+1 — rootn(±0, n) returns ±∞ and raises the "divide-by-zero" floating-point exception for odd
+n < 0.
+— rootn(±0, n) returns +∞ and raises the "divide-by-zero" floating-point exception for even
+n < 0.
+— rootn(±0, n) returns +0 for even n > 0.
+— rootn(±0, n) returns ±0 for odd n > 0.
+— rootn(+∞, n) returns +∞ for n > 0.
+— rootn(−∞, n) returns −∞ for odd n > 0.
+— rootn(−∞, n) returns a NaN and raises the "invalid" floating-point exception for even n > 0.
+— rootn(+∞, n) returns +0 for n < 0.
+— rootn(−∞, n) returns −0 for odd n < 0.
+— rootn(−∞, n) returns a NaN and raises the "invalid" floating-point exception for even n < 0.
+— rootn(x, 0) returns a NaN and raises the "invalid" floating-point exception for all x (including
+NaN).
+— rootn(x, n) returns a NaN and raises the "invalid" floating-point exception for x < 0 and n
+even.
+§ F.10.4.8 IEC 60559 floating-point arithmetic 529
+
+===== PAGE 7 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+F.10.4.9 The rsqrt functions
+1 — rsqrt(±0) returns ±∞ and raises the "divide-by-zero" floating-point exception.
+— rsqrt(x) returns a NaN and raises the "invalid" floating-point exception for x < 0.
+— rsqrt(+∞) returns +0.
+F.10.4.10 The sqrt functions
+1 — sqrt(±0) returns ±0.
+— sqrt(+∞) returns +∞.
+— sqrt(x) returns a NaN and raises the "invalid" floating-point exception for x < 0.
+2 The returned value is dependent on the current rounding direction mode.
+F.10.5 Error and gamma functions
+F.10.5.1 The erf functions
+1 — erf(±0) returns ±0.
+— erf(±∞) returns ±1.
+F.10.5.2 The erfc functions
+1 — erfc(−∞) returns 2.
+— erfc(+∞) returns +0.
+F.10.5.3 The lgamma functions
+1 — lgamma(1) returns +0.
+— lgamma(2) returns +0.
+— lgamma(x) returns +∞ and raises the "divide-by-zero" floating-point exception for x a negative
+integer or zero.
+— lgamma(−∞) returns +∞.
+— lgamma(+∞) returns +∞.
+F.10.5.4 The tgamma functions
+1 — tgamma(±0) returns ±∞ and raises the "divide-by-zero" floating-point exception.
+— tgamma(x) returns a NaN and raises the "invalid" floating-point exception for x a negative
+integer.
+— tgamma(−∞) returns a NaN and raises the "invalid" floating-point exception.
+— tgamma(+∞) returns +∞.
+F.10.6 Nearest integer functions
+F.10.6.1 The ceil functions
+1 — ceil(±0) returns ±0.
+— ceil(±∞) returns ±∞.
+2 The returned value is exact and is independent of the current rounding direction mode.
+3 The double version of ceil behaves as though implemented by
+530 IEC 60559 floating-point arithmetic § F.10.6.1
+
+===== PAGE 8 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+#include <math.h>
+#include <fenv.h>
+#pragma STDC FENV _ACCESS ON
+double ceil (double x)
+{
+double result;
+int save_round = fegetround();
+fesetround(FE_UPWARD);
+result = nearbyint(x);
+fesetround(save_round);
+return result;
+}
+F.10.6.2 The floor functions
+1 — floor(±0) returns ±0.
+— floor(±∞) returns ±∞.
+2 The returned value is exact and is independent of the current rounding direction mode.
+3 See the sample implementation for ceil in F.10.6.1.
+F.10.6.3 The nearbyint functions
+1 The nearbyint functions use IEC 60559 rounding according to the current rounding direction. They
+do not raise the "inexact" floating-point exception if the result differs in value from the argument.
+— nearbyint(±0) returns ±0 (for all rounding directions).
+— nearbyint(±∞) returns ±∞ (for all rounding directions).
+F.10.6.4 The rint functions
+1 The rint functions differ from the nearbyint functions only in that they do raise the "inexact"
+floating-point exception if the result differs in value from the argument.
+F.10.6.5 The lrint and llrint functions
+1 The lrint and llrint functions provide floating-to-integer conversion as prescribed by IEC 60559.
+They round according to the current rounding direction. If the rounded value is outside the range of
+the return type, the numeric result is unspecified and the "invalid" floating-point exception is raised.
+When they raise no other floating-point exception and the result differs from the argument, they
+raise the "inexact" floating-point exception.
+F.10.6.6 The round functions
+1 — round(±0) returns ±0.
+— round(±∞) returns ±∞.
+2 The returned value is independent of the current rounding direction mode.
+3 The double version of round behaves as though implemented by455)
+#include <math.h>
+#include <fenv.h>
+#pragma STDC FENV _ACCESS ON
+double round (double x)
+{
+double result;
+fenv_t save_env;
+455)This code does not handle signaling NaNs as required of implementations that define FE_SNANS_ALWAYS_SIGNAL.
+§ F.10.6.6 IEC 60559 floating-point arithmetic 531
+
+===== PAGE 9 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+feholdexcept(&save_env);
+result = rint(x);
+if (fetestexcept(FE_INEXACT)) {
+fesetround(FE_TOWARDZERO);
+result = rint(copysign(0.5 + fabs(x), x));
+feclearexcept(FE_INEXACT);
+}
+feupdateenv(&save_env);
+return result;
+}
+F.10.6.7 The lround and llround functions
+1 The lround and llround functions differ from the lrint and llrint functions with the default
+rounding direction just in that the lround and llround functions round halfway cases away from
+zero and need not raise the "inexact" floating-point exception for non-integer arguments that round
+to within the range of the return type.
+F.10.6.8 The roundeven functions
+1
+— roundeven(±0) returns ±0.
+— roundeven(±∞) returns ±∞.
+2 The returned value is exact and is independent of the current rounding direction mode.
+3 See the sample implementation for ceil in F.10.6.1.
+F.10.6.9 The trunc functions
+1 The trunc functions use IEC 60559 rounding toward zero (regardless of the current rounding
+direction).
+— trunc(±0) returns ±0.
+— trunc(±∞) returns ±∞.
+2 The returned value is exact and is independent of the current rounding direction mode.
+F.10.6.10 The fromfp and ufromfp functions
+1 The fromfp and ufromfp functions raise the "invalid" floating-point exception and return a NaN if
+the argument width is zero or if the floating-point argument x is infinite or NaN or rounds to an
+integral value that is outside the range determined by the argument width (see 7.12.9.10).
+2 These functions do not raise the "inexact" floating-point exception.
+F.10.6.11 The fromfpx and ufromfpx functions
+1 The fromfpx and ufromfpx functions raise the "invalid" floating-point exception and return a NaN
+if the argument width is zero or if the floating-point argument x is infinite or NaN or rounds to an
+integral value that is outside the range determined by the argument width (see 7.12.9.11).
+2 These functions raise the "inexact" floating-point exception if a valid result differs in value from the
+floating-point argument x.
+F.10.7 Remainder functions
+F.10.7.1 The fmod functions
+1 — fmod(±0, y) returns ±0 for y not zero.
+— fmod(x, y) returns a NaN and raises the "invalid" floating-point exception for x infinite or y
+zero (and neither is a NaN).
+532 IEC 60559 floating-point arithmetic § F.10.7.1
+
+===== PAGE 10 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+— fmod(x, ±∞) returns x for x finite x.
+2 When subnormal results are supported, the returned value is exact and is independent of the current
+rounding direction mode.
+3 The double version of fmod behaves as though implemented by
+#include <math.h>
+#include <fenv.h>
+#pragma STDC FENV _ACCESS ON
+double fmod (double x, double y)
+{
+double result;
+result = remainder(fabs(x), (y = fabs(y)));
+if (signbit(result)) result += y;
+return copysign (result, x);
+}
+F.10.7.2 The remainder functions
+1 — remainder(±0, y) returns ±0 for y not zero.
+— remainder(x, y) returns a NaN and raises the "invalid" floating-point exception for x infinite
+or y zero (and neither is a NaN).
+— remainder(x, ±∞) returns x for finite x.
+2 When subnormal results are supported, the returned value is exact and is independent of the current
+rounding direction mode.
+F.10.7.3 The remquo functions
+1 The remquo functions follow the specifications for the remainder functions.
+2 If a NaN is returned, the value stored in the object pointed to by quo is unspecified.
+3 When subnormal results are supported, the returned value is exact and is independent of the current
+rounding direction mode.
+F.10.8 Manipulation functions
+F.10.8.1 The copysign functions
+1 copysign is specified in the Appendix to IEC 60559.
+2 copysign(x, y) raises no floating-point exceptions, even if x or y is a signaling NaN. The returned
+value is independent of the current rounding direction mode.
+F.10.8.2 The nan functions
+1 All IEC 60559 implementations support quiet NaNs, in all floating formats.
+2 The returned value is exact and is independent of the current rounding direction mode.
+F.10.8.3 The nextafter functions
+1 — nextafter(x, y) raises the "overflow" and "inexact" floating-point exceptions for x finite and
+the function value infinite.
+— nextafter(x, y) raises the "underflow" and "inexact" floating-point exceptions for the func-
+tion value subnormal or zero and x ̸= y.
+2 Even though underflow or overflow can occur, the returned value is independent of the current
+rounding direction mode.
+§ F.10.8.3 IEC 60559 floating-point arithmetic 533
+
+===== PAGE 11 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+F.10.8.4 The nexttoward functions
+1 No additional requirements beyond those on nextafter.
+2 Even though underflow or overflow can occur, the returned value is independent of the current
+rounding direction mode.
+F.10.8.5 The nextup functions
+1 — nextup(+∞) returns +∞.
+— nextup(−∞) returns the largest-magnitude negative finite number in the type of the function.
+2 nextup(x) raises no floating-point exceptions if x is not a signaling NaN. The returned value is
+independent of the current rounding direction mode.
+F.10.8.6 The nextdown functions
+1 — nextdown(−∞) returns −∞.
+— nextdown(+∞) returns the largest-magnitude positive finite number in the type of the func-
+tion.
+2 nextdown(x) raises no floating-point exceptions if x is not a signaling NaN. The returned value is
+independent of the current rounding direction mode.
+F.10.8.7 The canonicalize functions
+1 The canonicalize functions produce 456) the canonical version of the representation in the object
+pointed to by the argument x. If the input *x is a signaling NaN, the "invalid" floating-point
+exception is raised and a (canonical) quiet NaN (which should be the canonical version of that
+signaling NaN made quiet) is produced. For quiet NaN, infinity, and finite inputs, the functions
+raise no floating-point exceptions.
+F.10.9 Maximum, minimum, and positive difference functions
+F.10.9.1 The fdim functions
+1 No additional requirements.
+F.10.9.2 The fmax functions
+1 If just one argument is a NaN, the fmax functions return the other argument (if both arguments are
+NaNs, the functions return a NaN).
+2 The returned value is exact and is independent of the current rounding direction mode.
+3 The body of the fmax function might be457)
+{
+double r = ( isgreaterequal(x, y) || isnan(y)) ? x : y;
+(void) canonicalize(&r, &r);
+return r;
+}
+F.10.9.3 The fmin functions
+1 The fmin functions are analogous to the fmax functions (see F.10.9.2).
+2 The returned value is exact and is independent of the current rounding direction mode.
+456)As if *x * 1e0 were computed. Note also that this implementation does not handle signaling NaNs as required of
+implementations that define FE_SNANS_ALWAYS_SIGNAL.
+457)Ideally, fmax would be sensitive to the sign of zero, for example fmax(−0.0, +0.0) would return +0; however, implemen-
+tation in software might be impractical.
+534 IEC 60559 floating-point arithmetic § F.10.9.3
+
+===== PAGE 12 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+F.10.9.4 The fmaximum, fminimum, fmaximum_mag, and fminimum_mag functions
+1 These functions treat NaNs like other functions in <math.h> (see F.10). They differ from the cor-
+responding fmaximum_num, fminimum_num, fmaximum_mag_num, and fminimum_mag_num functions
+only in their treatment of NaNs.
+F.10.9.5 The fmaximum_num, fminimum_num, fmaximum_mag_num, and fminimum_mag_num func-
+tions
+1 These functions return the number if one argument is a number and the other is a quiet or signaling
+NaN. If both arguments are NaNs, a quiet NaN is returned. If an argument is a signaling NaN, the
+"invalid" floating-point exception is raised (even though the function returns the number when the
+other argument is a number).
+F.10.10 Fused multiply-add
+F.10.10.1 The fma functions
+1 — fma(x, y, z) computes xy + z, correctly rounded once.
+— fma(x, y, z) returns a NaN and optionally raises the "invalid" floating-point exception if one
+of x and y is infinite, the other is zero, and z is a NaN.
+— fma(x, y, z) returns a NaN and raises the "invalid" floating-point exception if one of x and y is
+infinite, the other is zero, and z is not a NaN.
+— fma(x, y, z) returns a NaN and raises the "invalid" floating-point exception if x times y is an
+exact infinity and z is also an infinity but with the opposite sign.
+F.10.11 Functions that round result to narrower type
+1 The functions that round their result to narrower type (7.12.14) are fully specified in IEC 60559. The
+returned value is dependent on the current rounding direction mode.
+2 These functions treat zero and infinite arguments like the corresponding operation or function: +,
+−, *, /, fma, or sqrt.
+F.10.12 Total order functions
+1 This subclause specifies the total order functions required by IEC 60559.
+2 NOTE 1 These functions are specified only in Annex F because they depend on details of IEC 60559 formats that might not
+be supported if __STDC_IEC_60559_BFP__ is not defined.
+F.10.12.1 The totalorder functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_EXT__
+#include <math.h>
+#ifdef __STDC_IEC_60559_BFP__
+int totalorder (const double *x, const double *y);
+int totalorderf (const float *x, const float *y);
+int totalorderl (const long double *x, const long double *y);
+#endif
+#ifdef __STDC_IEC_60559_DFP__
+int totalorderd32 (const _Decimal32 *x, const _Decimal32 *y);
+int totalorderd64 (const _Decimal64 *x, const _Decimal64 *y);
+int totalorderd128 (const _Decimal128 *x, const _Decimal128 *y);
+#endif
+Description
+2 The totalorder functions determine whether the total order relationship, defined by IEC 60559, is
+true for the ordered pair of *x, *y. These functions are fully specified in IEC 60559. These functions
+are independent of the current rounding direction mode and raise no floating-point exceptions, even
+if *x or *y is a signaling NaN.
+§ F.10.12.1 IEC 60559 floating-point arithmetic 535
+
+===== PAGE 13 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+3 The totalorder functions return nonzero if and only if the total order relation is true for the ordered
+pair of *x, *y.
+F.10.12.2 The totalordermag functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_EXT__
+#include <math.h>
+#ifdef __STDC_IEC_60559_BFP__
+int totalordermag (const double *x, const double *y);
+int totalordermagf (const float *x, const float *y);
+int totalordermagl (const long double *x, const long double *y);
+#endif
+#ifdef __STDC_IEC_60559_DFP__
+int totalordermagd32 (const _Decimal32 *x, const _Decimal32 *y);
+int totalordermagd64 (const _Decimal64 *x, const _Decimal64 *y);
+int totalordermagd128 (const _Decimal128 *x, const _Decimal128 *y);
+#endif
+Description
+2 The totalordermag functions determine whether the total order relationship, defined by IEC 60559,
+is true for the ordered pair of the magnitudes of *x, *y. These functions are fully specified in
+IEC 60559. These functions are independent of the current rounding direction mode and raise no
+floating-point exceptions, even if *x or *y is a signaling NaN.
+Returns
+3 The totalordermag functions return nonzero if and only if the total order relation is true for the
+ordered pair of the magnitudes of *x, *y.
+F.10.13 Payload functions
+1 IEC 60559 defines the payload to be information contained in a quiet or signaling NaN. The payload
+is intended for implementation-defined diagnostic information about the NaN, such as where or
+how the NaN was created. The implementation interprets the payload as a nonnegative integer
+suitable for use with the functions in this subclause, which get and set payloads. The implementation
+may restrict which payloads are admissible for the user to set.
+2 NOTE 1 These functions are specified only in Annex F because they depend on details of IEC 60559 formats that might not
+be supported if __STDC_IEC_60559_BFP__ is not defined.
+F.10.13.1 The getpayload functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_EXT__
+#include <math.h>
+#ifdef __STDC_IEC_60559_BFP__
+double getpayload (const double *x);
+float getpayloadf (const float *x);
+long double getpayloadl (const long double *x);
+#endif
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 getpayloadd32 (const _Decimal32 *x);
+_Decimal64 getpayloadd64 (const _Decimal64 *x);
+_Decimal128 getpayloadd128 (const _Decimal128 *x);
+#endif
+Description
+2 The getpayload functions extract the payload of a quiet or signaling NaN input and return it as a
+positive-signed floating-point integer. If *x is not a NaN, the return result is −1. These functions
+536 IEC 60559 floating-point arithmetic § F.10.13.1
+
+===== PAGE 14 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+raise no floating-point exceptions, even if *x is a signaling NaN.
+Returns
+3 The getpayload functions return the payload of the NaN input as a positive-signed floating-point
+integer.
+F.10.13.2 The setpayload functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_EXT__
+#include <math.h>
+#ifdef __STDC_IEC_60559_BFP__
+int setpayload (double *res, double pl);
+int setpayloadf (float *res, float pl);
+int setpayloadl (long double *res, long double pl);
+#endif
+#ifdef __STDC_IEC_60559_DFP__
+int setpayloadd32 (_Decimal32 *res, _Decimal32 pl);
+int setpayloadd64 (_Decimal64 *res, _Decimal64 pl);
+int setpayloadd128 (_Decimal128 *res, _Decimal128 pl);
+#endif
+Description
+2 The setpayload functions create a quiet NaN with the payload specified by pl and a zero sign bit
+and store that NaN in the object pointed to by *res. If pl is not a floating-point integer representing
+an admissible payload, *res is set to +0.
+Returns
+3 If the setpayload functions stored the specified NaN, they return a zero value, otherwise a nonzero
+value (and *res is set to +0).
+F.10.13.3 The setpayloadsig functions
+Synopsis
+1 #define __STDC_WANT_IEC_60559_EXT__
+#include <math.h>
+#ifdef __STDC_IEC_60559_BFP__
+int setpayloadsig (double *res, double pl);
+int setpayloadsigf (float *res, float pl);
+int setpayloadsigl (long double *res, long double pl);
+#endif
+#ifdef __STDC_IEC_60559_DFP__
+int setpayloadsigd32 (_Decimal32 *res, _Decimal32 pl);
+int setpayloadsigd64 (_Decimal64 *res, _Decimal64 pl);
+int setpayloadsigd128 (_Decimal128 *res, _Decimal128 pl);
+#endif
+Description
+2 The setpayloadsig functions create a signaling NaN with the payload specified by pl and a zero
+sign bit and store that NaN in the object pointed to by *res. If pl is not a floating-point integer
+representing an admissible payload, *res is set to +0.
+Returns
+3 If the setpayloadsig functions stored the specified NaN, they return a zero value, otherwise a
+nonzero value (and *res is set to +0).
+F.10.14 Comparison macros
+1 Relational operators and their corresponding comparison macros (7.12.17) produce equivalent result
+values, even if argument values are represented in wider formats. Thus, comparison macro argu-
+§ F.10.14 IEC 60559 floating-point arithmetic 537
+
+===== PAGE 15 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+ments represented in formats wider than their semantic types are not converted to the semantic types,
+unless the wide evaluation method converts operands of relational operators to their semantic types.
+The standard wide evaluation methods characterized by FLT_EVAL_METHOD and DEC_EVAL_METHOD
+equal to 1 or 2 (5.2.4.2.2, 5.2.4.2.3), do not convert operands of relational operators to their semantic
+types.
+F.10.14.1 The iseqsig macro
+1 The equality operator == and the iseqsig macro produce equivalent results, except that theiseqsig
+macro raises the "invalid" floating-point exception if an argument is a NaN.
+538 IEC 60559 floating-point arithmetic § F.10.14.1
+

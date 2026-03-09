@@ -1,0 +1,509 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.8 Statements and blocks
+Syntax
+1 statement:
+labeled-statement
+unlabeled-statement
+unlabeled-statement:
+expression-statement
+attribute-specifier-sequenceopt primary-block
+attribute-specifier-sequenceopt jump-statement
+primary-block:
+compound-statement
+selection-statement
+iteration-statement
+secondary-block:
+statement
+Semantics
+2 A statement specifies an action to be performed. Except as indicated, statements are executed in
+sequence. The optional attribute specifier sequence appertains to the respective statement.
+3 A block is either a primary block, a secondary block, or the block associated with a function definition;
+it allows a set of declarations and statements to be grouped into one syntactic unit. Whenever a
+block B appears in the syntax production as part of the definition of an enclosing block A, scopes of
+identifiers and lifetimes of objects that are associated with B do not extend to the parts of A that are
+outside of B. The initializers of objects that have automatic storage duration, and the variable length
+array declarators of ordinary identifiers with block scope, are evaluated and the values are stored in
+the objects (the representation of objects without an initializer becomes indeterminate) each time the
+declaration is reached in the order of execution, as if it were a statement, and within each declaration
+in the order that declarators appear.
+4 A full expression is an expression that is not part of another expression, nor part of a declarator
+or abstract declarator. There is also an implicit full expression in which the non-constant size
+expressions for a variably modified type are evaluated; within that full expression, the evaluation of
+different size expressions are unsequenced with respect to one another. There is a sequence point
+between the evaluation of a full expression and the evaluation of the next full expression to be
+evaluated.
+5 NOTE 1 Each of the following is a full expression:
+— a full declarator for a variably modified type,
+— an initializer that is not part of a compound literal,
+— the expression in an expression statement,
+— the controlling expression of a selection statement ( if or switch),
+— the controlling expression of a while or do statement,
+— each of the (optional) expressions of a for statement,
+— the (optional) expression in a return statement.
+While a constant expression satisfies the definition of a full expression, evaluating it does not depend on nor produce any
+side effects, so the sequencing implications of being a full expression are not relevant to a constant expression.
+Forward references: expression and null statements (6.8.3), selection statements (6.8.4), iteration
+statements (6.8.5), the return statement (6.8.6.4).
+6.8.1 Labeled statements
+Syntax
+1 label:
+attribute-specifier-sequenceopt identifier :
+152 Language § 6.8.1
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+attribute-specifier-sequenceopt case constant-expression :
+attribute-specifier-sequenceopt default :
+labeled-statement:
+label statement
+Constraints
+2 A case or default label shall appear only in a switch statement. Further constraints on such labels
+are discussed under the switch statement.
+3 Label names shall be unique within a function.
+Semantics
+4 Any statement may be preceded by a prefix that declares an identifier as a label name. The optional
+attribute specifier sequence appertains to the label. Labels in themselves do not alter the flow of
+control, which continues unimpeded across them.
+Forward references: the goto statement (6.8.6.1), the switch statement (6.8.4.2) .
+6.8.2 Compound statement
+Syntax
+1 compound-statement:
+{ block-item-listopt }
+block-item-list:
+block-item
+block-item-list block-item
+block-item:
+declaration
+unlabeled-statement
+label
+Semantics
+2 A compound statement that is a function body together with the parameter type list and the optional
+attribute specifier sequence between them forms the block associated with the function definition
+in which it appears. Otherwise, it is a block that is different from any other block. A label shall be
+translated as if it were followed by a null statement.
+6.8.3 Expression and null statements
+Syntax
+1 expression-statement:
+expressionopt ;
+attribute-specifier-sequence expression ;
+Semantics
+2 The attribute specifier sequence appertains to the expression. The expression in an expression
+statement is evaluated as a void expression for its side effects.195)
+3 A null statement (consisting of just a semicolon) performs no operations.
+4 EXAMPLE 1 If a function call is evaluated as an expression statement for its side effects only, the
+discarding of its value can be made explicit by converting the expression to a void expression by
+means of a cast:
+int p(int);
+/* ... */
+195)Such as assignments, and function calls which have side effects.
+§ 6.8.3 Language 153
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+(void)p(0);
+5 EXAMPLE 2 In the program fragment
+char *s;
+/* ... */
+while (*s++ != ’\0’)
+;
+a null statement is used to supply an empty loop body to the iteration statement.
+Forward references: iteration statements (6.8.5).
+6.8.4 Selection statements
+Syntax
+1 selection-statement:
+if ( expression ) secondary-block
+if ( expression ) secondary-block else secondary-block
+switch ( expression ) secondary-block
+Semantics
+2 A selection statement selects among a set of secondary blocks depending on the value of a controlling
+expression.
+6.8.4.1 The if statement
+Constraints
+1 The controlling expression of an if statement shall have scalar type.
+Semantics
+2 In both forms, the first substatement is executed if the expression compares unequal to 0. In the
+else form, the second substatement is executed if the expression compares equal to 0. If the first
+substatement is reached via a label, the second substatement is not executed.
+3 An else is associated with the lexically nearest preceding if that is allowed by the syntax.
+6.8.4.2 The switch statement
+Constraints
+1 The controlling expression of a switch statement shall have integer type.
+2 If a switch statement has an associated case or default label within the scope of an identifier with
+a variably modified type, the entire switch statement shall be within the scope of that identifier.196)
+3 The expression of each case label shall be an integer constant expression and no two of the case
+constant expressions associated to the same switch statement shall have the same value after
+conversion. There may be at most one default label associated to a switch statement. (Any
+enclosed switch statement may have a default label or case constant expressions with values that
+duplicate case constant expressions in the enclosing switch statement.)
+Semantics
+4 A switch statement causes control to jump to, into, or past the statement that is the switch body,
+depending on the value of a controlling expression, and on the presence of a default label and the
+values of any case labels on or in the switch body. A case or default label is accessible only within
+the closest enclosing switch statement.
+5 The integer promotions are performed on the controlling expression. The constant expression in
+each case label is converted to the promoted type of the controlling expression. If a converted value
+matches that of the promoted controlling expression, control jumps to the statement or declaration
+196)That is, the declaration either precedes the switch statement, or it follows the last case or default label associated with
+the switch that is in the block containing the declaration.
+154 Language § 6.8.4.2
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+following the matched case label. Otherwise, if there is a default label, control jumps to the
+statement or declaration following the default label. If no converted case constant expression
+matches and there is no default label, no part of the switch body is executed.
+Implementation limits
+6 As discussed in 5.2.4.1, the implementation may limit the number of case values in a switch
+statement.
+7 EXAMPLE In the artificial program fragment
+switch (expr)
+{
+int i = 4;
+f(i);
+case 0:
+i = 17;
+/* falls through into default code */
+default:
+printf("%d\n", i);
+}
+the object whose identifier is i exists with automatic storage duration (within the block) but is never
+initialized, and thus if the controlling expression has a nonzero value, the call to theprintf function
+will access an object with an indeterminate representation. Similarly, the call to the functionf cannot
+be reached.
+6.8.5 Iteration statements
+Syntax
+1 iteration-statement:
+while ( expression ) secondary-block
+do secondary-block while ( expression ) ;
+for ( expressionopt ; expressionopt ; expressionopt ) secondary-block
+for ( declaration expression opt ; expressionopt ) secondary-block
+Constraints
+2 The controlling expression of an iteration statement shall have scalar type.
+3 The declaration part of a for statement shall only declare identifiers for objects having storage class
+auto or register.
+Semantics
+4 An iteration statement causes a secondary block called the loop body to be executed repeatedly until
+the controlling expression compares equal to 0. The repetition occurs regardless of whether the loop
+body is entered from the iteration statement or by a jump197).
+5 An iteration statement may be assumed by the implementation to terminate if its controlling
+expression is not a constant expression198), and none of the following operations are performed in its
+body, controlling expression or (in the case of a for statement) its expression-3199):
+— input/output operations
+— accessing a volatile object
+— synchronization or atomic operations.
+197)Code jumped over is not executed. In particular, the controlling expression of a for or while statement is not evaluated
+before entering the loop body, nor isclause-1 (6.8.5.3) of a for statement.
+198)An omitted controlling expression is replaced by a nonzero constant, which is a constant expression.
+199)This is intended to allow compiler transformations such as removal of empty loops even when termination cannot be
+proven.
+§ 6.8.5 Language 155
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.8.5.1 The while statement
+1 The evaluation of the controlling expression takes place before each execution of the loop body.
+6.8.5.2 The do statement
+1 The evaluation of the controlling expression takes place after each execution of the loop body.
+6.8.5.3 The for statement
+1 The statement
+for (clause-1; expression-2; expression-3) statement
+behaves as follows: The expression expression-2 is the controlling expression that is evaluated before
+each execution of the loop body. The expression expression-3 is evaluated as a void expression after
+each execution of the loop body. If clause-1 is a declaration, the scope of any identifiers it declares
+is the remainder of the declaration and the entire loop, including the other two expressions; it is
+reached in the order of execution before the first evaluation of the controlling expression. If clause-1
+is an expression, it is evaluated as a void expression before the first evaluation of the controlling
+expression.200)
+2 Both clause-1 and expression-3 can be omitted. An omitted expression-2 is replaced by a nonzero
+constant.
+6.8.6 Jump statements
+Syntax
+1 jump-statement:
+goto identifier ;
+continue ;
+break ;
+return expressionopt ;
+Semantics
+2 A jump statement causes an unconditional jump to another place.
+6.8.6.1 The goto statement
+Constraints
+1 The identifier in a goto statement shall name a label located somewhere in the enclosing function. A
+goto statement shall not jump from outside the scope of an identifier having a variably modified
+type to inside the scope of that identifier.
+Semantics
+2 A goto statement causes an unconditional jump to the statement prefixed by the named label in the
+enclosing function.
+3 EXAMPLE 1 It is sometimes convenient to jump into the middle of a complicated set of statements.
+The following outline presents one possible approach to a problem based on these three assumptions:
+1. The general initialization code accesses objects only visible to the current function.
+2. The general initialization code is too large to warrant duplication.
+3. The code to determine the next operation is at the head of the loop. (To allow it to be reached
+by continue statements, for example.)
+/* ... */
+200)Thus, clause-1 specifies initialization for the loop, possibly declaring one or more variables for use in the loop; the
+controlling expression, expression-2, specifies an evaluation made before each iteration, such that execution of the loop
+continues until the expression compares equal to 0; and expression-3 specifies an operation (such as incrementing) that is
+performed after each iteration.
+156 Language § 6.8.6.1
+
+===== PAGE 6 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+goto first_time;
+for (;;) {
+// determine next operation
+/* ... */
+if (need to reinitialize ) {
+// reinitialize-only code
+/* ... */
+first_time:
+// general initialization code
+/* ... */
+continue;
+}
+// handle other operations
+/* ... */
+}
+4 EXAMPLE 2 A goto statement is not allowed to jump past any declarations of objects with variably
+modified types. A jump within the scope, however, is permitted.
+goto lab3; // invalid: going INTO scope of VLA .
+{
+double a[n];
+a[j] = 4.4;
+lab3:
+a[j] = 3.3;
+goto lab4; // valid: going WITHIN scope of VLA .
+a[j] = 5.5;
+lab4:
+a[j] = 6.6;
+}
+goto lab4; // invalid: going INTO scope of VLA .
+6.8.6.2 The continue statement
+Constraints
+1 A continue statement shall appear only in or as a loop body.
+Semantics
+2 A continue statement causes a jump to the loop-continuation portion of the smallest enclosing
+iteration statement; that is, to the end of the loop body. More precisely, in each of the statements
+while (/* ... */) {
+/* ... */
+continue;
+/* ... */
+contin:
+}
+do {
+/* ... */
+continue;
+/* ... */
+contin:;
+} while (/* ... */);
+for (/* ... */) {
+/* ... */
+continue;
+/* ... */
+contin:
+}
+unless the continue statement shown is in an enclosed iteration statement (in which case it is
+interpreted within that statement), it is equivalent to goto contin; 201).
+6.8.6.3 The break statement
+Constraints
+1 A break statement shall appear only in or as a switch body or loop body.
+201)Following the contin: label in the 2nd example is a null statement. The null statement in the first and third example is
+implied by the label (6.8.2).
+§ 6.8.6.3 Language 157
+
+===== PAGE 7 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Semantics
+2 A break statement terminates execution of the smallest enclosing switch or iteration statement.
+6.8.6.4 The return statement
+Constraints
+1 A return statement with an expression shall not appear in a function whose return type is void. A
+return statement without an expression shall only appear in a function whose return type is void.
+Semantics
+2 A return statement terminates execution of the current function and returns control to its caller. A
+function may have any number of return statements.
+3 If a return statement with an expression is executed, the value of the expression is returned to the
+caller as the value of the function call expression. If the expression has a type different from the
+return type of the function in which it appears, the value is converted as if by assignment to an
+object having the return type of the function.202)
+4 EXAMPLE In:
+struct s { double i; } f( void);
+union {
+struct {
+int f1;
+struct s f2;
+} u1;
+struct {
+struct s f3;
+int f4;
+} u2;
+} g;
+struct s f( void)
+{
+return g.u1.f2;
+}
+/* ... */
+g.u2.f3 = f();
+there is no undefined behavior, although there would be if the assignment were done directly
+(without using a function call to fetch the value).
+202)The return statement is not an assignment. The overlap restriction of 6.5.16.1 does not apply to the case of function
+return. The representation of floating-point values can have wider range or precision than implied by the type; a cast can be
+used to remove this extra range and precision.
+158 Language § 6.8.6.4
+
+===== PAGE 8 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+6.9 External definitions
+Syntax
+1 translation-unit:
+external-declaration
+translation-unit external-declaration
+external-declaration:
+function-definition
+declaration
+Constraints
+2 The storage-class specifier register shall not appear in the declaration specifiers in an external
+declaration. The storage-class specifier auto shall only appear in the declaration specifiers in an
+external declaration if the type is inferred.
+3 There shall be no more than one external definition for each identifier declared with internal linkage
+in a translation unit. Moreover, if an identifier declared with internal linkage is used in an expression
+there shall be exactly one external definition for the identifier in the translation unit, unless it is:
+— part of the operand of a sizeof operator whose result is an integer constant;
+— part of the operand of an alignof operator whose result is an integer constant;
+— or, part of the operand of any typeof operator whose result is not a variably modified type.
+Semantics
+4 As discussed in 5.1.1.1, the unit of program text after preprocessing is a translation unit, which
+consists of a sequence of external declarations. These are described as "external" because they
+appear outside any function (and hence have file scope). As discussed in 6.7, a declaration that also
+causes storage to be reserved for an object or a function named by the identifier is a definition.
+5 An external definition is an external declaration that is also a definition of a function (other than an
+inline definition) or an object. If an identifier declared with external linkage is used in an expression
+(other than as part of the operand of a typeof operator whose result is not a variably modified type,
+or a sizeof or alignof operator whose result is an integer constant expression), somewhere in the
+entire program there shall be exactly one external definition for the identifier; otherwise, there shall
+be no more than one.203)
+6.9.1 Function definitions
+Syntax
+1 function-definition:
+attribute-specifier-sequenceopt declaration-specifiers declarator function-body
+function-body:
+compound-statement
+Constraints
+2 The identifier declared in a function definition (which is the name of the function) shall have a
+function type, as specified by the declarator portion of the function definition.
+3 The return type of a function shall be void or a complete object type other than array type.
+203)Thus, if an identifier declared with external linkage is not used in an expression, there need be no external definition for
+it.
+§ 6.9.1 Language 159
+
+===== PAGE 9 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+4 The storage-class specifier, if any, in the declaration specifiers shall be eitherextern or static.
+5 If the parameter list consists of a single parameter of type void, the parameter declarator shall not
+include an identifier.
+Semantics
+6 The optional attribute specifier sequence in a function definition appertains to the function.
+7 The declarator in a function definition specifies the name of the function being defined and the
+types (and optionally the names) of all the parameters; the declarator also serves as a function
+prototype for later calls to the same function in the same translation unit. The type of each parameter
+is adjusted as described in 6.7.6.3.
+8 If a function that accepts a variable number of arguments is defined without a parameter type list
+that ends with the ellipsis notation, the behavior is undefined.
+9 The parameter type list, the attribute specifier sequence of the declarator that follows the parameter
+type list, and the compound statement of the function body form a single block.204) Each parameter
+has automatic storage duration; its identifier, if any205), is an lvalue.206) The layout of the storage for
+parameters is unspecified.
+10 On entry to the function, the size expressions of each variably modified parameter are evaluated
+and the value of each argument expression is converted to the type of the corresponding parameter
+as if by assignment. (Array expressions and function designators as arguments were converted to
+pointers before the call.)
+11 After all parameters have been assigned, the compound statement of the function body is executed.
+12 Unless otherwise specified, if the } that terminates the function body is reached, and the value of the
+function call is used by the caller, the behavior is undefined.
+13 NOTE 1 In a function definition, the type of the function and its prototype cannot be inherited from a typedef:
+typedef int F(void); // type F is "function with no parameters
+// returning int"
+F f, g; // f and g both have type compatible with F
+F f { / * ... */ } // WRONG: syntax/constraint error
+F g() { / * ... */ } // WRONG: declares that g returns a function
+int f(void) { / * ... */ } // RIGHT: f has type compatible with F
+int g() { / * ... */ } // RIGHT: g has type compatible with F
+F *e(void) { / * ... */ } // e returns a pointer to a function
+F *((e))(void) { / * ... */ } // same: parentheses irrelevant
+int (*fp)(void); // fp points to a function that has type F
+F *Fp; // Fp points to a function that has type F
+14 EXAMPLE 1 In the following:
+extern int max(int a, int b)
+{
+return a > b ? a: b;
+}
+extern is the storage-class specifier andint is the type specifier;max(int a, int b) is the function
+declarator; and
+{ return a > b ? a: b; }
+204)The visibility scope of a parameter in a function definition starts when its declaration is completed, extends to following
+parameter declarations, to possible attributes that follow the parameter type list, and then to the entire function body. The
+lifetime of each instance of a parameter starts when the declaration is evaluated starting a call and ends when that call
+terminates.
+205)A parameter that has no declared name is inaccessible within the function body.
+206)A parameter identifier cannot be redeclared in the function body except in an enclosed block.
+160 Language § 6.9.1
+
+===== PAGE 10 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+is the function body.
+15 EXAMPLE 2 To pass one function to another, one might say
+int f(void);
+/* ... */
+g(f);
+Then the definition of g might read
+void g(int (*funcp)(void))
+{
+/* ... */
+(*funcp)(); /* or funcp(); ...*/
+}
+or, equivalently,
+void g(int func(void))
+{
+/* ... */
+func(); /* or (*func)(); ...*/
+}
+6.9.2 External object definitions
+Semantics
+1 If the declaration of an identifier for an object has file scope and an initializer, the declaration is an
+external definition for the identifier.
+2 A declaration of an identifier for an object that has file scope without an initializer, and without a
+storage-class specifier or with the storage-class specifier static, constitutes a tentative definition. If a
+translation unit contains one or more tentative definitions for an identifier, and the translation unit
+contains no external definition for that identifier, then the behavior is exactly as if the translation
+unit contains a file scope declaration of that identifier, with the composite type as of the end of the
+translation unit, with an initializer equal to { 0 } .
+3 If the declaration of an identifier for an object is a tentative definition and has internal linkage, the
+declared type shall not be an incomplete type.
+§ 6.9.2 Language 161
+
+===== PAGE 11 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+4 EXAMPLE 1
+int i1 = 1; // definition, external linkage
+static int i2 = 2; // definition, internal linkage
+extern int i3 = 3; // definition, external linkage
+int i4; // tentative definition, external linkage
+static int i5; // tentative definition, internal linkage
+int i1; // valid tentative definition, refers to previous
+int i2; // 6.2.2 renders undefined, linkage disagreement
+int i3; // valid tentative definition, refers to previous
+int i4; // valid tentative definition, refers to previous
+int i5; // 6.2.2 renders undefined, linkage disagreement
+extern int i1; // refers to previous, whose linkage is external
+extern int i2; // refers to previous, whose linkage is internal
+extern int i3; // refers to previous, whose linkage is external
+extern int i4; // refers to previous, whose linkage is external
+extern int i5; // refers to previous, whose linkage is internal
+5 EXAMPLE 2 If at the end of the translation unit containing
+int i[];
+the array i still has incomplete type, the implicit initializer causes it to have one element, which is
+set to zero on program startup.
+162 Language § 6.9.2
+

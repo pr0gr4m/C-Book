@@ -1,0 +1,759 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+6.5 Expressions
+1 An expression is a sequence of operators and operands that specifies computation of a value, or that
+designates an object or a function, or that generates side effects, or that performs a combination
+thereof. The value computations of the operands of an operator are sequenced before the value
+computation of the result of the operator.
+2 If a side effect on a scalar object is unsequenced relative to either a different side effect on the
+same scalar object or a value computation using the value of the same scalar object, the behavior
+is undefined. If there are multiple allowable orderings of the subexpressions of an expression, the
+behavior is undefined if such an unsequenced side effect occurs in any of the orderings.95)
+3 The grouping of operators and operands is indicated by the syntax.96) Except as specified later, side
+effects and value computations of subexpressions are unsequenced.97)
+4 Some operators (the unary operator ~, and the binary operators <<, >>, &, ^, and |, collectively
+described as bitwise operators) are required to have operands that have integer type. These operators
+yield values that depend on the internal representations of integers, and have implementation-
+defined and undefined aspects for signed types.
+5 If an exceptional condition occurs during the evaluation of an expression (that is, if the result is not
+mathematically defined or not in the range of representable values for its type), the behavior is
+undefined.
+6 The effective type of an object for an access to its stored value is the declared type of the object, if
+any.98) If a value is stored into an object having no declared type through an lvalue having a type
+that is not a non-atomic character type, then the type of the lvalue becomes the effective type of the
+object for that access and for subsequent accesses that do not modify the stored value. If a value
+is copied into an object having no declared type using memcpy or memmove, or is copied as an array
+of character type, then the effective type of the modified object for that access and for subsequent
+accesses that do not modify the value is the effective type of the object from which the value is
+copied, if it has one. For all other accesses to an object having no declared type, the effective type of
+the object is simply the type of the lvalue used for the access.
+7 An object shall have its stored value accessed only by an lvalue expression that has one of the
+following types:99)
+— a type compatible with the effective type of the object,
+— a qualified version of a type compatible with the effective type of the object,
+— a type that is the signed or unsigned type corresponding to the effective type of the object,
+95)This paragraph renders undefined statement expressions such as
+i = ++i + 1;
+a[i++] = i;
+while allowing
+i = i + 1;
+a[i] = i;
+96)The syntax specifies the precedence of operators in the evaluation of an expression, which is the same as the order of the
+major subclauses of this subclause, highest precedence first. Thus, for example, the expressions allowed as the operands
+of the binary + operator (6.5.6) are those expressions defined in 6.5.1 through 6.5.6. The exceptions are cast expressions
+(6.5.4) as operands of unary operators (6.5.3), and an operand contained between any of the following pairs of operators:
+grouping parentheses () (6.5.1), subscripting brackets [] (6.5.2.1), function-call parentheses () (6.5.2.2), and the conditional
+operator ?: (6.5.15).
+Within each major subclause, the operators have the same precedence. Left- or right-associativity is indicated in each
+subclause by the syntax for the expressions discussed therein.
+97)In an expression that is evaluated more than once during the execution of a program, unsequenced and indeterminately
+sequenced evaluations of its subexpressions need not be performed consistently in different evaluations.
+98)Allocated objects have no declared type.
+99)The intent of this list is to specify those circumstances in which an object can or cannot be aliased.
+§ 6.5 Language 71
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+— a type that is the signed or unsigned type corresponding to a qualified version of the effective
+type of the object,
+— an aggregate or union type that includes one of the aforementioned types among its members
+(including, recursively, a member of a subaggregate or contained union), or
+— a character type.
+8 A floating expression may be contracted, that is, evaluated as though it were a single opera-
+tion, thereby omitting rounding errors implied by the source code and the expression evalua-
+tion method.100) The FP_CONTRACT pragma in <math.h> provides a way to disallow contracted
+expressions. Otherwise, whether and how expressions are contracted is implementation-defined.101)
+9 Operators involving decimal floating types are evaluated according to the semantics of IEC 60559,
+including production of results with the preferred quantum exponent as specified in IEC 60559.
+Forward references: the FP_CONTRACT pragma (7.12.2), copying functions (7.26.2).
+6.5.1 Primary expressions
+Syntax
+1 primary-expression:
+identifier
+constant
+string-literal
+( expression )
+generic-selection
+Constraints
+The identifier in an identifier primary expression shall have a visible declaration as an ordinary
+identifier that declares an object or a function.102)
+Semantics
+2 An identifier primary expression designating an object is an lvalue. An identifier primary expression
+designating a function is a function designator.
+3 A constant is a primary expression. Its type depends on its form and value, as detailed in 6.4.4.
+4 A string literal is a primary expression. It is an lvalue with type as detailed in 6.4.5.
+5 A parenthesized expression is a primary expression. Its type, value, and semantics are identical to
+those of the unparenthesized expression.
+6 A generic selection is a primary expression. Its type, value, and semantics depend on the selected
+generic association, as detailed in the following subclause.
+Forward references: declarations (6.7).
+6.5.1.1 Generic selection
+Syntax
+1 generic-selection:
+_Generic ( assignment-expression , generic-assoc-list )
+generic-assoc-list:
+generic-association
+100)The intermediate operations in the contracted expression are evaluated as if to infinite range and precision, while the
+final operation is rounded to the format determined by the expression evaluation method. A contracted expression might
+also omit the raising of floating-point exceptions.
+101)This license is specifically intended to allow implementations to exploit fast machine instructions that combine multiple
+C operators. As contractions potentially undermine predictability, and can even decrease accuracy for containing expressions,
+their use needs to be well-defined and clearly documented.
+102)An identifier designating an enumeration constant is a primary expression through the constant production, not the
+identifier production.
+72 Language § 6.5.1.1
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+generic-assoc-list , generic-association
+generic-association:
+type-name : assignment-expression
+default : assignment-expression
+Constraints
+2 A generic selection shall have no more than one default generic association. The type name in a
+generic association shall specify a complete object type other than a variably modified type. No two
+generic associations in the same generic selection shall specify compatible types. The type of the
+controlling expression is the type of the expression as if it had undergone an lvalue conversion,103)
+array to pointer conversion, or function to pointer conversion. That type shall be compatible with at
+most one of the types named in the generic association list. If a generic selection has no default
+generic association, its controlling expression shall have type compatible with exactly one of the
+types named in its generic association list.
+Semantics
+3 The controlling expression of a generic selection is not evaluated. If a generic selection has a generic
+association with a type name that is compatible with the type of the controlling expression, then the
+result expression of the generic selection is the expression in that generic association. Otherwise, the
+result expression of the generic selection is the expression in the default generic association. None
+of the expressions from any other generic association of the generic selection is evaluated.
+4 The type and value of a generic selection are identical to those of its result expression. It is an
+lvalue, a function designator, or a void expression if its result expression is, respectively, an lvalue, a
+function designator, or a void expression.
+5 EXAMPLE A cbrt type-generic macro could be implemented as follows:
+#define cbrt (X) _Generic((X), \
+long double : cbrtl, \
+default: cbrt, \
+float: cbrtf \
+)(X)
+7.27 shows how such a macro could be implemented with the required rounding properties.
+6.5.2 Postfix operators
+Syntax
+1 postfix-expression:
+primary-expression
+postfix-expression [ expression ]
+postfix-expression ( argument-expression-listopt )
+postfix-expression . identifier
+postfix-expression -> identifier
+postfix-expression ++
+postfix-expression --
+compound-literal
+argument-expression-list:
+assignment-expression
+argument-expression-list , assignment-expression
+103)An lvalue conversion drops type qualifiers.
+§ 6.5.2 Language 73
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.5.2.1 Array subscripting
+Constraints
+1 One of the expressions shall have type "pointer to complete object type", the other expression shall
+have integer type, and the result has type "type".
+Semantics
+2 A postfix expression followed by an expression in square brackets [] is a subscripted designation of
+an element of an array object. The definition of the subscript operator [] is that E1[E2] is identical
+to (*((E1)+(E2))). Because of the conversion rules that apply to the binary + operator, if E1 is an
+array object (equivalently, a pointer to the initial element of an array object) and E2 is an integer,
+E1[E2] designates the E2 -th element of E1 (counting from zero).
+3 Successive subscript operators designate an element of a multidimensional array object. If E is an
+n-dimensional array (n ≥ 2) with dimensions i × j × · · · × k, then E (used as other than an lvalue) is
+converted to a pointer to an (n − 1)-dimensional array with dimensions j × · · · × k. If the unary *
+operator is applied to this pointer explicitly, or implicitly as a result of subscripting, the result is the
+referenced (n − 1)-dimensional array, which itself is converted into a pointer if used as other than an
+lvalue. It follows from this that arrays are stored in row-major order (last subscript varies fastest).
+4 EXAMPLE Consider the array object defined by the declaration
+int x[3][5];
+Here x is a 3 × 5 array of objects of type int; more precisely, x is an array of three element objects,
+each of which is an array of five objects of type int. In the expression x[i], which is equivalent to
+(*((x)+(i))), x is first converted to a pointer to the initial array of five objects of type int. Then i
+is adjusted according to the type of x, which conceptually entails multiplying i by the size of the
+object to which the pointer points, namely an array of five int objects. The results are added and
+indirection is applied to yield an array of five objects of type int. When used in the expression
+x[i][j], that array is in turn converted to a pointer to the first of the objects of typeint, so x[i][j]
+yields an int.
+Forward references: additive operators (6.5.6), address and indirection operators (6.5.3.2), array
+declarators (6.7.6.2).
+6.5.2.2 Function calls
+Constraints
+1 The expression that denotes the called function 104) shall have type pointer to function returning
+void or returning a complete object type other than an array type.
+2 The number of arguments shall agree with the number of parameters. Each argument shall have a
+type such that its value may be assigned to an object with the unqualified version of the type of its
+corresponding parameter
+Semantics
+3 A postfix expression followed by parentheses () containing a possibly empty, comma-separated
+list of expressions is a function call. The postfix expression denotes the called function. The list of
+expressions specifies the arguments to the function.
+4 An argument may be an expression of any complete object type. In preparing for the call to a
+function, the arguments are evaluated, and each parameter is assigned the value of the corresponding
+argument.105)
+5 If the expression that denotes the called function has type pointer to function returning an object
+type, the function call expression has the same type as that object type, and has the value determined
+as specified in 6.8.6.4. Otherwise, the function call has type void.
+104)Most often, this is the result of converting an identifier that is a function designator.
+105)A function can change the values of its parameters, but these changes cannot affect the values of the arguments. On the
+other hand, it is possible to pass a pointer to an object, and the function can then change the value of the object pointed to. A
+parameter declared to have array or function type is adjusted to have a pointer type as described in 6.7.6.3.
+74 Language § 6.5.2.2
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+6 The arguments are implicitly converted, as if by assignment, to the types of the corresponding
+parameters, taking the type of each parameter to be the unqualified version of its declared type. The
+ellipsis notation in a function prototype declarator causes argument type conversion to stop after the
+last declared parameter, if present. The integer promotions are performed on each trailing argument,
+and trailing arguments that have type float are promoted to double. These are called the default
+argument promotions. No other conversions are performed implicitly.
+7 If the function is defined with a type that is not compatible with the type (of the expression) pointed
+to by the expression that denotes the called function, the behavior is undefined.
+8 There is a sequence point after the evaluations of the function designator and the actual arguments
+but before the actual call. Every evaluation in the calling function (including other function calls)
+that is not otherwise specifically sequenced before or after the execution of the body of the called
+function is indeterminately sequenced with respect to the execution of the called function.106)
+9 Recursive function calls shall be permitted, both directly and indirectly through any chain of other
+functions.
+10 EXAMPLE In the function call
+(*pf[f1()]) (f2(), f3() + f4())
+the functions f1, f2, f3, and f4 can be called in any order. All side effects have to be completed
+before the function pointed to by pf[f1()] is called.
+Forward references: function declarators (6.7.6.3), function definitions (6.9.1), thereturn statement
+(6.8.6.4), simple assignment (6.5.16.1).
+6.5.2.3 Structure and union members
+Constraints
+1 The first operand of the . operator shall have an atomic, qualified, or unqualified structure or union
+type, and the second operand shall name a member of that type.
+2 The first operand of the -> operator shall have type "pointer to atomic, qualified, or unqualified
+structure" or "pointer to atomic, qualified, or unqualified union", and the second operand shall
+name a member of the type pointed to.
+Semantics
+3 A postfix expression followed by the . operator and an identifier designates a member of a structure
+or union object. The value is that of the named member,107) and is an lvalue if the first expression is
+an lvalue. If the first expression has qualified type, the result has the so-qualified version of the type
+of the designated member.
+4 A postfix expression followed by the-> operator and an identifier designates a member of a structure
+or union object. The value is that of the named member of the object to which the first expression
+points, and is an lvalue.108) If the first expression is a pointer to a qualified type, the result has the
+so-qualified version of the type of the designated member.
+5 Accessing a member of an atomic structure or union object results in undefined behavior.109)
+6 One special guarantee is made to simplify the use of unions: if a union contains several structures
+that share a common initial sequence (see below), and if the union object currently contains one of
+these structures, it is permitted to inspect the common initial part of any of them anywhere that
+a declaration of the completed type of the union is visible. Two structures share a common initial
+106)In other words, function executions do not interleave with each other.
+107)If the member used to read the contents of a union object is not the same as the member last used to store a value in the
+object the appropriate part of the object representation of the value is reinterpreted as an object representation in the new
+type as described in 6.2.6 (a process sometimes called type punning). This might be a non-value representation.
+108)If &E is a valid pointer expression (where & is the address of operator, which generates a pointer to its operand), the
+expression (&E)->MOS is the same as E.MOS.
+109)For example, a data race would occur if access to the entire structure or union in one thread conflicts with access to a
+member from another thread, where at least one access is a modification. Members can be safely accessed using a non-atomic
+object which is assigned to or from the atomic object.
+§ 6.5.2.3 Language 75
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+sequence if corresponding members have compatible types (and, for bit-fields, the same widths) for a
+sequence of one or more initial members.
+7 EXAMPLE 1 If f is a function returning a structure or union, and x is a member of that structure or
+union, f().x is a valid postfix expression but is not an lvalue.
+8 EXAMPLE 2 In:
+struct s { int i; const int ci; };
+struct s s;
+const struct s cs;
+volatile struct s vs;
+the various members have the types:
+s.i int
+s.ci const int
+cs.i const int
+cs.ci const int
+vs.i volatile int
+vs.ci volatile const int
+9 EXAMPLE 3 The following is a valid fragment:
+union {
+struct {
+int alltypes;
+} n;
+struct {
+int type;
+int intnode;
+} ni;
+struct {
+int type;
+double doublenode;
+} nf;
+} u;
+u.nf.type = 1;
+u.nf.doublenode = 3.14;
+/* ... */
+if (u.n.alltypes == 1)
+if (sin(u.nf.doublenode) == 0.0)
+/* ... */
+The following is not a valid fragment (because the union type is not visible within function f):
+struct t1 { int m; };
+struct t2 { int m; };
+int f(struct t1 *p1, struct t2 *p2)
+{
+if (p1->m < 0)
+p2->m = -p2->m;
+return p1->m;
+}
+int g()
+{
+union {
+struct t1 s1;
+struct t2 s2;
+} u;
+/* ... */
+return f(&u.s1, &u.s2);
+76 Language § 6.5.2.3
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+}
+Forward references: address and indirection operators (6.5.3.2), structure and union specifiers
+(6.7.2.1).
+6.5.2.4 Postfix increment and decrement operators
+Constraints
+1 The operand of the postfix increment or decrement operator shall have atomic, qualified, or unquali-
+fied real or pointer type, and shall be a modifiable lvalue.
+Semantics
+2 The result of the postfix ++ operator is the value of the operand. As a side effect, the value of the
+operand object is incremented (that is, the value 1 of the appropriate type is added to it). See the
+discussions of additive operators and compound assignment for information on constraints, types,
+and conversions and the effects of operations on pointers. The value computation of the result is
+sequenced before the side effect of updating the stored value of the operand. With respect to an
+indeterminately sequenced function call, the operation of postfix ++ is a single evaluation. Postfix
+++ on an object with atomic type is a read-modify-write operation with memory_order_seq_cst
+memory order semantics.110)
+3 The postfix -- operator is analogous to the postfix ++ operator, except that the value of the operand
+is decremented (that is, the value 1 of the appropriate type is subtracted from it).
+Forward references: additive operators (6.5.6), compound assignment (6.5.16.2).
+6.5.2.5 Compound literals
+Syntax
+1 compound-literal:
+( storage-class-specifiersopt type-name ) braced-initializer
+storage-class-specifiers:
+storage-class-specifier
+storage-class-specifiers storage-class-specifier
+Constraints
+2 The type name shall specify a complete object type or an array of unknown size, but not a variable
+length array type.
+3 All the constraints for initializer lists in 6.7.10 also apply to compound literals.
+4 If the compound literal is evaluated outside the body of a function and outside of any parameter list,
+it is associated with file scope; otherwise, it is associated with the enclosing block. Depending on
+this association, the storage-class specifiers SC (possibly empty)111), type name T, and initializer list,
+if any, shall be such that they are valid specifiers for an object definition in file scope or block scope,
+110)Where a pointer to an atomic object can be formed and E has integer type, E++ is equivalent to the following code
+sequence where T is the type of E:
+T *addr = &E;
+T old = *addr;
+T new;
+do {
+new = old + 1;
+} while (!atomic_compare_exchange_strong(addr, &old, new));
+with old being the result of the operation.
+Special care is necessary if E has floating type; see 6.5.16.2.
+111)If the storage-class specifiers contain the same storage-class specifier more than once, the following constraint is violated.
+§ 6.5.2.5 Language 77
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+respectively, of the following form,
+SC typeof(T) ID = { IL };
+where ID is an identifier that is unique for the whole program and where IL is a (possibly empty)
+initializer list with nested structure, designators, values and types as the initializer list of the
+compound literal. All the constraints for storage class specifiers in 6.7.1 also apply correspondingly
+to compound literals.
+Semantics
+5 A compound literal provides an unnamed object whose value, type, storage duration and other
+properties are as if given by the definition syntax in the constraints; if the storage duration is
+automatic, the lifetime of the instance of the unnamed object is the current execution of the enclosing
+block.112) If the storage-class specifiers contain other specifiers than constexpr, static, register,
+or thread_local the behavior is undefined.
+6 The value of the compound literal is that of an lvalue corresponding to the unnamed object.
+7 All the semantic rules for initializer lists in 6.7.10 also apply to compound literals.113)
+8 EXAMPLE 1 Consider the following 2 functions:
+int f(int*);
+int g(char * para[f((int[27]){ 0, })]) {
+/* ... */
+return 0;
+}
+Here, each call to g creates an unnamed object of type int[27] to determine the variably-modified
+type of para for the duration of the call. During that determination, a pointer to the object is passed
+into a call to the function f. If a pointer to the object is kept by f, access to that object is possible
+during the whole execution of the call to g. The lifetime of the object ends with the end of the call to
+g; for any access after that, the behavior is undefined.
+9 String literals, and compound literals with const-qualified types, need not designate distinct ob-
+jects.114)
+10 EXAMPLE 2 The file scope definition
+int *p = ( int []){2, 4};
+initializes p to point to the first element of an array of two ints, the first having the value two and
+the second, four. The expressions in this compound literal are required to be constant. The unnamed
+object has static storage duration.
+11 EXAMPLE 3 In contrast, in
+void f(void)
+{
+int *p;
+/*...*/
+p = ( int [2]){*p};
+/*...*/
+}
+p is assigned the address of the first element of an array of two ints, the first having the value
+112)Note that this differs from a cast expression. For example, a cast specifies a conversion to scalar types or void only, and
+the result of a cast expression is not an lvalue.
+113)For example, subobjects without explicit initializers are initialized to zero.
+114)This allows implementations to share storage for string literals and constant compound literals with the same or
+overlapping representations.
+78 Language § 6.5.2.5
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+previously pointed to by p and the second, zero. The expressions in this compound literal need not
+be constant. The unnamed object has automatic storage duration.
+12 EXAMPLE 4 Initializers with designations can be combined with compound literals. Structure
+objects created using compound literals can be passed to functions without depending on member
+order:
+drawline((struct point){.x=1, .y=1},
+(struct point){.x=3, .y=4});
+Or, if drawline instead expected pointers to struct point:
+drawline(&(struct point){.x=1, .y=1},
+&(struct point){.x=3, .y=4});
+13 EXAMPLE 5 A read-only compound literal can be specified through constructions like:
+(const float []){1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6}
+14 EXAMPLE 6 The following three expressions have different meanings:
+"/tmp/fileXXXXXX"
+(char []){"/tmp/fileXXXXXX"}
+(const char []){"/tmp/fileXXXXXX"}
+The first always has static storage duration and has type array of char, but need not be modifiable;
+the last two have automatic storage duration when they occur within the body of a function, and the
+first of these two is modifiable.
+15 EXAMPLE 7 Like string literals, const-qualified compound literals can be placed into read-only
+memory and can even be shared. For example,
+(const char []){"abc"} == "abc"
+might yield 1 if the literals’ storage is shared.
+16 EXAMPLE 8 Since compound literals are unnamed, a single compound literal cannot specify a
+circularly linked object. For example, there is no way to write a self-referential compound literal that
+could be used as the function argument in place of the named object endless_zeros below:
+struct int_list { int car; struct int_list *cdr; };
+struct int_list endless _zeros = {0, &endless _zeros};
+eval(endless_zeros);
+17 EXAMPLE 9 Each compound literal creates only a single object in a given scope:
+struct s { int i; };
+int f ( void)
+{
+struct s *p = 0, *q;
+int j = 0;
+again:
+q = p, p = &(( struct s){ j++ });
+if (j < 2) goto again;
+return p == q && q->i == 1;
+}
+§ 6.5.2.5 Language 79
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+The function f() always returns the value 1.
+18 Note that if an iteration statement were used instead of an explicit goto and a label, the lifetime of
+the unnamed object would be the body of the loop only, and on entry next time around p would
+have indeterminate representation, which would result in undefined behavior.
+Forward references: type names (6.7.7), initialization (6.7.10).
+6.5.3 Unary operators
+Syntax
+1 unary-expression:
+postfix-expression
+++ unary-expression
+-- unary-expression
+unary-operator cast-expression
+sizeof unary-expression
+sizeof ( type-name )
+alignof ( type-name )
+unary-operator: one of
+& * + - ~ !
+6.5.3.1 Prefix increment and decrement operators
+Constraints
+1 The operand of the prefix increment or decrement operator shall have atomic, qualified, or unquali-
+fied real or pointer type, and shall be a modifiable lvalue.
+Semantics
+2 The value of the operand of the prefix ++ operator is incremented. The result is the new value of
+the operand after incrementation. The expression ++E is equivalent to (E+=1), where the value 1
+is of the appropriate type. See the discussions of additive operators and compound assignment
+for information on constraints, types, side effects, and conversions and the effects of operations on
+pointers.
+3 The prefix -- operator is analogous to the prefix ++ operator, except that the value of the operand is
+decremented.
+Forward references: additive operators (6.5.6), compound assignment (6.5.16.2).
+6.5.3.2 Address and indirection operators
+Constraints
+1 The operand of the unary & operator shall be either a function designator, the result of a [] or unary
+* operator, or an lvalue that designates an object that is not a bit-field and is not declared with the
+register storage-class specifier.
+2 The operand of the unary * operator shall have pointer type.
+Semantics
+3 The unary & operator yields the address of its operand. If the operand has type " type", the result has
+type "pointer to type". If the operand is the result of a unary * operator, neither that operator nor
+the & operator is evaluated and the result is as if both were omitted, except that the constraints on
+the operators still apply and the result is not an lvalue. Similarly, if the operand is the result of a []
+operator, neither the & operator nor the unary * that is implied by the [] is evaluated and the result
+is as if the & operator were removed and the [] operator were changed to a + operator. Otherwise,
+the result is a pointer to the object or function designated by its operand.
+4 The unary * operator denotes indirection. If the operand points to a function, the result is a function
+80 Language § 6.5.3.2
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+designator; if it points to an object, the result is an lvalue designating the object. If the operand has
+type "pointer to type", the result has type " type". If an invalid value has been assigned to the pointer,
+the behavior of the unary * operator is undefined.115)
+Forward references: storage-class specifiers (6.7.1), structure and union specifiers (6.7.2.1).
+6.5.3.3 Unary arithmetic operators
+Constraints
+1 The operand of the unary + or − operator shall have arithmetic type; of the ~ operator, integer type;
+of the ! operator, scalar type.
+Semantics
+2 The result of the unary + operator is the value of its (promoted) operand. The integer promotions
+are performed on the operand, and the result has the promoted type.
+3 The result of the unary − operator is the negative of its (promoted) operand. The integer promotions
+are performed on the operand, and the result has the promoted type.
+4 The result of the ~ operator is the bitwise complement of its (promoted) operand (that is, each bit in
+the result is set if and only if the corresponding bit in the converted operand is not set). The integer
+promotions are performed on the operand, and the result has the promoted type. If the promoted
+type is an unsigned type, the expression ~E is equivalent to the maximum value representable in
+that type minus E.
+5 The result of the logical negation operator ! is 0 if the value of its operand compares unequal to
+0, 1 if the value of its operand compares equal to 0. The result has type int. The expression !E is
+equivalent to (0==E).
+6.5.3.4 The sizeof and alignof operators
+Constraints
+1 The sizeof operator shall not be applied to an expression that has function type or an incomplete
+type, to the parenthesized name of such a type, or to an expression that designates a bit-field member.
+The alignof operator shall not be applied to a function type or an incomplete type.
+Semantics
+2 The sizeof operator yields the size (in bytes) of its operand, which may be an expression or the
+parenthesized name of a type. The size is determined from the type of the operand. The result
+is an integer. If the type of the operand is a variable length array type, the operand is evaluated;
+otherwise, the operand is not evaluated and the result is an integer constant.
+3 The alignof operator yields the alignment requirement of its operand type. The operand is not
+evaluated and the result is an integer constant expression. When applied to an array type, the result
+is the alignment requirement of the element type.
+4 When sizeof is applied to an operand that has type char, unsigned char , or signed char , (or
+a qualified version thereof) the result is 1. When applied to an operand that has array type, the
+result is the total number of bytes in the array.116) When applied to an operand that has structure or
+union type, the result is the total number of bytes in such an object, including internal and trailing
+padding.
+5 The value of the result of both operators is implementation-defined, and its type (an unsigned
+integer type) is size_t, defined in <stddef.h> (and other headers).
+6 EXAMPLE 1 A principal use of the sizeof operator is in communication with routines such as
+115)Thus, &*E is equivalent to E (even if E is a null pointer), and &(E1[E2]) to ((E1)+(E2)). It is always true that if E is a
+function designator or an lvalue that is a valid operand of the unary & operator, *&E is a function designator or an lvalue
+equal to E. If *P is an lvalue and T is the name of an object pointer type, *(T)P is an lvalue that has a type compatible with
+that to which T points.
+Among the invalid values for dereferencing a pointer by the unary * operator are a null pointer, an address inappropriately
+aligned for the type of object pointed to, and the address of an object after the end of its lifetime.
+116)When applied to a parameter declared to have array or function type, the sizeof operator yields the size of the adjusted
+(pointer) type (see 6.9.1).
+§ 6.5.3.4 Language 81
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+storage allocators and I/O systems. A storage-allocation function might accept a size (in bytes) of an
+object to allocate and return a pointer to void. For example:
+extern void *alloc(size_t);
+double *dp = alloc( sizeof *dp);
+The implementation of the alloc function presumably ensures that its return value is aligned
+suitably for conversion to a pointer to double.
+7 EXAMPLE 2 Another use of the sizeof operator is to compute the number of elements in an array:
+sizeof array / sizeof array[0]
+8 EXAMPLE 3 In this example, the size of a variable length array is computed and returned from a
+function:
+#include <stddef.h>
+size_t fsize3(int n)
+{
+char b[n+3]; // variable length array
+return sizeof b; // execution time sizeof
+}
+int main (void)
+{
+size_t size;
+size = fsize3(10); // fsize3 returns 13
+return 0;
+}
+Forward references: common definitions <stddef.h> (7.21), declarations (6.7), structure and union
+specifiers (6.7.2.1), type names (6.7.7), array declarators (6.7.6.2).
+6.5.4 Cast operators
+Syntax
+1 cast-expression:
+unary-expression
+( type-name ) cast-expression
+Constraints
+2 Unless the type name specifies a void type, the type name shall specify atomic, qualified, or
+unqualified scalar type, and the operand shall have scalar type.
+3 Conversions that involve pointers, other than where permitted by the constraints of 6.5.16.1, shall be
+specified by means of an explicit cast.
+4 A pointer type shall not be converted to any floating type. A floating type shall not be converted to
+any pointer type. The type nullptr_t shall not be converted to any type other than void, bool or a
+pointer type. No type other than nullptr_t shall be converted to nullptr_t.
+Semantics
+5 Preceding an expression by a parenthesized type name converts the value of the expression to the
+unqualified version of the named type. This construction is called a cast117). A cast that specifies no
+conversion has no effect on the type or value of an expression.
+117)A cast does not yield an lvalue.
+82 Language § 6.5.4
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+6 If the value of the expression is represented with greater range or precision than required by the type
+named by the cast (6.3.1.8), then the cast specifies a conversion even if the type of the expression is
+the same as the named type and removes any extra range and precision.
+Forward references: equality operators (6.5.9), function declarators (6.7.6.3), simple assignment
+(6.5.16.1), type names (6.7.7).
+6.5.5 Multiplicative operators
+Syntax
+1 multiplicative-expression:
+cast-expression
+multiplicative-expression * cast-expression
+multiplicative-expression / cast-expression
+multiplicative-expression % cast-expression
+Constraints
+2 Each of the operands shall have arithmetic type. The operands of the % operator shall have integer
+type.
+3 If either operand has decimal floating type, the other operand shall not have standard floating type,
+complex type, or imaginary type.
+Semantics
+4 The usual arithmetic conversions are performed on the operands.
+5 The result of the binary * operator is the product of the operands.
+6 The result of the / operator is the quotient from the division of the first operand by the second; the
+result of the % operator is the remainder. In both operations, if the value of the second operand is
+zero, the behavior is undefined.
+7 When integers are divided, the result of the / operator is the algebraic quotient with any fractional
+part discarded.118) If the quotient a/b is representable, the expression (a/b)*b + a%b shall equal a;
+otherwise, the behavior of both a/b and a%b is undefined.
+6.5.6 Additive operators
+Syntax
+1 additive-expression:
+multiplicative-expression
+additive-expression + multiplicative-expression
+additive-expression - multiplicative-expression
+Constraints
+2 For addition, either both operands shall have arithmetic type, or one operand shall be a pointer to a
+complete object type and the other shall have integer type. (Incrementing is equivalent to adding 1.)
+3 For subtraction, one of the following shall hold:
+— both operands have arithmetic type;
+— both operands are pointers to qualified or unqualified versions of compatible complete object
+types; or
+— the left operand is a pointer to a complete object type and the right operand has integer type.
+118)This is often called "truncation toward zero".
+§ 6.5.6 Language 83
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+(Decrementing is equivalent to subtracting 1.)
+4 If either operand has decimal floating type, the other operand shall not have standard floating type,
+complex type, or imaginary type.
+Semantics
+5 If both operands have arithmetic type, the usual arithmetic conversions are performed on them.
+6 The result of the binary + operator is the sum of the operands.
+7 The result of the binary − operator is the difference resulting from the subtraction of the second
+operand from the first.
+8 For the purposes of these operators, a pointer to an object that is not an element of an array behaves
+the same as a pointer to the first element of an array of length one with the type of the object as its
+element type.
+9 When an expression that has integer type is added to or subtracted from a pointer, the result has the
+type of the pointer operand. If the pointer operand points to an element of an array object, and the
+array is large enough, the result points to an element offset from the original element such that the
+difference of the subscripts of the resulting and original array elements equals the integer expression.
+In other words, if the expression P points to the i-th element of an array object, the expressions
+(P)+N (equivalently, N+(P)) and (P)-N (where N has the value n) point to, respectively, the i + n-th
+and i − n-th elements of the array object, provided they exist. Moreover, if the expression P points to
+the last element of an array object, the expression (P)+1 points one past the last element of the array
+object, and if the expression Q points one past the last element of an array object, the expression
+(Q)-1 points to the last element of the array object. If the pointer operand and the result do not point
+to elements of the same array object or one past the last element of the array object, the behavior is
+undefined. If the addition or subtraction produces an overflow, the behavior is undefined. If the
+result points one past the last element of the array object, it shall not be used as the operand of a
+unary * operator that is evaluated.
+10 When two pointers are subtracted, both shall point to elements of the same array object, or one past
+the last element of the array object; the result is the difference of the subscripts of the two array
+elements. The size of the result is implementation-defined, and its type (a signed integer type) is
+ptrdiff_t defined in the <stddef.h> header. If the result is not representable in an object of that
+type, the behavior is undefined. In other words, if the expressions P and Q point to, respectively, the
+i-th and j-th elements of an array object, the expression (P)-(Q) has the value i − j provided the
+value fits in an object of type ptrdiff_t. Moreover, if the expression P points either to an element of
+an array object or one past the last element of an array object, and the expression Q points to the last
+element of the same array object, the expression ((Q)+1)-(P) has the same value as ((Q)-(P))+1
+and as -((P)-((Q)+1)), and has the value zero if the expression P points one past the last element
+of the array object, even though the expression (Q)+1 does not point to an element of the array
+object.119)
+11 EXAMPLE Pointer arithmetic is well defined with pointers to variable length array types.
+{
+int n = 4, m = 3;
+int a[n][m];
+int (*p)[m] = a; // p == &a[0]
+p += 1; // p == &a[1]
+(*p)[2] = 99; // a[1][2] == 99
+n = p - a; // n == 1
+}
+119)Another way to approach pointer arithmetic is first to convert the pointer(s) to character pointer(s): In this scheme the
+integer expression added to or subtracted from the converted pointer is first multiplied by the size of the object originally
+pointed to, and the resulting pointer is converted back to the original type. For pointer subtraction, the result of the difference
+between the character pointers is similarly divided by the size of the object originally pointed to.
+When viewed in this way, an implementation need only provide one extra byte (which can overlap another object in the
+program) just after the end of the object to satisfy the "one past the last element" requirements.
+84 Language § 6.5.6
+
+===== PAGE 15 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+12 If array a in the above example were declared to be an array of known constant size, and pointer p
+were declared to be a pointer to an array of the same known constant size (pointing to a), the results
+would be the same.
+Forward references: array declarators (6.7.6.2), common definitions <stddef.h> (7.21).
+6.5.7 Bitwise shift operators
+Syntax
+1 shift-expression:
+additive-expression
+shift-expression << additive-expression
+shift-expression >> additive-expression
+Constraints
+2 Each of the operands shall have integer type.
+Semantics
+3 The integer promotions are performed on each of the operands. The type of the result is that of the
+promoted left operand. If the value of the right operand is negative or is greater than or equal to the
+width of the promoted left operand, the behavior is undefined.
+4 The result of E1 << E2 is E1 left-shifted E2 bit positions; vacated bits are filled with zeros. If E1 has
+an unsigned type, the value of the result is E1 × 2E2, wrapped around. If E1 has a signed type and
+nonnegative value, and E1 × 2E2 is representable in the result type, then that is the resulting value;
+otherwise, the behavior is undefined.
+5 The result of E1 >> E2 is E1 right-shifted E2 bit positions. If E1 has an unsigned type or if E1 has a
+signed type and a nonnegative value, the value of the result is the integral part of the quotient of
+E1/2E2. If E1 has a signed type and a negative value, the resulting value is implementation-defined.
+6.5.8 Relational operators
+Syntax
+1 relational-expression:
+shift-expression
+relational-expression < shift-expression
+relational-expression > shift-expression
+relational-expression <= shift-expression
+relational-expression >= shift-expression
+Constraints
+2 One of the following shall hold:
+— both operands have real type; or
+— both operands are pointers to qualified or unqualified versions of compatible object types.
+3 If either operand has decimal floating type, the other operand shall not have standard floating type.
+Semantics
+4 If both of the operands have arithmetic type, the usual arithmetic conversions are performed.
+Positive zeros compare equal to negative zeros.
+5 For the purposes of these operators, a pointer to an object that is not an element of an array behaves
+the same as a pointer to the first element of an array of length one with the type of the object as its
+element type.
+6 When two pointers are compared, the result depends on the relative locations in the address space
+of the objects pointed to. If two pointers to object types both point to the same object, or both point
+§ 6.5.8 Language 85

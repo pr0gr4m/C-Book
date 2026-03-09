@@ -1,0 +1,685 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.4 Character handling <ctype.h>
+1 The header <ctype.h> declares several functions useful for classifying and mapping characters.248)
+In all cases the argument is an int, the value of which shall be representable as an unsigned char
+or shall equal the value of the macro EOF. If the argument has any other value, the behavior is
+undefined.
+2 The behavior of these functions is affected by the current locale. Those functions that have locale-
+specific aspects only when not in the "C" locale are noted below.
+3 The term printing character refers to a member of a locale-specific set of characters, each of which
+occupies one printing position on a display device; the term control character refers to a member of a
+locale-specific set of characters that are not printing characters.249) All letters and digits are printing
+characters.
+Forward references: EOF (7.23.1), localization (7.11).
+7.4.1 Character classification functions
+1 The functions in this subclause return nonzero (true) if and only if the value of the argument c
+conforms to that in the description of the function.
+7.4.1.1 The isalnum function
+Synopsis
+1 #include <ctype.h>
+int isalnum (int c);
+Description
+2 The isalnum function tests for any character for which isalpha or isdigit is true.
+7.4.1.2 The isalpha function
+Synopsis
+1 #include <ctype.h>
+int isalpha (int c);
+Description
+2 The isalpha function tests for any character for which isupper or islower is true, or any character
+that is one of a locale-specific set of alphabetic characters for which none of iscntrl, isdigit,
+ispunct, or isspace is true.250) In the "C" locale, isalpha returns true only for the characters for
+which isupper or islower is true.
+7.4.1.3 The isblank function
+Synopsis
+1 #include <ctype.h>
+int isblank (int c);
+Description
+2 The isblank function tests for any character that is a standard blank character or is one of a locale-
+specific set of characters for which isspace is true and that is used to separate words within a line
+of text. The standard blank characters are the following: space (’ ’), and horizontal tab (’\t’). In
+the "C" locale, isblank returns true only for the standard blank characters.
+248)See "future library directions" (7.33.2).
+249)In an implementation that uses the seven-bit US ASCII character set, the printing characters are those whose values lie
+from 0x20 (space) through 0x7E (tilde); the control characters are those whose values lie from 0 (NUL) through 0x1F (US),
+and the character 0x7F (DEL).
+250)The functions islower and isupper test true or false separately for each of these additional characters; all four combina-
+tions are possible.
+206 Library § 7.4.1.3
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.4.1.4 The iscntrl function
+Synopsis
+1 #include <ctype.h>
+int iscntrl (int c);
+Description
+2 The iscntrl function tests for any control character.
+7.4.1.5 The isdigit function
+Synopsis
+1 #include <ctype.h>
+int isdigit (int c);
+Description
+2 The isdigit function tests for any decimal-digit character (as defined in 5.2.1).
+7.4.1.6 The isgraph function
+Synopsis
+1 #include <ctype.h>
+int isgraph (int c);
+Description
+2 The isgraph function tests for any printing character except space (’ ’).
+7.4.1.7 The islower function
+Synopsis
+1 #include <ctype.h>
+int islower (int c);
+Description
+2 The islower function tests for any character that is a lowercase letter or is one of a locale-specific set
+of characters for which none of iscntrl, isdigit, ispunct, or isspace is true. In the "C" locale,
+islower returns true only for the lowercase letters (as defined in 5.2.1).
+7.4.1.8 The isprint function
+Synopsis
+1 #include <ctype.h>
+int isprint (int c);
+Description
+2 The isprint function tests for any printing character including space (’ ’).
+7.4.1.9 The ispunct function
+Synopsis
+1 #include <ctype.h>
+int ispunct (int c);
+Description
+2 The ispunct function tests for any printing character that is one of a locale-specific set of punctuation
+characters for which neither isspace nor isalnum is true. In the "C" locale, ispunct returns true
+for every printing character for which neither isspace nor isalnum is true.
+§ 7.4.1.9 Library 207
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.4.1.10 The isspace function
+Synopsis
+1 #include <ctype.h>
+int isspace (int c);
+Description
+2 The isspace function tests for any character that is a standard white-space character or is one of
+a locale-specific set of characters for which isalnum is false. The standard white-space characters
+are the following: space (’ ’), form feed (’\f’), new-line (’\n’), carriage return (’\r’), horizontal
+tab (’\t’), and vertical tab ( ’\v’). In the "C" locale, isspace returns true only for the standard
+white-space characters.
+7.4.1.11 The isupper function
+Synopsis
+1 #include <ctype.h>
+int isupper (int c);
+Description
+2 The isupper function tests for any character that is an uppercase letter or is one of a locale-specific
+set of characters for which none of iscntrl, isdigit, ispunct, or isspace is true. In the "C" locale,
+isupper returns true only for the uppercase letters (as defined in 5.2.1).
+7.4.1.12 The isxdigit function
+Synopsis
+1 #include <ctype.h>
+int isxdigit (int c);
+Description
+2 The isxdigit function tests for any hexadecimal-digit character (as defined in 6.4.4.1).
+7.4.2 Character case mapping functions
+7.4.2.1 The tolower function
+Synopsis
+1 #include <ctype.h>
+int tolower (int c);
+Description
+2 The tolower function converts an uppercase letter to a corresponding lowercase letter.
+Returns
+3 If the argument is a character for which isupper is true and there are one or more corresponding
+characters, as specified by the current locale, for whichislower is true, the tolower function returns
+one of the corresponding characters (always the same one for any given locale); otherwise, the
+argument is returned unchanged.
+7.4.2.2 The toupper function
+Synopsis
+1 #include <ctype.h>
+int toupper (int c);
+Description
+2 The toupper function converts a lowercase letter to a corresponding uppercase letter.
+208 Library § 7.4.2.2
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Returns
+3 If the argument is a character for which islower is true and there are one or more corresponding
+characters, as specified by the current locale, for whichisupper is true, the toupper function returns
+one of the corresponding characters (always the same one for any given locale); otherwise, the
+argument is returned unchanged.
+§ 7.4.2.2 Library 209
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.5 Errors <errno.h>
+1 The header <errno.h> defines several macros, all relating to the reporting of error conditions.
+2 The macros are
+EDOM
+EILSEQ
+ERANGE
+which expand to integer constant expressions with type int, distinct positive values, and which are
+suitable for use in conditional expression inclusion preprocessing directives; and
+errno
+which expands to a modifiable lvalue251) that has type int and thread storage duration, the value
+of which is set to a positive error number by several library functions. If a macro definition is
+suppressed to access an actual object, or a program defines an identifier with the name errno, the
+behavior is undefined.
+3 The value of errno in the initial thread is zero at program startup (the initial representation of the
+object designated by errno in other threads is indeterminate), but is never set to zero by any library
+function252). The value of errno may be set to nonzero by a library function call whether or not there
+is an error, provided the use of errno is not documented in the description of the function in this
+document.
+4 Additional macro definitions, beginning with E and a digit or E and an uppercase letter,253) may also
+be specified by the implementation.
+251)The macro errno need not be the identifier of an object. It might expand to a modifiable lvalue resulting from a function
+call (for example, *errno()).
+252)Thus, a program that uses errno for error checking would set it to zero before a library function call, then inspect it
+before a subsequent library function call. Of course, a library function can save the value of errno on entry and then set it to
+zero, as long as the original value is restored if errno’s value is still zero just before the return.
+253)See "future library directions" (7.33.3).
+210 Library § 7.5
+
+===== PAGE 6 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.6 Floating-point environment <fenv.h>
+1 The header <fenv.h> defines several macros, and declares types and functions that provide access to
+the floating-point environment. The floating-point environment refers collectively to any floating-point
+status flags and control modes supported by the implementation.254)
+A floating-point status flag is a system variable whose value is set (but never cleared) when a floating-
+point exception is raised, which occurs as a side effect of exceptional floating-point arithmetic to
+provide auxiliary information.255) A floating-point control mode is a system variable whose value may
+be set by the user to affect the subsequent behavior of floating-point arithmetic.
+2 A floating-point control mode may be constant (7.6.2) or dynamic. The dynamic floating-point en-
+vironment includes the dynamic floating-point control modes and the floating-point status flags.
+3 The dynamic floating-point environment has thread storage duration. The initial state for a thread’s
+dynamic floating-point environment is the current state of the dynamic floating-point environment
+of the thread that creates it. It is initialized at the at the time of the thread’s creation.
+4 Certain programming conventions support the intended model of use for the dynamic floating-point
+environment:256)
+— a function call does not alter its caller’s floating-point control modes, clear its caller’s floating-
+point status flags, nor depend on the state of its caller’s floating-point status flags unless the
+function is so documented;
+— a function call is assumed to require default floating-point control modes, unless its documen-
+tation promises otherwise;
+— a function call is assumed to have the potential for raising floating-point exceptions, unless its
+documentation promises otherwise.
+5 The feature test macro __STDC_VERSION_FENV_H__ expands to the token 202311L.
+6 The type
+fenv_t
+represents the entire dynamic floating-point environment.
+7 The type
+femode_t
+represents the collection of dynamic floating-point control modes supported by the implementation,
+including the dynamic rounding direction mode.
+8 The type
+fexcept_t
+represents the floating-point status flags collectively, including any status the implementation
+associates with the flags.
+9 Each of the macros
+254)This header is designed to support the floating-point exception status flags and rounding-direction control modes
+required by IEC 60559, and other similar floating-point state information. It is also designed to facilitate code portability
+among all systems.
+255)A floating-point status flag is not an object and can be set more than once within an expression.
+256)With these conventions, a programmer can safely assume default floating-point control modes (or be unaware of them).
+The responsibilities associated with accessing the floating-point environment fall on the programmer or program that does so
+explicitly.
+§ 7.6 Library 211
+
+===== PAGE 7 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+FE_DIVBYZERO
+FE_INEXACT
+FE_INVALID
+FE_OVERFLOW
+FE_UNDERFLOW
+is defined if and only if the implementation supports the floating-point exception by means of
+the functions in 7.6.4. 257) Additional implementation-defined floating-point exceptions, with
+macro definitions beginning with FE_ and an uppercase letter, 258) may also be specified by the
+implementation. The defined macros expand to integer constant expressions with values such that
+bitwise ORs of all combinations of the macros result in distinct values, and furthermore, bitwise
+ANDs of all combinations of the macros result in zero.259)
+10 Decimal floating-point operations and IEC 60559 binary floating-point operations (Annex F) access
+the same floating-point exception status flags.
+11 The macro
+FE_DFL_MODE
+represents the default state for the collection of dynamic floating-point control modes sup-
+ported by the implementation – and has type "pointer to const-qualified femode_t". Additional
+implementation-defined states for the dynamic mode collection, with macro definitions beginning
+with FE_ and an uppercase letter, and having type "pointer to const-qualified femode_t", may also
+be specified by the implementation.
+12 The macro
+FE_ALL_EXCEPT
+is the bitwise OR of all floating-point exception macros defined by the implementation. If no such
+macros are defined, FE_ALL_EXCEPT shall be defined as 0.
+13 Each of the macros
+FE_DOWNWARD
+FE_TONEAREST
+FE_TONEARESTFROMZERO
+FE_TOWARDZERO
+FE_UPWARD
+is defined if and only if the implementation supports getting and setting the represented rounding
+direction by means of the fegetround and fesetround functions. Additional implementation-
+defined rounding directions, with macro definitions beginning with FE_ and an uppercase letter,260)
+may also be specified by the implementation.261)
+14 If the implementation supports decimal floating types, each of the macros
+FE_DEC_DOWNWARD
+FE_DEC_TONEAREST
+FE_DEC_TONEARESTFROMZERO
+FE_DEC_TOWARDZERO
+FE_DEC_UPWARD
+257)The implementation supports a floating-point exception if there are circumstances where a call to at least one of the
+functions in 7.6.4, using the macro as the appropriate argument, will succeed. It is not necessary for all the functions to
+succeed all the time.
+258)See "future library directions" (7.33.4).
+259)The macros are typically distinct powers of two.
+260)See "future library directions" (7.33.4).
+261)Even though the rounding direction macros might expand to constants corresponding to the values of FLT_ROUNDS, they
+are not required to do so.
+212 Library § 7.6
+
+===== PAGE 8 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+is defined for use with the fe_dec_getround and fe_dec_setround functions for getting and
+setting the dynamic rounding direction mode, and with the FENV_DEC_ROUND rounding control
+pragma (7.6.3) for specifying a constant rounding direction, for decimal floating-point operations.
+The decimal rounding direction affects all (inexact) operations that produce a result of decimal
+floating type and all operations that produce an integer or character sequence result and have an
+operand of decimal floating type, unless stated otherwise. The macros expand to integer constant
+expressions whose values are distinct nonnegative values.
+15 During translation, constant rounding direction modes for decimal floating-point arithmetic are
+in effect where specified. Elsewhere, during translation the decimal rounding direction mode is
+FE_DEC_TONEAREST.
+16 At program startup the dynamic rounding direction mode for decimal floating-point arithmetic is
+initialized to FE_DEC_TONEAREST.
+17 The macro
+FE_DFL_ENV
+represents the default dynamic floating-point environment — the one installed at program startup
+— and has type "pointer to const-qualified fenv_t". It can be used as an argument to <fenv.h>
+functions that manage the dynamic floating-point environment.
+18 Additional implementation-defined environments, with macro definitions beginning with FE_ and
+an uppercase letter,262) and having type "pointer to const-qualified fenv_t", may also be specified
+by the implementation.
+7.6.1 The FENV_ACCESS pragma
+Synopsis
+1 #include <fenv.h>
+#pragma STDC FENV _ACCESS on-off-switch
+Description
+2 The FENV_ACCESS pragma provides a means to inform the implementation when a program might
+access the floating-point environment to test floating-point status flags or run under non-default
+floating-point control modes.263) The pragma shall occur either outside external declarations or
+preceding all explicit declarations and statements inside a compound statement. When outside
+external declarations, the pragma takes effect from its occurrence until anotherFENV_ACCESS pragma
+is encountered, or until the end of the translation unit. When inside a compound statement, the
+pragma takes effect from its occurrence until anotherFENV_ACCESS pragma is encountered (including
+within a nested compound statement), or until the end of the compound statement. At the end of a
+compound statement, the state for the pragma is restored to its condition just before the compound
+statement. If this pragma is used in any other context, the behavior is undefined. If part of a
+program tests floating-point status flags or establishes non-default floating-point mode settings
+using any means other than the FENV_ROUND pragmas, but was translated with the state for the
+FENV_ACCESS pragma "off", the behavior is undefined. The default state ("on" or "off") for the
+pragma is implementation-defined. (When execution passes from a part of the program translated
+with FENV_ACCESS "off" to a part translated with FENV_ACCESS "on", the state of the floating-point
+status flags is unspecified and the floating-point control modes have their default settings.)
+3 EXAMPLE
+#include <fenv.h>
+void f(double x)
+262)See "future library directions" (7.33.4).
+263)The purpose of the FENV_ACCESS pragma is to allow certain optimizations that could subvert flag tests and mode changes
+(e.g., global common subexpression elimination, code motion, and constant folding). In general, if the state of FENV_ACCESS
+is "off", the translator can assume that the flags are not tested, and that default modes are in effect, except where specified
+otherwise by an FENV_ROUND pragma.
+§ 7.6.1 Library 213
+
+===== PAGE 9 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+{
+#pragma STDC FENV _ACCESS ON
+void g(double);
+void h(double);
+/* ... */
+g(x + 1);
+h(x + 1);
+/* ... */
+}
+4 If the function g might depend on status flags set as a side effect of the first x + 1 , or if the second
+x + 1 might depend on control modes set as a side effect of the call to function g, then the program
+has to contain an appropriately placed invocation of#pragma STDC FENV _ACCESS ON as shown.264)
+7.6.2 The FENV_ROUND pragma
+Synopsis
+1 #include <fenv.h>
+#pragma STDC FENV _ROUND direction
+#pragma STDC FENV _ROUND FE _DYNAMIC
+Description
+2 The FENV_ROUND pragma provides a means to specify a constant rounding direction for floating-point
+operations for standard floating types within a translation unit or compound statement. The pragma
+shall occur either outside external declarations or before all explicit declarations and statements
+inside a compound statement. When outside external declarations, the pragma takes effect from
+its occurrence until another FENV_ROUND pragma is encountered, or until the end of the translation
+unit. When inside a compound statement, the pragma takes effect from its occurrence until another
+FENV_ROUND pragma is encountered (including within a nested compound statement), or until the
+end of the compound statement; at the end of a compound statement the static rounding mode is
+restored to its condition just before the compound statement. If this pragma is used in any other
+context, its behavior is undefined.
+3 direction shall be one of the names of the supported rounding direction macros for operations for
+standard floating types (7.6), or FE_DYNAMIC. If any other value is specified, the behavior is unde-
+fined. If no FENV_ROUND pragma is in effect, or the specified constant rounding mode is FE_DYNAMIC,
+rounding is according to the mode specified by the dynamic floating-point environment, which is the
+dynamic rounding mode that was established either at thread creation or by a call to fesetround,
+fesetmode, fesetenv, or feupdateenv. If the FE_DYNAMIC mode is specified and FENV_ACCESS is
+"off", the translator may assume that the default rounding mode is in effect.
+4 The FENV_ROUND pragma affects operations for standard floating types. Within the scope of an
+FENV_ROUND pragma establishing a mode other than FE_DYNAMIC, floating-point operators, implicit
+conversions (including the conversion of a value represented in a format wider than its semantic
+types to its semantic type, as done by classification macros), and invocations of functions indicated
+in the table below, for which macro replacement has not been suppressed (7.1.4), shall be evaluated
+according to the specified constant rounding mode (as though no constant mode was specified
+and the corresponding dynamic rounding mode had been established by a call to fesetround).
+Invocations of functions for which macro replacement has been suppressed and invocations of
+functions other than those indicated in the table below shall not be affected by constant rounding
+modes – they are affected by (and affect) only the dynamic mode. Floating constants (6.4.4.2) of
+a standard floating type that occur in the scope of a constant rounding mode shall be interpreted
+according to that mode.
+264)The side effects impose a temporal ordering that requires two evaluations of x + 1 . On the other hand, without the
+#pragma STDC FENV _ACCESS ON pragma, and assuming the default state is "off", just one evaluation of x + 1 would suffice.
+214 Library § 7.6.2
+
+===== PAGE 10 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Functions affected by constant rounding modes – for standard
+floating types
+Header Function families
+<math.h> acos, acospi, asin, asinpi, atan, atan2, atan2pi, atanpi
+<math.h> cos, cospi, sin, sinpi, tan, tanpi
+<math.h> acosh, asinh, atanh
+<math.h> cosh, sinh, tanh
+<math.h> exp, exp10, exp10m1, exp2, exp2m1, expm1
+<math.h> log, log10, log10p1, log1p, log2, log2p1, logp1
+<math.h> scalbn, scalbln, ldexp
+<math.h> cbrt, compoundn, hypot, pow, pown, powr, rootn, rsqrt, sqrt
+<math.h> erf, erfc
+<math.h> lgamma, tgamma
+<math.h> rint, nearbyint, lrint, llrint
+<math.h> fdim
+<math.h> fma
+<math.h> fadd, dadd, fsub, dsub, fmul, dmul, fdiv, ddiv, ffma, dfma, fsqrt, dsqrt
+<stdlib.h> atof, strfrom, strto
+<wchar.h> wcsto
+<stdio.h> printf and scanf families
+<wchar.h> wprintf and wscanf families
+A function family listed in the table above indicates the functions for all standard floating types,
+where the function family is represented by the name of the functions without a suffix. For example,
+acos indicates the functions acos, acosf, and acosl.
+5 NOTE 1 Constant rounding modes (other than FE_DYNAMIC) could be implemented using dynamic rounding modes as
+illustrated in the following example:
+{
+#pragma STDC FENV _ROUND direction
+// compiler inserts:
+// #pragma STDC FENV _ACCESS ON
+// int __savedrnd;
+// __savedrnd = __swapround(direction);
+... operations affected by constant rounding mode ...
+// compiler inserts:
+// __savedrnd = __swapround(__savedrnd);
+... operations not affected by constant rounding mode ...
+// compiler inserts:
+// __savedrnd = __swapround(__savedrnd);
+... operations affected by constant rounding mode ...
+// compiler inserts:
+// __swapround(__savedrnd);
+}
+where __swapround is defined by:
+static inline int __swapround(const int new) {
+const int old = fegetround();
+fesetround(new);
+return old;
+}
+7.6.3 The FENV_DEC_ROUND pragma
+Synopsis
+1 #include <fenv.h>
+§ 7.6.3 Library 215
+
+===== PAGE 11 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+#ifdef __STDC_IEC_60559_DFP__
+#pragma STDC FENV _DEC_ROUND dec-direction
+#endif
+Description
+2 The FENV_DEC_ROUND pragma is a decimal floating-point analog of the FENV_ROUND pragma. If
+FLT_RADIX is not 10, the FENV_DEC_ROUND pragma affects operators, functions, and floating con-
+stants only for decimal floating types. The affected functions are listed in the table below. If
+FLT_RADIX is 10, whether the FENV_ROUND and FENV_DEC_ROUND pragmas alter the rounding direc-
+tion of both standard and decimal floating-point operations is implementation-defined. dec-direction
+shall be one of the decimal rounding direction macro names (FE_DEC_DOWNWARD, FE_DEC_TONEAREST
+, FE_DEC_TONEARESTFROMZERO, FE_DEC_TOWARDZERO, and FE_DEC_UPWARD) defined in 7.6, to specify
+a constant rounding mode, or FE_DEC_DYNAMIC, to specify dynamic rounding. The corresponding
+dynamic rounding mode can be established by a call to fe_dec_setround.
+Functions affected by constant rounding modes – for decimal float-
+ing types
+Header Function families
+<math.h> acos, acospi, asin, asinpi, atan, atan2, atan2pi, atanpi
+<math.h> cos, cospi, sin, sinpi, tan, tanpi
+<math.h> acosh, asinh, atanh
+<math.h> cosh, sinh, tanh
+<math.h> exp, exp10, exp10m1, exp2, exp2m1, expm1
+<math.h> log, log10, log10p1, log1p, log2, log2p1, logp1
+<math.h> scalbn, scalbln, ldexp
+<math.h> cbrt, compoundn, hypot, pow, pown, powr, rootn, rsqrt, sqrt
+<math.h> erf, erfc
+<math.h> lgamma, tgamma
+<math.h> rint, nearbyint, lrint, llrint
+<math.h> quantize
+<math.h> fdim
+<math.h> fma
+<math.h> d32add, d64add, d32sub, d64sub, d32mul, d64mul, d32div, d64div,
+d32fma, d64fma, d32sqrt, d64sqrt
+<stdlib.h> strfrom, strto
+<wchar.h> wcsto
+<stdio.h> printf and scanf families
+<wchar.h> wprintf and wscanf families
+A function family listed in the table above indicates the functions for all decimal floating types,
+where the function family is represented by the name of the functions without a suffix. For example,
+acos indicates the functions acosd32, acosd64, and acosd128.
+7.6.4 Floating-point exceptions
+1 The following functions provide access to the floating-point status flags.265) The int input argument
+for the functions represents a subset of floating-point exceptions, and can be zero or the bitwise
+OR of one or more floating-point exception macros, for example FE_OVERFLOW | FE_INEXACT. For
+other argument values, the behavior of these functions is undefined.
+7.6.4.1 The feclearexcept function
+265)The functions fetestexcept, feraiseexcept, and feclearexcept support the basic abstraction of flags that are either
+set or clear. An implementation can endow floating-point status flags with more information — for example, the address of
+the code which first raised the floating-point exception; the functions fegetexceptflag and fesetexceptflag deal with
+the full content of flags.
+216 Library § 7.6.4.1
+
+===== PAGE 12 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Synopsis
+1 #include <fenv.h>
+int feclearexcept (int excepts);
+Description
+2 The feclearexcept function attempts to clear the supported floating-point exceptions represented
+by its argument.
+Returns
+3 The feclearexcept function returns zero if the excepts argument is zero or if all the specified
+exceptions were successfully cleared. Otherwise, it returns a nonzero value.
+7.6.4.2 The fegetexceptflag function
+Synopsis
+1 #include <fenv.h>
+int fegetexceptflag (fexcept_t *flagp, int excepts);
+Description
+2 The fegetexceptflag function attempts to store an implementation-defined representation of the
+states of the floating-point status flags indicated by the argument excepts in the object pointed to
+by the argument flagp.
+Returns
+3 The fegetexceptflag function returns zero if the representation was successfully stored. Otherwise,
+it returns a nonzero value.
+7.6.4.3 The feraiseexcept function
+Synopsis
+1 #include <fenv.h>
+int feraiseexcept (int excepts);
+Description
+2 The feraiseexcept function attempts to raise the supported floating-point exceptions represented
+by its argument. 266) The order in which these floating-point exceptions are raised is unspecified,
+except as stated in F.8.6. Whether the feraiseexcept function additionally raises the "inexact"
+floating-point exception whenever it raises the "overflow" or "underflow" floating-point exception
+is implementation-defined.
+Returns
+3 The feraiseexcept function returns zero if the excepts argument is zero or if all the specified
+exceptions were successfully raised. Otherwise, it returns a nonzero value.
+Recommended Practice
+Implementation extensions associated with raising a floating-point exception (for example, enabled
+traps or IEC 60559 alternate exception handling) should be honored by this function.
+7.6.4.4 The fesetexcept function
+Synopsis
+1 #include <fenv.h>
+int fesetexcept (int excepts);
+266)The effect is intended to be similar to that of floating-point exceptions raised by arithmetic operations. Hence, implemen-
+tation extensions associated with raising a floating-point exception (for example, enabled traps or IEC 60559 alternate
+exception handling) should be honored. The specification in F.8.6 is in the same spirit.
+§ 7.6.4.4 Library 217
+
+===== PAGE 13 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The fesetexcept function attempts to set the supported floating-point exception flags represented
+by its argument. This function does not clear any floating-point exception flags. This function
+changes the state of the floating-point exception flags, but does not cause any other side effects that
+might be associated with raising floating-point exceptions. 267)
+Returns
+3 The fesetexcept function returns zero if all the specified exceptions were successfully set or if the
+excepts argument is zero. Otherwise, it returns a nonzero value.
+7.6.4.5 The fesetexceptflag function
+Synopsis
+1 #include <fenv.h>
+int fesetexceptflag (const fexcept _t *flagp, int excepts);
+Description
+2 The fesetexceptflag function attempts to set the floating-point status flags indicated by the
+argument excepts to the states stored in the object pointed to by flagp. The value of *flagp
+shall have been set by a previous call to fegetexceptflag whose second argument represented at
+least those floating-point exceptions represented by the argument excepts. Like fesetexcept, this
+function does not raise floating-point exceptions, but only sets the state of the flags.
+Returns
+3 The fesetexceptflag function returns zero if the excepts argument is zero or if all the specified
+flags were successfully set to the appropriate state. Otherwise, it returns a nonzero value.
+7.6.4.6 The fetestexceptflag function
+Synopsis
+1 #include <fenv.h>
+int fetestexceptflag (const fexcept _t * flagp, int excepts);
+Description
+2 The fetestexceptflag function determines which of a specified subset of the floating-point excep-
+tion flags are set in the object pointed to by flagp. The value of *flagp shall have been set by a
+previous call to fegetexceptflag whose second argument represented at least those floating-point
+exceptions represented by the argumentexcepts. The excepts argument specifies the floating-point
+status flags to be queried.
+Returns
+3 The fetestexceptflag function returns the value of the bitwise OR of the floating-point exception
+macros included in excepts corresponding to the floating-point exceptions set in *flagp.
+7.6.4.7 The fetestexcept function
+Synopsis
+1 #include <fenv.h>
+int fetestexcept (int excepts);
+Description
+2 The fetestexcept function determines which of a specified subset of the floating-point excep-
+tion flags are currently set. The excepts argument specifies the floating-point status flags to be
+queried.268)
+267)Implementation extensions like traps for floating-point exceptions and IEC 60559 exception handling do not occur.
+268)This mechanism allows testing several floating-point exceptions with just one function call.
+218 Library § 7.6.4.7
+
+===== PAGE 14 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Returns
+3 The fetestexcept function returns the value of the bitwise OR of the floating-point exception
+macros corresponding to the currently set floating-point exceptions included in excepts.
+4 EXAMPLE Call f if "invalid" is set, then g if "overflow" is set:
+#include <fenv.h>
+/* ... */
+{
+#pragma STDC FENV _ACCESS ON
+int set_excepts;
+feclearexcept(FE_INVALID | FE_OVERFLOW);
+// maybe raise exceptions
+set_excepts = fetestexcept(FE_INVALID | FE_OVERFLOW);
+if (set_excepts & FE_INVALID) f();
+if (set_excepts & FE_OVERFLOW) g();
+/* ... */
+}
+7.6.5 Rounding and other control modes
+1 The fegetround and fesetround functions provide control of rounding direction modes. The
+fegetmode and fesetmode functions manage all the implementation’s dynamic floating-point
+control modes collectively.
+7.6.5.1 The fegetmode function
+Synopsis
+1 #include <fenv.h>
+int fegetmode (femode_t *modep);
+Description
+2 The fegetmode function attempts to store all the dynamic floating-point control modes in the object
+pointed to by modep.
+Returns
+3 The fegetmode function returns zero if the modes were successfully stored. Otherwise, it returns a
+nonzero value.
+7.6.5.2 The fegetround function
+Synopsis
+1 #include <fenv.h>
+int fegetround (void);
+Description
+2 The fegetround function gets the current value of the dynamic rounding direction mode.
+Returns
+3 The fegetround function returns the value of the rounding direction macro representing the current
+dynamic rounding direction or a negative value if there is no such rounding direction macro or the
+current dynamic rounding direction is not determinable.
+7.6.5.3 The fe_dec_getround function
+Synopsis
+1 #include <fenv.h>
+#ifdef __STDC_IEC_60559_DFP__
+int fe _dec_getround(void);
+§ 7.6.5.3 Library 219
+
+===== PAGE 15 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+#endif
+Description
+2 The fe_dec_getround function gets the current value of the dynamic rounding direction mode for
+decimal floating-point operations.
+Returns
+3 The fe_dec_getround function returns the value of the rounding direction macro representing the
+current dynamic rounding direction for decimal floating-point operations, or a negative value if
+there is no such rounding macro or the current rounding direction is not determinable.
+7.6.5.4 The fesetmode function
+Synopsis
+1 #include <fenv.h>
+int fesetmode (const femode _t *modep);
+Description
+2 The fesetmode function attempts to establish the dynamic floating-point modes represented by the
+object pointed to by modep. The argument modep shall point to an object set by a call to fegetmode,
+or equal FE_DFL_MODE or a dynamic floating-point mode state macro defined by the implementation.
+Returns
+The fesetmode fesetmode function returns zero if the modes were successfully established. Other-
+wise, it returns a nonzero value.
+7.6.5.5 The fesetround function
+Synopsis
+1 #include <fenv.h>
+int fesetround (int rnd);
+Description
+2 The fesetround function establishes the rounding direction represented by its argument rnd. If
+the argument is not equal to the value of a rounding direction macro, the rounding direction is not
+changed.
+Returns
+3 The fesetround function returns zero if and only if the dynamic rounding direction mode was set
+to the requested rounding direction.
+4 EXAMPLE Save, set, and restore the rounding direction. Report an error and abort if setting the
+rounding direction fails.
+#include <fenv.h>
+#include <assert.h>
+void f(int rnd_dir)
+{
+#pragma STDC FENV _ACCESS ON
+int save_round;
+int setround_ok;
+save_round = fegetround();
+setround_ok = fesetround(rnd_dir);
+assert(setround_ok == 0);
+/* ... */
+fesetround(save_round);
+/* ... */
+220 Library § 7.6.5.5
+

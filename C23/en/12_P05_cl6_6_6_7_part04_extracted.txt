@@ -1,0 +1,643 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+25 EXAMPLE 1 Provided that <complex.h> has been #included, the declarations
+int i = 3.5;
+double complex c = 5 + 3 * I;
+define and initialize i with the value 3 and c with the value 5.0 + i3.0.
+26 EXAMPLE 2 The declaration
+int x[] = { 1, 3, 5 };
+defines and initializes x as a one-dimensional array object that has three elements, as no size was
+specified and there are three initializers.
+27 EXAMPLE 3 The declaration
+int y[4][3] = {
+{ 1, 3, 5 },
+{ 2, 4, 6 },
+{ 3, 5, 7 },
+};
+is a definition with a fully bracketed initialization: 1, 3, and 5 initialize the first row of y (the array
+object y[0]), namely y[0][0], y[0][1], and y[0][2]. Likewise the next two lines initialize y[1]
+and y[2]. The initializer ends early, so y[3] is initialized with zeros. Precisely the same effect could
+have been achieved by
+int y[4][3] = {
+1, 3, 5, 2, 4, 6, 3, 5, 7
+};
+The initializer for y[0] does not begin with a left brace, so three items from the list are used. Likewise
+the next three are taken successively for y[1] and y[2].
+28 EXAMPLE 4 The declaration
+int z[4][3] = {
+{ 1 }, { 2 }, { 3 }, { 4 }
+};
+initializes the first column of z as specified and initializes the rest with zeros.
+29 EXAMPLE 5 The declaration
+struct { int a[3], b; } w[] = { { 1 }, 2 };
+is a definition with an inconsistently bracketed initialization. It defines an array with two element
+structures: w[0].a[0] is 1 and w[1].a[0] is 2; all the other elements are zero.
+30 EXAMPLE 6 The declaration
+short q[4][3][2] = {
+{ 1 },
+{ 2, 3 },
+{ 4, 5, 6 }
+};
+contains an incompletely but consistently bracketed initialization. It defines a three-dimensional ar-
+ray object: q[0][0][0] is 1, q[1][0][0] is 2, q[1][0][1] is 3, and 4, 5, and 6 initialize q[2][0][0],
+q[2][0][1], and q[2][1][0], respectively; all the rest are zero. The initializer for q[0][0] does
+not begin with a left brace, so up to six items from the current list could be used. There is only one,
+§ 6.7.10 Language 139
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+so the values for the remaining five elements are initialized with zero. Likewise, the initializers
+for q[1][0] and q[2][0] do not begin with a left brace, so each uses up to six items, initializing
+their respective two-dimensional subaggregates. If there had been more than six items in any of the
+lists, a diagnostic message would have been issued. The same initialization result could have been
+achieved by:
+short q[4][3][2] = {
+1, 0, 0, 0, 0, 0,
+2, 3, 0, 0, 0, 0,
+4, 5, 6
+};
+or by:
+short q[4][3][2] = {
+{
+{ 1 },
+},
+{
+{ 2, 3 },
+},
+{
+{ 4, 5 },
+{ 6 },
+}
+};
+in a fully bracketed form.
+31 Note that the fully bracketed and minimally bracketed forms of initialization are, in general, less
+likely to cause confusion.
+32 EXAMPLE 7 One form of initialization that completes array types involves typedef names. Given
+the declaration
+typedef int A[]; // OK - declared with block scope
+the declaration
+A a = { 1, 2 }, b = { 3, 4, 5 };
+is identical to
+int a[] = { 1, 2 }, b[] = { 3, 4, 5 };
+due to the rules for incomplete types.
+33 EXAMPLE 8 The declaration
+char s[] = "abc", t[3] = "abc";
+defines "plain" char array objects s and t whose elements are initialized with character string
+literals. This declaration is identical to
+char s[] = { ’a’, ’b’, ’c’, ’\0’ },
+t[] = { ’a’, ’b’, ’c’ };
+The contents of the arrays are modifiable. On the other hand, the declaration
+char *p = "abc";
+140 Language § 6.7.10
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+defines p with type "pointer to char" and initializes it to point to an object with type "array of char"
+with length 4 whose elements are initialized with a character string literal. If an attempt is made to
+use p to modify the contents of the array, the behavior is undefined.
+34 EXAMPLE 9 Arrays can be initialized to correspond to the elements of an enumeration by using
+designators:
+enum { member _one, member _two };
+const char *nm[] = {
+[member_two] = "member two",
+[member_one] = "member one",
+};
+35 EXAMPLE 10 Structure members can be initialized to nonzero values without depending on their
+order:
+div_t answer = {.quot = 2, .rem = -1 };
+36 EXAMPLE 11 Designators can be used to provide explicit initialization when unadorned initializer
+lists might be misunderstood:
+struct { int a[3], b; } w[] =
+{ [0].a = {1}, [1].a[0] = 2 };
+37 EXAMPLE 12
+struct T {
+int k;
+int l;
+};
+struct S {
+int i;
+struct T t;
+};
+struct T x = {.l = 43, .k = 42, };
+void f(void)
+{
+struct S l = { 1, .t = x, .t.l = 41, };
+}
+The value of l.t.k is 42, because implicit initialization does not override explicit initialization.
+38 EXAMPLE 13 Space can be "allocated" from both ends of an array by using a single designator:
+int a[MAX] = {
+1, 3, 5, 7, 9, [ MAX-5] = 8, 6, 4, 2, 0
+};
+39 In the above, if MAX is greater than ten, there will be some zero-valued elements in the middle; if it
+is less than ten, some of the values provided by the first five initializers will be overridden by the
+second five.
+40 EXAMPLE 14 Any member of a union can be initialized:
+union { / * ... */ } u = {.any _member = 42 };
+Forward references: common definitions <stddef.h> (7.21).
+§ 6.7.10 Language 141
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.7.11 Static assertions
+Syntax
+1 static_assert-declaration:
+static_assert ( constant-expression , string-literal ) ;
+static_assert ( constant-expression ) ;
+Constraints
+2 The constant expression shall compare unequal to 0.
+Semantics
+3 The constant expression shall be an integer constant expression. If the value of the constant expres-
+sion compares unequal to 0, the declaration has no effect. Otherwise, the constraint is violated and
+the implementation shall produce a diagnostic message which should include the text of the string
+literal, if present.
+Forward references: diagnostics (7.2).
+6.7.12 Attributes
+1 Attributes specify additional information for various source constructs such as types, variables,
+identifiers, or blocks. They are identified by an attribute token, which can either be a attribute prefixed
+token (for implementation-specific attributes) or a standard attribute specified by an identifier (for
+attributes specified in this document).
+2 Support for any of the standard attributes specified in this document is implementation-defined
+and optional. For an attribute token (including an attribute prefixed token) not specified in this
+document, the behavior is implementation-defined. Any attribute token that is not supported by the
+implementation is ignored.
+3 Attributes are said to appertain to some source construct, identified by the syntactic context where
+they appear, and for each individual attribute, the corresponding clause constrains the syntactic
+context in which this appertainance is valid. The attribute specifier sequence appertaining to some
+source construct shall contain only attributes that are allowed to apply to that source construct.
+4 In all aspects of the language, a standard attribute specified by this document as an identifier attr
+and an identifier of the form __attr__ shall behave the same when used as an attribute token,
+except for the spelling.184)
+Recommended practice
+5 It is recommended that implementations support all standard attributes as defined in this document.
+6.7.12.1 General
+Syntax
+1 attribute-specifier-sequence:
+attribute-specifier-sequenceopt attribute-specifier
+attribute-specifier:
+[ [ attribute-list ] ]
+attribute-list:
+attributeopt
+attribute-list , attributeopt
+attribute:
+attribute-token attribute-argument-clause opt
+attribute-token:
+standard-attribute
+attribute-prefixed-token
+184)Thus, the attributes [[nodiscard]] and [[__nodiscard__]] can be freely interchanged. Implementations are encour-
+aged to behave similarly for attribute tokens (including attribute prefixed tokens) they provide.
+142 Language § 6.7.12.1
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+standard-attribute:
+identifier
+attribute-prefixed-token:
+attribute-prefix :: identifier
+attribute-prefix:
+identifier
+attribute-argument-clause:
+( balanced-token-sequenceopt )
+balanced-token-sequence:
+balanced-token
+balanced-token-sequence balanced-token
+balanced-token:
+( balanced-token-sequenceopt )
+[ balanced-token-sequenceopt ]
+{ balanced-token-sequenceopt }
+any token other than a parenthesis, a bracket, or a brace
+Constraints
+2 The identifier in a standard attribute shall be one of:
+deprecated
+fallthrough
+maybe_unused
+nodiscard
+noreturn
+_Noreturn
+unsequenced
+reproducible
+Semantics
+3 An attribute specifier that contains no attributes has no effect. The order in which attribute tokens
+appear in an attribute list is not significant. If a keyword (6.4.1) that satisfies the syntactic require-
+ments of an identifier (6.4.2) is contained in an attribute token, it is considered an identifier. A strictly
+conforming program using a standard attribute remains strictly conforming in the absence of that
+attribute.185)
+4 NOTE 1 For each standard attribute, the form of the balanced token sequence, if any, will be specified.
+Recommended Practice
+5 Each implementation should choose a distinctive name for the attribute prefix in an attribute
+prefixed token. Implementations should not define attributes without an attribute prefix unless it is
+a standard attribute as specified in this document.
+6 EXAMPLE 1 Suppose that an implementation chooses the attribute prefix hal and provides specific
+attributes named daisy and rosie.
+[[deprecated, hal::daisy]] double nine1000(double);
+[[deprecated]] [[hal::daisy]] double nine1000(double);
+[[deprecated]] double nine1000 [[hal::daisy]] ( double);
+Then all the following declarations should be equivalent aside from the spelling:
+[[__deprecated__, __hal__::__daisy__]] double nine1000(double);
+[[__deprecated__]] [[ __hal__::__daisy__]] double nine1000(double);
+[[__deprecated__]] double nine1000 [[ __hal__::__daisy__]] ( double);
+These use the alternate spelling that is required for all standard attributes and recommended for
+prefixed attributes. These may be better-suited for use in header files, where the use of the alternate
+spelling avoids naming conflicts with user-provided macros.
+185)Standard attributes specified by this document can be parsed but ignored by an implementation without changing the
+semantics of a correct program; the same is not true for attributes not specified by this document.
+§ 6.7.12.1 Language 143
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7 EXAMPLE 2 For the same implementation, the following two declarations are equivalent, because
+the ordering inside attribute lists is not important.
+[[hal::daisy, hal::rosie]] double nine999(double);
+[[hal::rosie, hal::daisy]] double nine999(double);
+On the other hand the following two declarations are not equivalent, because the ordering of
+different attribute specifiers may affect the semantics.
+[[hal::daisy]] [[hal::rosie]] double nine999(double);
+[[hal::rosie]] [[hal::daisy]] double nine999(double); // may have different semantics
+6.7.12.2 The nodiscard attribute
+Constraints
+1 The nodiscard attribute shall be applied to the identifier in a function declaration or to the definition
+of a structure, union, or enumeration type. If an attribute argument clause is present, it shall have
+the form:
+( string-literal )
+Semantics
+2 The __has_c_attribute conditional inclusion expression (6.10.1) shall return the value 202003L
+when given nodiscard as the pp-tokens operand.
+3 A name or entity declared without the nodiscard attribute can later be redeclared with the attribute
+and vice versa. An entity is considered marked after the first declaration that marks it.
+Recommended Practice
+4 A nodiscard call is a function call expression that calls a function previously declared with attribute
+nodiscard, or whose return type is a structure, union, or enumeration type marked with attribute
+nodiscard. Evaluation of a nodiscard call as a void expression (6.8.3) is discouraged unless explicitly
+cast to void. Implementations are encouraged to issue a diagnostic in such cases. This is typically
+because immediately discarding the return value of a nodiscard call has surprising consequences.
+5 The diagnostic message should include text provided by the string literal within the attribute
+argument clause of any nodiscard attribute applied to the name or entity.
+6 EXAMPLE 1
+struct [[nodiscard]] error _info { / *...*/ };
+struct error_info enable _missile_safety_mode(void);
+void launch_missiles(void);
+void test_missiles(void) {
+enable_missile_safety_mode();
+launch_missiles();
+}
+A diagnostic for the call to enable_missile_safety_mode is encouraged.
+7 EXAMPLE 2
+[[nodiscard]] int important_func(void);
+void call(void) {
+int i = important _func();
+}
+No diagnostic for the call to important_func is encouraged despite the value of i not being used.
+8 EXAMPLE 3
+[[nodiscard("must check armed state")]]
+144 Language § 6.7.12.2
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+bool arm_detonator(int within);
+void call(void) {
+arm_detonator(3);
+detonate();
+}
+A diagnostic for the call to arm_detonator using the string literal "must check armed state"
+from the attribute argument clause is encouraged.
+6.7.12.3 The maybe_unused attribute
+Constraints
+1 The maybe_unused attribute shall be applied to the declaration of a structure, a union, a typedef
+name, a variable, a structure or union member, a function, an enumeration, an enumerator, or a label.
+No attribute argument clause shall be present.
+Semantics
+2 The maybe_unused attribute indicates that a name or entity is possibly intentionally unused.
+3 The __has_c_attribute conditional inclusion expression (6.10.1) shall return the value 202106L
+when given maybe_unused as the pp-tokens operand.
+A name or entity declared without the maybe_unused attribute can later be redeclared with the
+attribute and vice versa. An entity is considered marked with the attribute after the first declaration
+that marks it.
+Recommended Practice
+4 For an entity marked maybe_unused, implementations are encouraged not to emit a diagnostic that
+the entity is unused, or that the entity is used despite the presence of the attribute.
+5 EXAMPLE
+[[maybe_unused]] void f([[maybe_unused]] int i) {
+[[maybe_unused]] int j = i + 100;
+assert(j);
+}
+Implementations are encouraged not to diagnose that j is unused, even if NDEBUG is defined.
+6.7.12.4 The deprecated attribute
+Constraints
+1 The deprecated attribute shall be applied to the declaration of a structure, a union, atypedef name,
+a variable, a structure or union member, a function, an enumeration, or an enumerator.
+2 If an attribute argument clause is present, it shall have the form:
+( string-literal )
+Semantics
+3 The deprecated attribute can be used to mark names and entities whose use is still allowed, but is
+discouraged for some reason. 186)
+4 The __has_c_attribute conditional inclusion expression (6.10.1) shall return the value 201904L
+when given deprecated as the pp-tokens operand.
+5 A name or entity declared without thedeprecated attribute can later be redeclared with the attribute
+and vice versa. An entity is considered marked with the attribute after the first declaration that
+marks it.
+186)In particular, deprecated is appropriate for names and entities that are obsolescent, insecure, unsafe, or otherwise unfit
+for purpose.
+§ 6.7.12.4 Language 145
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Recommended Practice
+6 Implementations should use the deprecated attribute to produce a diagnostic message in case the
+program refers to a name or entity other than to declare it, after a declaration that specifies the
+attribute, when the reference to the name or entity is not within the context of a related deprecated
+entity. The diagnostic message should include text provided by the string literal within the attribute
+argument clause of any deprecated attribute applied to the name or entity.
+7 EXAMPLE
+struct [[deprecated]] S {
+int a;
+};
+enum [[deprecated]] E1 {
+one
+};
+enum E2 {
+two [[ deprecated("use ’three’ instead")]],
+three
+};
+[[deprecated]] typedef int Foo;
+void f1(struct S s) { // Diagnose use of S
+int i = one; // Diagnose use of E1
+int j = two; // Diagnose use of two: "use ’three’ instead"
+int k = three;
+Foo f; // Diagnose use of Foo
+}
+[[deprecated]] void f2(struct S s) {
+int i = one;
+int j = two;
+int k = three;
+Foo f;
+}
+struct [[deprecated]] T {
+Foo f;
+struct S s;
+};
+Implementations are encouraged to diagnose the use of deprecated entities within a context which
+is not itself deprecated, as indicated for function f1, but not to diagnose within function f2 and
+struct T, as they are themselves deprecated.
+6.7.12.5 The fallthrough attribute
+Constraints
+1 The attribute token fallthrough shall only appear in an attribute declaration (6.7); such a dec-
+laration is a fallthrough declaration. No attribute argument clause shall be present. A fallthrough
+declaration may only appear within an enclosing switch statement (6.8.4.2). The next block item
+(6.8.2) that would be encountered after a fallthrough declaration shall be a case label or default
+label associated with the smallest enclosing switch statement.
+Semantics
+2 The __has_c_attribute conditional inclusion expression (6.10.1) shall return the value 201910L
+when given fallthrough as the pp-tokens operand.
+146 Language § 6.7.12.5
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Recommended Practice
+3 The use of a fallthrough declaration is intended to suppress a diagnostic that an implementation
+might otherwise issue for a case or default label that is reachable from another case or default
+label along some path of execution. Implementations are encouraged to issue a diagnostic if a
+fallthrough declaration is not dynamically reachable.
+4 EXAMPLE
+void f(int n) {
+void g(void), h( void), i( void);
+switch (n) {
+case 1: / * diagnostic on fallthrough discouraged */
+case 2:
+g();
+[[fallthrough]];
+case 3: / * diagnostic on fallthrough discouraged */
+h();
+case 4: / * fallthrough diagnostic encouraged */
+i();
+[[fallthrough]]; / * constraint violation */
+}
+}
+6.7.12.6 The noreturn and _Noreturn attributes
+Description
+1 When _Noreturn is used as an attribute token (instead of a function specifier), the constraints and
+semantics are identical to that of the noreturn attribute token. Use of _Noreturn as an attribute
+token is an obsolescent feature187).
+Constraints
+2 The noreturn attribute shall be applied to the identifier in a function declaration. No attribute
+argument clause shall be present.
+Semantics
+3 The first declaration of a function shall specify the noreturn attribute if any declaration of that
+function specifies the noreturn attribute. If a function is declared with the noreturn attribute in
+one translation unit and the same function is declared without the noreturn attribute in another
+translation unit, the behavior is undefined.
+4 If a function f is called wheref was previously declared with thenoreturn attribute and f eventually
+returns, the behavior is undefined.
+5 The __has_c_attribute conditional inclusion expression (6.10.1) shall return the value 202202L
+when given noreturn as the pp-tokens operand.
+Recommended Practice
+6 The implementation should produce a diagnostic message for a function declared with a noreturn
+attribute that appears to be capable of returning to its caller.
+7 EXAMPLE
+[[noreturn]] void f(void) {
+abort(); // ok
+}
+[[noreturn]] void g(int i) { // causes undefined behavior if i <= 0
+if (i > 0) abort();
+}
+187)[[_Noreturn]] and [[noreturn]] are equivalent attributes to support code that includes <stdnoreturn.h>, because
+that header defines noreturn as a macro that expands to _Noreturn.
+§ 6.7.12.6 Language 147
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+[[noreturn]] int h(void);
+Implementations are encouraged to diagnose the definition of g() because it is capable of returning
+to its caller. Implementations are similarly encouraged to diagnose the declaration of h() because it
+appears capable of returning to its caller due to the non-void return type.
+6.7.12.7 Standard attributes unsequenced and reproducible for function types
+Constraints
+1 The identifier in a standard function type attribute shall be one of:
+unsequenced reproducible
+2 An attribute for a function type shall be applied to a function declarator188) or to a type specifier that
+has a function type. The corresponding attribute is a property of the referred function type.189) No
+attribute argument clause shall be present.
+Description
+3 The main purpose of the function type properties and attributes defined in this clause is to provide
+the translator with information about the access of objects by a function such that certain properties
+of function calls can be deduced; the properties distinguish read operations (stateless and inde-
+pendent) and write operations (effectless, idempotent and reproducible) or a combination of both
+(unsequenced). Although semantically attached to a function type, the attributes described are not
+part of the prototype of a such annotated function, and redeclarations and conversions that drop
+such an attribute are valid and constitute compatible types. Conversely, if a definition that does not
+have the asserted property is accessed by a function declaration or a function pointer with a type
+that has the attribute, the behavior is undefined.190)
+4 To allow reordering of calls to functions as they are described here, possible access to objects with a
+lifetime that starts before or ends after a call has to be restricted; effects on all objects that are accessed
+during a function call are restricted to the same thread as the call and the based-on relation between
+pointer parameters and lvalues (6.7.3.1) models the fact that objects do not change inadvertently
+during the call. In the following, an operation is said to be sequenced during a function call if it is
+sequenced after the start of the function call191) and before the call terminates. An object definition
+of an object X in a function f escapes if an access to X happens while no call to f is active. An
+object is local to a call to a function f if its lifetime starts and ends during the call or if it is defined
+by f but does not escape. A function call and an object X synchronize if all accesses to X that are
+not sequenced during the call happen before or after the call. Execution state that is described in
+the library clause, such as the floating-point environment, conversion state, locale, input/output
+streams, external files or errno account as objects; operations that allow to query this state, even
+indirectly, account as lvalue conversions, and operations that allow to change this state account as
+store operations.
+5 A function definition f is stateless if any definition of an object of static or thread storage duration in
+f or in a function that is called by f is const but not volatile qualified.
+6 An object X is observed by a function call if both synchronize, if X is not local to the call, if X has a
+lifetime that starts before the function call and if an access of X is sequenced during the call; the last
+value of X, if any, that is stored before the call is said to be the value of X that is observed by the
+call. A function pointer value f is independent if for any object X that is observed by some call to f
+188)That is, they appear in the attributes right after the closing parenthesis of the parameter list, independently if the function
+type is, for example, used directly to declare a function or if it is used in a pointer to function type.
+189)If several declarations of the same function or function pointer are visible, regardless whether an attribute is present
+at several or just one of the declarators, it is attached to the type of the corresponding function definition, function pointer
+object, or function pointer value.
+190)That is, the fact that a function has one of these properties is in general not determined by the specification of the
+translation unit in which it is found; other translation units and specific run time conditions also condition the possible
+assertion of the properties.
+191)The initializations of the parameters is sequenced during the function call.
+148 Language § 6.7.12.7
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+through an lvalue that is not based on a parameter of the call, then all accesses to X in all calls to
+f during the same program execution observe the same value; otherwise if the access is based on
+a pointer parameter, there shall be a unique such pointer parameter P such that any access to X
+shall be to an lvalue that is based on P . A function definition is independent if the derived function
+pointer value is independent.
+7 A store operation to an object X that is sequenced during a function call such that both synchronize
+is said to be observable if X is not local to the call, if the lifetime of X ends after the call, if the stored
+value is different from the value observed by the call, if any, and if it is the last value written before
+the termination of the call. An evaluation of a function call 192) is effectless if any store operation
+that is sequenced during the call is the modification of an object that synchronizes with the call; if
+additionally the operation is observable, there shall be a unique pointer parameter P of the function
+such that any access to X shall be to an lvalue that is based on P . A function pointer value f is
+effectless if any evaluation of a function call that callsf is effectless. A function definition is effectless
+if the derived function pointer value is effectless.
+8 An evaluation E is idempotent if a second evaluation of E can be sequenced immediately after the
+original one without changing the resulting value, if any, or the observable state of the execution.
+A function pointer value f is idempotent if any evaluation of a function call 193) that calls f is
+idempotent. A function definition is idempotent if the derived function pointer value is idempotent.
+9 A function is reproducible if it is effectless and idempotent; it is unsequenced if it is stateless, effectless,
+idempotent and independent.194)
+10 NOTE 1 The synchronization requirements with respect to any accessed object X for the independence of functions provide
+boundaries up to which a function call may safely be reordered without changing the semantics of the program. If X is
+const but not volatile qualified the reordering is unconstrained. If it is an object that is conditioned in an initialization
+phase, for a single threaded program a synchronization is provided by the sequenced before relation and the reordering
+may, in principle, move the call just after the initialization. For a multi-threaded program, synchronization guarantees can be
+given by calls to synchronizing functions of the <threads.h> header or by an appropriate call to atomic_thread_fence at
+the end of the initialization phase. If a function is known to be independent or effectless, adding restrict qualifications to
+the declarations of all pointer parameters does not change the semantics of any call. Similarly, changing the memory order to
+memory_order_relaxed for all atomic operations during a call to such a function preserves semantics.
+11 NOTE 2 In general the functions provided by the <math.h> header do not have the properties that are defined above; many
+of them change the floating-point state or errno when they encounter an error (so they have observable side effects) and the
+results of most of them depend on execution wide state such as the rounding direction mode (so they are not independent).
+Whether a particular C library function is reproducible or unsequenced additionally often depends on properties of the
+implementation, such as implementation-defined behavior for certain error conditions.
+Recommended Practice
+12 If possible, it is recommended that implementations diagnose if an attribute of this clause is applied
+to a function definition that does not have the corresponding property. It is recommended that appli-
+cations that assert the independent or effectless properties for functions qualify pointer parameters
+with restrict.
+Forward references: errors <errno.h> (7.5), floating-point environment <fenv.h> (7.6), localiza-
+tion <locale.h> (7.11), mathematics <math.h> (7.12), fences (7.17.4), input/output <stdio.h>
+(7.23), threads <threads.h> (7.28), extended multibyte and wide character utilities <wchar.h>
+(7.31).
+6.7.12.7.1 The reproducible type attribute
+Description
+1 The reproducible type attribute asserts that a function or pointed-to function with that type is
+reproducible.
+192)This considers the evaluation of the function call itself, not the evaluation of a full function call expression. Such an
+evaluation is sequenced after all evaluations that determine f and the call arguments, if any, have been performed.
+193)This considers the evaluation of the function call itself, not the evaluation of a full function call expression. Such an
+evaluated is sequenced after all evaluations that determine f and the call arguments, if any, have been performed.
+194)A function call of an unsequenced function can be executed as early as the function pointer value, the values of the
+arguments and all objects that are accessible through them, and all values of globally accessible state have been determined,
+and it can be executed as late as the arguments and the objects they possibly target are unchanged and as any of its return
+value or modified pointed-to arguments are accessed.
+§ 6.7.12.7.1 Language 149
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+2 The __has_c_attribute conditional inclusion expression (6.10.1) shall return the value 202207L
+when given reproducible as the pp-tokens operand.
+3 EXAMPLE 1 The attribute in the following function declaration asserts that two consecutive calls
+to the function will result in the same return value. Changes to the abstract state during the call are
+possible as long as they are not observable, but no other side effects will occur. Thus the function
+definition may for example use local objects of static or thread storage duration to keep track of the
+arguments for which the function has been called and cache their computed return values.
+size_t hash(char const [static 32]) [[ reproducible]];
+6.7.12.7.2 The unsequenced type attribute
+Description
+1 The unsequenced type attribute asserts that a function or pointed-to function with that type is
+unsequenced.
+2 The __has_c_attribute conditional inclusion expression (6.10.1) shall return the value 202207L
+when given unsequenced as the pp-tokens operand.
+3 NOTE 1 The unsequenced type attribute asserts strong properties for the such typed function, in particular that certain
+sequencing requirements for function calls can be relaxed without affecting the state of the abstract machine. Thereby, calls
+to such functions are natural candidates for optimization techniques such as common subexpression elimination, local
+memoization or lazy evaluation.
+4 NOTE 2 A proof of validity of the annotation of a function type with theunsequenced attribute may depend on the property
+if a derived function pointer escapes the translation unit or not. For a function with internal linkage where no function
+pointer escapes the translation unit, all calling contexts are known and it is possible, in principle, to prove that no control flow
+exists such that a library function is called with arguments that trigger an exceptional condition. For a function with external
+linkage such a proof may not be possible and the use of such a function then has to ensure that no exceptional condition
+results from the provided arguments.
+5 NOTE 3 The unsequenced property does not necessarily imply that the function is reentrant or that calls can be executed
+concurrently. This is because an unsequenced function can read from and write to objects of static storage duration, as long
+as no change is observable after a call terminates.
+6 EXAMPLE 1 The attribute in the following function declaration asserts that it doesn’t depend on
+any modifiable state of the abstract machine. Calls to the function can be executed out of sequence
+before the return value is needed and two calls to the function with the same argument value will
+result in the same return value.
+bool tendency(signed char ) [[ unsequenced]];
+Therefore such a call for a given argument value needs only to be executed once and the returned
+value can be reused when appropriate. For example, calls for all possible argument values can be
+executed during program startup and tabulated.
+7 EXAMPLE 2 The attribute in the following function declaration asserts that it doesn’t depend on
+any modifiable state of the abstract machine. Within the same thread, calls to the function can be
+executed out of sequence before the return value is needed and two calls to the function will result
+in the same pointer return value. Therefore such a call needs only to be executed once in a given
+thread and the returned pointer value can be reused when appropriate. For example, a single call
+can be executed during thread startup and the return value p and the value of the object *p of type
+toto const can be cached.
+typedef struct toto toto;
+toto const* toto_zero(void) [[ unsequenced]];
+8 EXAMPLE 3 The unsequenced property of a function f can be locally asserted within a function
+g that uses it. For example the library function sqrt is in generally not unsequenced because a
+negative argument will raise a domain error and because the result may depend on the rounding
+mode. Nevertheless in contexts similar to the following function a user can prove that it will not be
+called with invalid arguments, and, that the floating-point environment has the same value for all
+calls.
+150 Language § 6.7.12.7.2
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+#include <math.h>
+#include <fenv.h>
+inline double distance ( double const x[static 2]) [[ reproducible]] {
+#pragma FP _CONTRACT OFF
+#pragma FENV _ROUND FE _TONEAREST
+// We assert that sqrt will not be called with invalid arguments
+// and the result only depends on the argument value.
+extern typeof (sqrt) [[ unsequenced]] sqrt;
+return sqrt (x[0]*x[0] + x[1] *x[1]);
+}
+The function distance potentially has the side effect of changing the floating-point environment.
+Nevertheless the floating environment is thread local, thus a change to that state outside the function
+is sequenced with the change within and additionally the observed value is restored when the
+function returns. Thus this side effect is not observable for a caller. Overall the function distance
+is stateless, effectless and idempotent and in particular it is reproducible as the attribute indicates.
+Because the function can be called in a context where the floating-point environment has different
+state, distance is not independent and thus it is also not unsequenced. Nevertheless, adding an
+unsequenced attribute where this is justified may introduce optimization opportunities.
+double g ( double y[static 1], double const x[static 2]) {
+// We assert that distance will not see different states of the floating
+// point environment.
+extern double distance ( double const x[static 2]) [[ unsequenced]];
+y[0] = distance(x);
+...
+return distance(x); // replacement by y[0] is valid
+}
+§ 6.7.12.7.2 Language 151
+

@@ -1,0 +1,667 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+or is a string literal used to initialize an array, an expression that has type "array oftype" is converted
+to an expression with type "pointer to type" that points to the initial element of the array object and
+is not an lvalue. If the array object has register storage class, the behavior is undefined.
+4 A function designator is an expression that has function type. Except when it is the operand of the
+sizeof operator69), a typeof operator, or the unary & operator, a function designator with type
+"function returning type" is converted to an expression that has type "pointer to function returning
+type".
+Forward references: address and indirection operators (6.5.3.2), assignment operators (6.5.16),
+common definitions <stddef.h> (7.21), initialization (6.7.10), postfix increment and decrement
+operators (6.5.2.4), prefix increment and decrement operators (6.5.3.1), the sizeof and alignof
+operators (6.5.3.4), structure and union members (6.5.2.3).
+6.3.2.2 void
+1 The (nonexistent) value of avoid expression (an expression that has typevoid) shall not be used in any
+way, and implicit or explicit conversions (except to void) shall not be applied to such an expression.
+If an expression of any other type is evaluated as a void expression, its value or designator is
+discarded. (A void expression is evaluated for its side effects.)
+6.3.2.3 Pointers
+1 A pointer to void may be converted to or from a pointer to any object type. A pointer to any object
+type may be converted to a pointer to void and back again; the result shall compare equal to the
+original pointer.
+2 For any qualifierq, a pointer to a non-q-qualified type may be converted to a pointer to theq-qualified
+version of the type; the values stored in the original and converted pointers shall compare equal.
+3 An integer constant expression with the value 0, such an expression cast to type void *, or the
+predefined constant nullptr is called a null pointer constant70). If a null pointer constant or a value
+of the type nullptr_t (which is necessarily the value nullptr) is converted to a pointer type, the
+resulting pointer, called a null pointer, is guaranteed to compare unequal to a pointer to any object or
+function.
+4 Conversion of a null pointer to another pointer type yields a null pointer of that type. Any two null
+pointers shall compare equal.
+5 An integer may be converted to any pointer type. Except as previously specified, the result is
+implementation-defined, might not be correctly aligned, might not point to an entity of the referenced
+type, and might produce an indeterminate representation when stored into an object.71)
+6 Any pointer type may be converted to an integer type. Except as previously specified, the result
+is implementation-defined. If the result cannot be represented in the integer type, the behavior is
+undefined. The result need not be in the range of values of any integer type.
+7 A pointer to an object type may be converted to a pointer to a different object type. If the resulting
+pointer is not correctly aligned 72) for the referenced type, the behavior is undefined. Otherwise,
+when converted back again, the result shall compare equal to the original pointer. When a pointer to
+an object is converted to a pointer to a character type, the result points to the lowest addressed byte
+of the object. Successive increments of the result, up to the size of the object, yield pointers to the
+remaining bytes of the object.
+8 A pointer to a function of one type may be converted to a pointer to a function of another type and
+back again; the result shall compare equal to the original pointer. If a converted pointer is used to
+call a function whose type is not compatible with the referenced type, the behavior is undefined.
+69)Because this conversion does not occur, the operand of the sizeof operator remains a function designator and violates
+the constraints in 6.5.3.4
+70)The macro NULL is defined in <stddef.h> (and other headers) as a null pointer constant; see 7.21.
+71)The mapping functions for converting a pointer to an integer or an integer to a pointer are intended to be consistent with
+the addressing structure of the execution environment.
+72)In general, the concept "correctly aligned" is transitive: if a pointer to type A is correctly aligned for a pointer to type B,
+which in turn is correctly aligned for a pointer to type C, then a pointer to type A is correctly aligned for a pointer to type C.
+§ 6.3.2.3 Language 49
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.3.2.4 nullptr_t
+1 The type nullptr_t may be converted to bool or to a pointer type. The result is false or a null
+pointer value, respectively.
+2 The type nullptr_t may be converted to itself.
+Forward references: cast operators (6.5.4), equality operators (6.5.9), integer types capable of
+holding object pointers (7.22.1.4), simple assignment (6.5.16.1), the nullptr_t type (7.21.2).
+50 Language § 6.3.2.4
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+6.4 Lexical elements
+Syntax
+1 token:
+keyword
+identifier
+constant
+string-literal
+punctuator
+preprocessing-token:
+header-name
+identifier
+pp-number
+character-constant
+string-literal
+punctuator
+each universal-character-name that cannot be one of the above
+each non-white-space character that cannot be one of the above
+Constraints
+2 Each preprocessing token that is converted to a token shall have the lexical form of a keyword, an
+identifier, a constant, a string literal, or a punctuator. A single universal character name shall match
+one of the other preprocessing token categories.
+Semantics
+3 A token is the minimal lexical element of the language in translation phases 7 and 8. The categories of
+tokens are: keywords, identifiers, constants, string literals, and punctuators. A preprocessing token
+is the minimal lexical element of the language in translation phases 3 through 6. The categories of
+preprocessing tokens are: header names, identifiers, preprocessing numbers, character constants,
+string literals, punctuators, and both single universal character names as well as single non-white-
+space characters that do not lexically match the other preprocessing token categories.73) If a ’ or a "
+character matches the last category, the behavior is undefined. Preprocessing tokens can be separated
+by white space; this consists of comments (described later), or white-space characters (space, horizontal
+tab, new-line, vertical tab, and form-feed), or both. As described in 6.10, in certain circumstances
+during translation phase 4, white space (or the absence thereof) serves as more than preprocessing
+token separation. White space may appear within a preprocessing token only as part of a header
+name or between the quotation characters in a character constant or string literal.
+4 If the input stream has been parsed into preprocessing tokens up to a given character, the next
+preprocessing token is the longest sequence of characters that could constitute a preprocessing token.
+There is one exception to this rule: header name preprocessing tokens are recognized only within #
+include and #embed preprocessing directives, in __has_include and __has_embed expressions, as
+well as in implementation-defined locations within #pragma directives. In such contexts, a sequence
+of characters that could be either a header name or a string literal is recognized as the former.
+5 EXAMPLE 1 The program fragment 1Ex is parsed as a preprocessing number token (one that is not
+a valid floating or integer constant token), even though a parse as the pair of preprocessing tokens 1
+and Ex might produce a valid expression (for example, if Ex were a macro defined as +1). Similarly,
+the program fragment 1E1 is parsed as a preprocessing number (one that is a valid floating constant
+token), whether or not E is a macro name.
+6 EXAMPLE 2 The program fragment x+++++y is parsed as x ++ ++ + y , which violates a constraint
+on increment operators, even though the parse x ++ + ++ y might yield a correct expression.
+73)An additional category, placemarkers, is used internally in translation phase 4 (see 6.10.4.3); it cannot occur in source
+files.
+§ 6.4 Language 51
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Forward references: character constants (6.4.4.4), comments (6.4.9), expressions (6.5), floating
+constants (6.4.4.2), header names (6.4.7), macro replacement (6.10.4), postfix increment and decrement
+operators (6.5.2.4), prefix increment and decrement operators (6.5.3.1), preprocessing directives (6.10),
+preprocessing numbers (6.4.8), string literals (6.4.5).
+52 Language § 6.4
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+6.4.1 Keywords
+Syntax
+1 keyword: one of
+alignas
+alignof
+auto
+bool
+break
+case
+char
+const
+constexpr
+continue
+default
+do
+double
+else
+enum
+extern
+false
+float
+for
+goto
+if
+inline
+int
+long
+nullptr
+register
+restrict
+return
+short
+signed
+sizeof
+static
+static_assert
+struct
+switch
+thread_local
+true
+typedef
+typeof
+typeof_unqual
+union
+unsigned
+void
+volatile
+while
+_Atomic
+_BitInt
+_Complex
+_Decimal128
+_Decimal32
+_Decimal64
+_Generic
+_Imaginary
+_Noreturn
+Semantics
+2 The above tokens (case sensitive) are reserved (in translation phases 7 and 8) for use as keywords
+except in an attribute token, and shall not be used otherwise. The keyword _Imaginary is reserved
+for specifying imaginary types.74)
+3 The following table provides alternate spellings for certain keywords. These can be used wherever
+the keyword can.75)
+Keyword Alternative Spelling
+alignas _Alignas
+alignof _Alignof
+bool _Bool
+static_assert _Static_assert
+thread_local _Thread_local
+The spelling of these keywords, their alternate forms, and of false and true inside expressions that
+are subject to the # and ## preprocessing operators is unspecified.76)
+6.4.2 Identifiers
+6.4.2.1 General
+Syntax
+1 identifier:
+identifier-start
+identifier identifier-continue
+identifier-start:
+nondigit
+XID_Start character
+universal-character-name of class XID_Start
+74)One possible specification for imaginary types appears in Annex G.
+75)These alternative keywords are obsolescent features and should not be used for new code and development.
+76)The intent of this specification is to allow but not force the implementation of the corresponding feature by means of a
+predefined macro.
+§ 6.4.2.1 Language 53
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+identifier-continue:
+digit
+nondigit
+XID_Continue character
+universal-character-name of class XID_Continue
+nondigit: one of
+_ a b c d e f g h i j k l m
+n o p q r s t u v w x y z
+A B C D E F G H I J K L M
+N O P Q R S T U V W X Y Z
+digit: one of
+0 1 2 3 4 5 6 7 8 9
+Semantics
+2 An XID_Start character is an implementation-defined character whose corresponding code point
+in ISO/IEC 10646 has the XID_Start property. An XID_Continue character is an implementation-
+defined character whose corresponding code point in ISO/IEC 10646 has the XID_Continue property.
+An identifier is a sequence of one identifier start character followed by 0 or more identifier continue
+characters, which designates one or more entities as described in 6.2.1. Lowercase and uppercase
+letters are distinct. There is no specific limit on the maximum length of an identifier.
+3 The character classes XID_Start and XID_Continue are Derived Core Properties as described by
+UAX #4477). Each character and universal character name in an identifier shall designate a character
+whose encoding in ISO/IEC 10646 has the XID_Continue property. The initial character (which
+may be a universal character name) shall designate a character whose encoding in ISO/IEC 10646
+has the XID_Start property. An identifier shall conform to Normalization Form C as specified in
+ISO/IEC 10646. Annex D provides an overview of the conforming identifiers.
+4 NOTE 1 Uppercase and lowercase letters are considered different for all identifiers.
+5 NOTE 2 In translation phase 4 (4), the term identifier also includes those preprocessing tokens (6.4.8) differentiated as
+keywords (6.4.1) in the later translation phase 7 (7).
+6 When preprocessing tokens are converted to tokens during translation phase 7, if a preprocessing
+token could be converted to either a keyword or an identifier, it is converted to a keyword except in
+an attribute token.
+7 Some identifiers are reserved.
+— All identifiers that begin with a double underscore ( __) or begin with an underscore ( _)
+followed by an uppercase letter are reserved for any use, except those identifiers which are
+lexically identical to keywords.78)
+— All identifiers that begin with an underscore are reserved for use as identifiers with file scope
+in both the ordinary and tag name spaces.
+Other identifiers may be reserved, see 7.1.3.
+8 If the program declares or defines an identifier in a context in which it is reserved (other than as
+allowed by 7.1.4), the behavior is undefined.
+77)On systems that cannot accept extended characters in external identifiers, an encoding of the universal-character-name
+may be used in forming such identifiers. For example, some otherwise unused character or sequence of characters may be
+used to encode the u in a universal character name.
+78)This allows a reserved identifier that matches the spelling of a keyword to be used as a macro name by the program.
+54 Language § 6.4.2.1
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+9 If the program defines a reserved identifier or attribute token described in 6.7.12.1 as a macro name,
+or removes (with #undef) any macro definition of an identifier in the first group listed above or
+attribute token described in 6.7.12.1, the behavior is undefined.
+10 Some identifiers may be potentially reserved. A potentially reserved identifier is an identifier which is
+not reserved unless made so by an implementation providing the identifier (7.1.3) but is anticipated
+to become reserved by an implementation or a future version of this document.
+Recommended Practice
+11 Implementations are encouraged to issue a diagnostic message when a potentially reserved identifier
+is declared or defined for any use that is not implementation-compatible (see below) in a context
+where the potentially reserved identifier may be reserved under a conforming implementation. This
+brings attention to a potential conflict when porting a program to a future revision of this document.
+12 An implementation-compatible use of a potentially reserved identifier is a declaration of an external
+name where the name is provided by the implementation as an external name and where the
+declaration declares an object or function with a type that is compatible with the type of the object
+or function provided by the implementation under that name.
+Implementation limits
+13 As discussed in 5.2.4.1, an implementation may limit the number of significant initial characters
+in an identifier; the limit for an external name (an identifier that has external linkage) may be more
+restrictive than that for an internal name (a macro name or an identifier that does not have external
+linkage). The number of significant characters in an identifier is implementation-defined.
+14 Any identifiers that differ in a significant character are different identifiers. If two identifiers differ
+only in nonsignificant characters, the behavior is undefined.
+Forward references: universal character names (6.4.3), macro replacement (6.10.4), reserved library
+identifiers (7.1.3), use of library functions (7.1.4), attributes (6.7.12.1).
+6.4.2.2 Predefined identifiers
+Semantics
+1 The identifier __func__ shall be implicitly declared by the translator as if, immediately following
+the opening brace of each function definition, the declaration
+static const char __func__[] = " function-name";
+appeared, where function-name is the name of the lexically-enclosing function.79)
+2 This name is encoded as if the implicit declaration had been written in the source character set and
+then translated into the execution character set as indicated in translation phase 5.
+3 EXAMPLE Consider the code fragment:
+#include <stdio.h>
+void myfunc(void)
+{
+printf("%s\n", __func__);
+/* ... */
+}
+Each time the function is called, it will print to the standard output stream:
+myfunc
+Forward references: function definitions (6.9.1).
+79)Since the name __func__ is reserved for any use by the implementation (7.1.3), if any other identifier is explicitly declared
+using the name __func__, the behavior is undefined.
+§ 6.4.2.2 Language 55
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.4.3 Universal character names
+Syntax
+1 universal-character-name:
+\u hex-quad
+\U hex-quad hex-quad
+hex-quad:
+hexadecimal-digit hexadecimal-digit hexadecimal-digit hexadecimal-digit
+Constraints
+2 A universal character name shall not designate a code point where the hexadecimal value is:
+— less than 00A0 other than 0024 ($), 0040 (@), or 0060 (` );
+— in the range D800 through DFFF inclusive; or
+— greater than 10FFFF 80).
+Description
+3 Universal character names may be used in identifiers, character constants, and string literals to
+designate characters that are not in the basic character set.
+Semantics
+4 The universal character name\Unnnnnnnn designates the character whose eight-digit short identifier
+(as specified by ISO/IEC 10646) is nnnnnnnn.81) Similarly, the universal character name \unnnn
+designates the character whose four-digit short identifier is nnnn (and whose eight-digit short
+identifier is 0000nnnn).
+80)The disallowed characters are the characters in the basic character set and the code positions reserved by ISO/IEC 10646
+for control characters, the character DELETE, the S-zone (reserved for use by UTF-16), and characters too large to be encoded
+by ISO/IEC 10646. Disallowed universal character escape sequences can still be specified with hexadecimal and octal escape
+sequences (6.4.4.4).
+81)Short identifiers for characters were first specified in ISO/IEC 10646–1:1993/Amd 9:1997.
+56 Language § 6.4.3
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+6.4.4 Constants
+Syntax
+1 constant:
+integer-constant
+floating-constant
+enumeration-constant
+character-constant
+predefined-constant
+Constraints
+2 Each constant shall have a type and the value of a constant shall be in the range of representable
+values for its type.
+Semantics
+3 Each constant has a type, determined by its form and value, as detailed later.
+6.4.4.1 Integer constants
+Syntax
+1 integer-constant:
+decimal-constant integer-suffix opt
+octal-constant integer-suffix opt
+hexadecimal-constant integer-suffix opt
+binary-constant integer-suffix opt
+decimal-constant:
+nonzero-digit
+decimal-constant ’opt digit
+octal-constant:
+0
+octal-constant ’opt octal-digit
+hexadecimal-constant:
+hexadecimal-prefix hexadecimal-digit-sequence
+binary-constant:
+binary-prefix binary-digit
+binary-constant ’opt binary-digit
+hexadecimal-prefix: one of
+0x 0X
+binary-prefix: one of
+0b 0B
+§ 6.4.4.1 Language 57
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+nonzero-digit: one of
+1 2 3 4 5 6 7 8 9
+octal-digit: one of
+0 1 2 3 4 5 6 7
+hexadecimal-digit-sequence:
+hexadecimal-digit
+hexadecimal-digit-sequence ’opt hexadecimal-digit
+hexadecimal-digit: one of
+0 1 2 3 4 5 6 7 8 9
+a b c d e f
+A B C D E F
+binary-digit: one of
+0 1
+integer-suffix:
+unsigned-suffix long-suffix opt
+unsigned-suffix long-long-suffix
+unsigned-suffix bit-precise-int-suffix
+long-suffix unsigned-suffix opt
+long-long-suffix unsigned-suffix opt
+bit-precise-int-suffix unsigned-suffix opt
+bit-precise-int-suffix: one of
+wb WB
+unsigned-suffix: one of
+u U
+long-suffix: one of
+l L
+long-long-suffix: one of
+ll LL
+Description
+2 An integer constant begins with a digit, but has no period or exponent part. It may have a prefix that
+specifies its base and a suffix that specifies its type. An optional separating single quote character
+(’) in an integer or floating constant is called a digit separator. Digit separators are ignored when
+determining the value of the constant.
+58 Language § 6.4.4.1
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+3 EXAMPLE The following integer constants use digit separators; the comment associated with each
+constant shows the equivalent constant without digit separators.
+0b11’10’11’01 / * 0b11101101 */
+’1’2 / * character constant ’1’ followed by integer constant 2,
+not the integer constant 12 */
+11’22 / * 1122 */
+0x’FFFF’FFFF / * invalid hexadecimal constant (’ cannot appear after 0x) */
+0x1’2’3’4AB’C’D / * 0x1234ABCD */
+4 A decimal constant begins with a nonzero digit and consists of a sequence of decimal digits. An
+octal constant consists of the prefix 0 optionally followed by a sequence of the digits 0 through 7
+only. A hexadecimal constant consists of the prefix 0x or 0X followed by a sequence of the decimal
+digits and the letters a (or A) through f (or F) with values 10 through 15 respectively. A binary
+constant consists of the prefix 0b or 0B followed by a sequence of the digits 0 or 1.
+Semantics
+5 The value of a decimal constant is computed base 10; that of an octal constant, base 8; that of a
+hexadecimal constant, base 16; that of a binary constant, base 2. The lexically first digit is the most
+significant.
+6 The type of an integer constant is the first of the corresponding list in which its value can be
+represented.
+Octal, Hexadecimal or Binary
+Suffix Decimal Constant Constant
+none int int
+long int unsigned int
+long long int long int
+unsigned long int
+long long int
+unsigned long long int
+u or U unsigned int unsigned int
+unsigned long int unsigned long int
+unsigned long long int unsigned long long int
+l or L long int long int
+long long int unsigned long int
+long long int
+unsigned long long int
+Both u or U unsigned long int unsigned long int
+and l or L unsigned long long int unsigned long long int
+ll or LL long long int long long int
+unsigned long long int
+Both u or U unsigned long long int unsigned long long int
+and ll or LL
+wb or WB _BitInt(N) where the width N _BitInt(N) where the width N
+is the smallest N greater than is the smallest N greater than
+1 which can accommodate 1 which can accommodate
+the value and the sign bit. the value and the sign bit.
+Both u or U unsigned _BitInt(N) where the unsigned _BitInt(N) where the
+and wb or WB width N is the smallest N width N is the smallest N
+greater than 0 which can greater than 0 which can
+accommodate the value. accommodate the value.
+7 If an integer constant cannot be represented by any type in its list, it may have an extended integer
+type, if the extended integer type can represent its value. If all the types in the list for the constant
+are signed, the extended integer type shall be signed. If all the types in the list for the constant
+are unsigned, the extended integer type shall be unsigned. If the list contains both signed and
+§ 6.4.4.1 Language 59
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+unsigned types, the extended integer type may be signed or unsigned. If an integer constant cannot
+be represented by any type in its list and has no extended integer type, then the integer constant has
+no type.
+8 EXAMPLE 1 The wb suffix results in an _BitInt that includes space for the sign bit even if the
+value of the constant is positive or was specified in hexadecimal or octal notation.
+-3wb / * Yields an _BitInt(3) that is then negated; two value
+bits, one sign bit */
+-0x3wb / * Yields an _BitInt(3) that is then negated; two value
+bits, one sign bit */
+3wb / * Yields an _BitInt(3); two value bits, one sign bit */
+3uwb / * Yields an unsigned _BitInt(2) */
+-3uwb / * Yields an unsigned _BitInt(2) that is then negated,
+resulting in wraparound */
+Forward references: preprocessing numbers (6.4.8), numeric conversion functions (7.24.1).
+6.4.4.2 Floating constants
+Syntax
+1 floating-constant:
+decimal-floating-constant
+hexadecimal-floating-constant
+decimal-floating-constant:
+fractional-constant exponent-part opt floating-suffixopt
+digit-sequence exponent-part floating-suffix opt
+hexadecimal-floating-constant:
+hexadecimal-prefix hexadecimal-fractional-constant
+binary-exponent-part floating-suffix opt
+hexadecimal-prefix hexadecimal-digit-sequence
+binary-exponent-part floating-suffix opt
+fractional-constant:
+digit-sequenceopt . digit-sequence
+digit-sequence .
+exponent-part:
+e signopt digit-sequence
+E signopt digit-sequence
+sign: one of
++ -
+digit-sequence:
+digit
+digit-sequence ’opt digit
+60 Language § 6.4.4.2
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+hexadecimal-fractional-constant:
+hexadecimal-digit-sequenceopt . hexadecimal-digit-sequence
+hexadecimal-digit-sequence .
+binary-exponent-part:
+p signopt digit-sequence
+P signopt digit-sequence
+floating-suffix: one of
+f l F L df dd dl DF DD DL
+Constraints
+2 A floating suffix df, dd, dl, DF, DD, or DL shall not be used in a hexadecimal floating constant.
+Description
+3 A floating constant has a significand part that may be followed by an exponent part and a suffix that
+specifies its type. The components of the significand part may include a digit sequence representing
+the whole-number part, followed by a period ( .), followed by a digit sequence representing the
+fraction part. Digit separators (6.4.4.1) are ignored when determining the value of the constant. The
+components of the exponent part are an e, E, p, or P followed by an exponent consisting of an
+optionally signed digit sequence. Either the whole-number part or the fraction part has to be present;
+for decimal floating constants, either the period or the exponent part has to be present.
+Semantics
+4 The significand part is interpreted as a (decimal or hexadecimal) rational number; the digit sequence
+in the exponent part is interpreted as a decimal integer. For decimal floating constants, the exponent
+indicates the power of 10 by which the significand part is to be scaled. For hexadecimal floating
+constants, the exponent indicates the power of 2 by which the significand part is to be scaled. For
+decimal floating constants, and also for hexadecimal floating constants when FLT_RADIX is not a
+power of 2, the result is either the nearest representable value, or the larger or smaller representable
+value immediately adjacent to the nearest representable value, chosen in an implementation-defined
+manner. For hexadecimal floating constants when FLT_RADIX is a power of 2, the result is correctly
+rounded.
+5 An unsuffixed floating constant has type double. If suffixed by a floating suffix it has a type
+according to the following table:
+Suffixes for floating constants
+Suffix Type
+f, F float
+l, L long double
+df, DF _Decimal32
+dd, DD _Decimal64
+dl, DL _Decimal128
+6 The values of floating constants may be represented in greater range and precision than that required
+by the type (determined by the suffix); the types are not changed thereby. See 5.2.4.2.2 regarding
+evaluation formats. 82)
+82)Hexadecimal floating constants can be used to obtain exact values in the semantic type that are independent of the
+§ 6.4.4.2 Language 61
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7 Floating constants of decimal floating type that have the same numerical value but different quantum
+exponents have distinguishable internal representations. The value shall be correctly rounded as
+specified in IEC 60559. The coefficient c and the quantum exponent q of a finite converted decimal
+floating-point number (see 5.2.4.2.3) are determined as follows:
+— q is set to the value of signopt digit-sequence in the exponent part, if any, or to 0, otherwise.
+— If there is a fractional constant, q is decreased by the number of digits to the right of the period
+and the period is removed to form a digit sequence.
+— c is set to the value of the digit sequence (after any period has been removed).
+— Rounding required because of insufficient precision or range in the type of the result will
+round c to the full precision available in the type, and will adjust q accordingly within the
+limits of the type, provided the rounding does not yield an infinity (in which case the result
+is an appropriately signed internal representation of infinity). If the full precision of the type
+would require q to be smaller than the minimum for the type, then q is pinned at the minimum
+and c is adjusted through the subnormal range accordingly, perhaps to zero.
+8 Floating constants are converted to internal format as if at translation-time. The conversion of a
+floating constant shall not raise an exceptional condition or a floating-point exception at execution
+time. All floating constants of the same source form 83) shall convert to the same internal format
+with the same value.
+9 EXAMPLE Following are floating constants of type _Decimal64 and their values as triples (s, c, q).
+Note that for _Decimal64, the precision (maximum coefficient length) is 16 and the quantum
+exponent range is −398 ≤ q ≤ 369.
+0.dd (+1, 0, 0)
+0.00dd (+1, 0, −2)
+123.dd (+1, 123, 0)
+1.23E3dd (+1, 123, 1)
+1.23E+3dd (+1, 123, 1)
+12.3E+7dd (+1, 123, 6)
+12.0dd (+1, 120, −1)
+12.3dd (+1, 123, −1)
+0.00123dd (+1, 123, −5)
+1.23E-12dd (+1, 123, −14)
+1234.5E-4dd (+1, 12345, −5)
+0E+7dd (+1, 0, 7)
+12345678901234567890.dd (+1, 1234567890123457, 4) assuming default rounding and
+DEC_EVAL_METHOD is 0 or 184)
+1234E-400dd (+1, 12, −398) assuming default rounding and DEC_EVAL_METHOD is 0
+or 1
+1234E-402dd (+1, 0, −398) assuming default rounding and DEC_EVAL_METHOD is 0
+or 1
+1000.dd (+1, 1000, 0)
+.0001dd (+1, 1, −4)
+1000.e0dd (+1, 1000, 0)
+.0001e0dd (+1, 1, −4)
+1000.0dd (+1, 10000, −1)
+0.0001dd (+1, 1, −4)
+1000.00dd (+1, 100000, −2)
+00.0001dd (+1, 1, −4)
+evaluation format. Casts produce values in the semantic type, though depend on the rounding mode and may raise the
+inexact floating-point exception.
+83)1.23, 1.230, 123e-2, 123e-02, and 1.23L are all different source forms and thus need not convert to the same internal
+format and value.
+62 Language § 6.4.4.2
+
+===== PAGE 15 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+001000.dd (+1, 1000, 0)
+001000.0dd (+1, 10000, −1)
+001000.00dd (+1, 100000, −2)
+00.00dd (+1, 0, −2)
+00.dd (+1, 0, 0)
+.00dd (+1, 0, −2)
+00.00e-5dd (+1, 0, −7)
+00.e-5dd (+1, 0, −5)
+.00e-5dd (+1, 0, −7)
+Recommended practice
+10 The implementation should produce a diagnostic message if a hexadecimal constant cannot be
+represented exactly in its evaluation format; the implementation should then proceed with the
+translation of the program.
+11 The translation-time conversion of floating constants should match the execution-time conversion
+of character strings by library functions, such as strtod, given matching inputs suitable for both
+conversions, the same result format, and default execution-time rounding. 85)
+12 NOTE 1 Floating constants do not include a sign and are negated by the unary − operator (6.5.3.3) which negates the
+rounded value of the constant. In contrast, the numeric conversion functions in the strto family (7.24.1.5, 7.24.1.6) may
+include the sign as part of the input value and convert and round the negated input; Annex F requires this behavior. Negating
+before rounding and negating after rounding might yield different results, depending on the rounding direction and whether
+the results are correctly rounded. For example, the results are the same when both are correctly rounded using rounding to
+nearest or rounding toward zero, but the results are different when they are inexact and correctly rounded using rounding
+toward positive infinity or rounding toward negative infinity.
+Conversions yielding exact results require no rounding, so are not affected by the order of negating and rounding. For
+types with radix 10, decimal floating constants expressed within the precision and range of the evaluation format convert
+exactly. For types whose radix is a power of 2, hexadecimal floating constants expressed within the precision and range of the
+evaluation format convert exactly.
+Forward references: preprocessing numbers (6.4.8), numeric conversion functions (7.24.1), the
+strto function family (7.24.1.5, 7.24.1.6).
+6.4.4.3 Enumeration constants
+Syntax
+1 enumeration-constant:
+identifier
+Semantics
+2 An identifier declared as an enumeration constant for an enumeration without a fixed underlying
+type has either type int or the enumerated type, as defined in 6.7.2.2. An identifier declared
+as an enumeration constant for an enumeration with a fixed underlying type has the associated
+enumeration type.
+3 An enumeration constant may be used in an expression (or constant expression) wherever a value
+of an integer type may be used.
+Forward references: enumeration specifiers (6.7.2.2).
+6.4.4.4 Character constants
+Syntax
+1 character-constant:
+encoding-prefixopt ’ c-char-sequence ’
+84)That is, assuming the default translation rounding-direction mode is not changed by an FENV_DEC_ROUND pragma (7.6.3).
+85)The specification for the library functions recommends more accurate conversion than required for floating constants
+(see 7.24.1.5).
+§ 6.4.4.4 Language 63

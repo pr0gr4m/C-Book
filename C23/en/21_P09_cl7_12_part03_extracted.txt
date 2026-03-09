@@ -1,0 +1,773 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+_Decimal64 roundd64 (_Decimal64 x);
+_Decimal128 roundd128 (_Decimal128 x);
+#endif
+Description
+2 The round functions round their argument to the nearest integer value in floating-point format,
+rounding halfway cases away from zero, regardless of the current rounding direction.
+Returns
+3 The round functions return the rounded integer value.
+7.12.9.7 The lround and llround functions
+Synopsis
+1 #include <math.h>
+long int lround (double x);
+long int lroundf (float x);
+long int lroundl (long double x);
+long long int llround (double x);
+long long int llroundf (float x);
+long long int llroundl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+long int lroundd32 (_Decimal32 x);
+long int lroundd64 (_Decimal64 x);
+long int lroundd128 (_Decimal128 x);
+long long int llroundd32 (_Decimal32 x);
+long long int llroundd64 (_Decimal64 x);
+long long int llroundd128 (_Decimal128 x);
+#endif
+Description
+2 The lround and llround functions round their argument to the nearest integer value, rounding
+halfway cases away from zero, regardless of the current rounding direction. If the rounded value is
+outside the range of the return type, the numeric result is unspecified and a domain error or range
+error may occur.
+Returns
+3 The lround and llround functions return the rounded integer value.
+7.12.9.8 The roundeven functions
+Synopsis
+1 #include <math.h>
+double roundeven (double x);
+float roundevenf (float x);
+long double roundevenl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 roundevend32 (_Decimal32 x);
+_Decimal64 roundevend64 (_Decimal64 x);
+_Decimal128 roundevend128 (_Decimal128 x);
+#endif
+Description
+2 The roundeven functions round their argument to the nearest integer value in floating-point format,
+rounding halfway cases to even (that is, to the nearest value that is an even integer), regardless of
+the current rounding direction.
+§ 7.12.9.8 Library 265
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+3 The roundeven functions return the rounded integer value.
+7.12.9.9 The trunc functions
+Synopsis
+1 #include <math.h>
+double trunc (double x);
+float truncf (float x);
+long double truncl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 truncd32 (_Decimal32 x);
+_Decimal64 truncd64 (_Decimal64 x);
+_Decimal128 truncd128 (_Decimal128 x);
+#endif
+Description
+2 The trunc functions round their argument to the integer value, in floating format, nearest to but no
+larger in magnitude than the argument.
+Returns
+3 The trunc functions return the truncated integer value.
+7.12.9.10 The fromfp and ufromfp functions
+Synopsis
+1 #include <stdint.h>
+#include <math.h>
+double fromfp (double x, int rnd, unsigned int width);
+float fromfpf (float x, int rnd, unsigned int width);
+long double fromfpl (long double x, int rnd, unsigned int width);
+double ufromfp (double x, int rnd, unsigned int width);
+float ufromfpf (float x, int rnd, unsigned int width);
+long double ufromfpl (long double x, int rnd, unsigned int width);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fromfpd32 (_Decimal32 x, int rnd, unsigned int width);
+_Decimal64 fromfpd64 (_Decimal64 x, int rnd, unsigned int width);
+_Decimal128 fromfpd128 (_Decimal128 x, int rnd, unsigned int width);
+_Decimal32 ufromfpd32 (_Decimal32 x, int rnd, unsigned int width);
+_Decimal64 ufromfpd64 (_Decimal64 x, int rnd, unsigned int width);
+_Decimal128 ufromfpd128 (_Decimal128 x, int rnd, unsigned int width);
+#endif
+Description
+2 The fromfp and ufromfp functions round x, using the math rounding direction indicated by rnd, to
+a signed or unsigned integer, respectively. If width is nonzero and the resulting integer is within the
+range
+— [−2(width−1), 2(width−1) − 1], for signed
+— [0, 2width − 1], for unsigned
+then the functions return the integer value (represented in floating type). Otherwise, if width is
+zero or x does not round to an integer within the range, the functions return a NaN (of the type of
+the x argument, if available), else the value of x, and a domain error occurs. If the value of the
+rnd argument is not equal to the value of a math rounding direction macro (7.12), the direction of
+rounding is unspecified. The fromfp and ufromfp functions do not raise the "inexact" floating-point
+exception.
+266 Library § 7.12.9.10
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Returns
+3 The fromfp and ufromfp functions return the rounded integer value.
+4 EXAMPLE Upward rounding of double x to type int, without raising the "inexact" floating-point
+exception, is achieved by
+(int)fromfp(x, FP_INT_UPWARD, INT_WIDTH)
+5 EXAMPLE Unsigned integer wrapping is not performed in
+ufromfp(-3.0, FP_INT_UPWARD, UINT_WIDTH) / * domain error */
+7.12.9.11 The fromfpx and ufromfpx functions
+Synopsis
+1 #include <stdint.h>
+#include <math.h>
+double fromfpx (double x, int rnd, unsigned int width);
+float fromfpxf (float x, int rnd, unsigned int width);
+long double fromfpxl (long double x, int rnd, unsigned int width);
+double ufromfpx (double x, int rnd, unsigned int width);
+float ufromfpxf (float x, int rnd, unsigned int width);
+long double ufromfpxl (long double x, int rnd, unsigned int width);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fromfpxd32 (_Decimal32 x, int rnd, unsigned int width);
+_Decimal64 fromfpxd64 (_Decimal64 x, int rnd, unsigned int width);
+_Decimal128 fromfpxd128 (_Decimal128 x, int rnd, unsigned int width);
+_Decimal32 ufromfpxd32 (_Decimal32 x, int rnd, unsigned int width);
+_Decimal64 ufromfpxd64 (_Decimal64 x, int rnd, unsigned int width);
+_Decimal128 ufromfpxd128 (_Decimal128 x, int rnd, unsigned int width);
+#endif
+Description
+2 The fromfpx and ufromfpx functions differ from the fromfp and ufromfp functions, respectively,
+only in that the fromfpx and ufromfpx functions raise the "inexact" floating-point exception if a
+rounded result not exceeding the specified width differs in value from the argument x.
+Returns
+3 The fromfpx and ufromfpx functions return the rounded integer value.
+4 NOTE 1 Conversions to integer types that are not required to raise the inexact exception can be done simply by rounding to
+integral value in floating type and then converting to the target integer type. For example, the conversion of long double x
+to uint64_t, using upward rounding, is done by
+(uint64_t)ceill(x)
+7.12.10 Remainder functions
+7.12.10.1 The fmod functions
+Synopsis
+1 #include <math.h>
+double fmod (double x, double y);
+float fmodf (float x, float y);
+long double fmodl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fmodd32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 fmodd64 (_Decimal64 x, _Decimal64 y);
+_Decimal128 fmodd128 (_Decimal128 x, _Decimal128 y);
+#endif
+§ 7.12.10.1 Library 267
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The fmod functions compute the floating-point remainder of x/y.
+Returns
+3 The fmod functions return the value x − ny, for some integer n such that, if y is nonzero, the result
+has the same sign as x and magnitude less than the magnitude of y. If y is zero, whether a domain
+error occurs or the fmod functions return zero is implementation-defined.
+7.12.10.2 The remainder functions
+Synopsis
+1 #include <math.h>
+double remainder (double x, double y);
+float remainderf (float x, float y);
+long double remainderl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 remainderd32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 remainderd64 (_Decimal64 x, _Decimal64 y);
+_Decimal128 remainderd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The remainder functions compute the remainder x REM y required by IEC 60559. 294)
+Returns
+3 The remainder functions return x REM y. If y is zero, whether a domain error occurs or the functions
+return zero is implementation-defined.
+7.12.10.3 The remquo functions
+Synopsis
+1 #include <math.h>
+double remquo (double x, double y, int *quo);
+float remquof (float x, float y, int *quo);
+long double remquol (long double x, long double y, int *quo);
+Description
+2 The remquo functions compute the same remainder as theremainder functions. In the object pointed
+to by quo they store a value whose sign is the sign ofx/y and whose magnitude is congruent modulo
+2n to the magnitude of the integral quotient of x/y, where n is an implementation-defined integer
+greater than or equal to 3.
+Returns
+3 The remquo functions return x REM y. If y is zero, the value stored in the object pointed to by quo
+is unspecified and whether a domain error occurs or the functions return zero is implementation-
+defined.
+4 NOTE 1 There are no decimal floating-point versions of the remquo functions.
+7.12.11 Manipulation functions
+7.12.11.1 The copysign functions
+Synopsis
+1 #include <math.h>
+double copysign (double x, double y);
+294)"When y ̸= 0 , the remainder r = x REM y is defined regardless of the rounding mode by the mathematical relation
+r = x − ny, where n is the integer nearest the exact value of x
+y ; whenever |n − x
+y | = 1
+2 , then n is even. If r = 0, its sign shall
+be that of x." This definition is applicable for all implementations.
+268 Library § 7.12.11.1
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+float copysignf (float x, float y);
+long double copysignl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 copysignd32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 copysignd64 (_Decimal64 x, _Decimal64 y);
+_Decimal128 copysignd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The copysign functions produce a value with the magnitude of x and the sign of y. If x or y is an
+unsigned value, the sign (if any) of the result is implementation-defined. On implementations that
+represent a signed zero but do not treat negative zero consistently in arithmetic operations, the
+copysign functions should regard the sign of zero as positive.
+Returns
+3 The copysign functions return a value with the magnitude of x and the sign of y.
+7.12.11.2 The nan functions
+Synopsis
+1 #include <math.h>
+double nan (const char *tagp);
+float nanf (const char *tagp);
+long double nanl (const char *tagp);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 nand32 (const char *tagp);
+_Decimal64 nand64 (const char *tagp);
+_Decimal128 nand128 (const char *tagp);
+#endif
+Description
+2 The nan, nanf, and nanl functions convert the string pointed to by tagp according to the following
+rules. The call nan("n-char-sequence") is equivalent to strtod("NAN(n-char-sequence)", nullptr);
+the call nan("") is equivalent to strtod("NAN()", nullptr). If tagp does not point to an empty
+string or an n-char sequence, the call is equivalent to strtod("NAN", nullptr). Calls to nanf and
+nanl are equivalent to the corresponding calls to strtof and strtold.
+Returns
+3 The nan functions return a quiet NaN, if available, with content indicated through tagp. If the
+implementation does not support quiet NaNs, the functions return zero.
+Forward references: the strtod, strtof, and strtold functions (7.24.1.5).
+7.12.11.3 The nextafter functions
+Synopsis
+1 #include <math.h>
+double nextafter (double x, double y);
+float nextafterf (float x, float y);
+long double nextafterl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 nextafterd32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 nextafterd64 (_Decimal64 x, _Decimal64 y);
+_Decimal128 nextafterd128 (_Decimal128 x, _Decimal128 y);
+#endif
+§ 7.12.11.3 Library 269
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The nextafter functions determine the next representable value, in the type of the function, after x
+in the direction of y, where x and y are first converted to the type of the function.295) The nextafter
+functions return y if x equals y.
+A range error occurs if the magnitude of x is the largest finite value representable in the type and the
+result is infinite or not representable in the type. If x != y , a range error occurs for either subnormal
+or zero results.
+Returns
+3 The nextafter functions return the next representable value in the specified format after x in the
+direction of y.
+7.12.11.4 The nexttoward functions
+Synopsis
+1 #include <math.h>
+double nexttoward (double x, long double y);
+float nexttowardf (float x, long double y);
+long double nexttowardl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 nexttowardd32 (_Decimal32 x, _Decimal128 y);
+_Decimal64 nexttowardd64 (_Decimal64 x, _Decimal128 y);
+_Decimal128 nexttowardd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The nexttoward functions are equivalent to the nextafter functions except that the second param-
+eter has type long double or _Decimal128 and the functions return y converted to the type of the
+function if x equals y.296)
+7.12.11.5 The nextup functions
+Synopsis
+1 #include <math.h>
+double nextup (double x);
+float nextupf (float x);
+long double nextupl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 nextupd32 (_Decimal32 x);
+_Decimal64 nextupd64 (_Decimal64 x);
+_Decimal128 nextupd128 (_Decimal128 x);
+#endif
+Description
+2 The nextup functions determine the next representable value, in the type of the function, greater
+than x. If x is the negative number of least magnitude in the type of x, nextup(x) is −0 if the
+type has signed zeros and is 0 otherwise. If x is zero, nextup(x) is the positive number of least
+magnitude in the type of x. If x is the positive number (finite or infinite) of maximum magnitude in
+the type, nextup(x) is x.
+Returns
+3 The nextup functions return the next representable value in the specified type greater than x.
+7.12.11.6 The nextdown functions
+295)The argument values are converted to the type of the function, even by a macro implementation of the function.
+296)The result of the nexttoward functions is determined in the type of the function, without loss of range or precision in a
+floating second argument.
+270 Library § 7.12.11.6
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Synopsis
+1 #include <math.h>
+double nextdown (double x);
+float nextdownf (float x);
+long double nextdownl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 nextdownd32 (_Decimal32 x);
+_Decimal64 nextdownd64 (_Decimal64 x);
+_Decimal128 nextdownd128 (_Decimal128 x);
+#endif
+Description
+2 The nextdown functions determine the next representable value, in the type of the function, less than
+x. If x is the positive number of least magnitude in the type of x, nextdown(x) is +0 if the type has
+signed zeros and is 0 otherwise. If x is zero, nextdown(x) is the negative number of least magnitude
+in the type of x. If x is the negative number (finite or infinite) of maximum magnitude in the type,
+nextdown(x) is x.
+Returns
+3 The nextdown functions return the next representable value in the specified type less than x.
+7.12.11.7 The canonicalize functions
+Synopsis
+1 #include <math.h>
+int canonicalize (double * cx, const double * x);
+int canonicalizef (float * cx, const float * x);
+int canonicalizel (long double * cx, const long double * x);
+#ifdef __STDC_IEC_60559_DFP__
+int canonicalized32 (_Decimal32 * cx, const _Decimal32 * x);
+int canonicalized64 (_Decimal64 * cx, const _Decimal64 * x);
+int canonicalized128 (_Decimal128 * cx, const _Decimal128 * x);
+#endif
+Description
+2 The canonicalize functions attempt to produce a canonical version of the floating-point repre-
+sentation in the object pointed to by the argument x, as if to a temporary object of the specified
+type, and store the canonical result in the object pointed to by the argument cx.297) If the input *x
+is a signaling NaN, the canonicalize functions are intended to store a canonical quiet NaN. If a
+canonical result is not produced the object pointed to by cx is unchanged.
+Returns
+3 The canonicalize functions return zero if a canonical result is stored in the object pointed to by cx.
+Otherwise they return a nonzero value.
+7.12.12 Maximum, minimum, and positive difference functions
+7.12.12.1 The fdim functions
+Synopsis
+1 #include <math.h>
+double fdim (double x, double y);
+float fdimf (float x, float y);
+long double fdiml (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fdimd32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 fdimd64 (_Decimal64 x, _Decimal64 y);
+297)Arguments x and cx may point to the same object.
+§ 7.12.12.1 Library 271
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+_Decimal128 fdimd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The fdim functions determine the positive difference between their arguments:
+(
+x − y if x > y
++0 if x ≤ y
+A range error occurs for some finite arguments.
+Returns
+3 The fdim functions return the positive difference value.
+7.12.12.2 The fmax functions
+Synopsis
+1 #include <math.h>
+double fmax (double x, double y);
+float fmaxf (float x, float y);
+long double fmaxl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fmaxd32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 fmaxd64 (_Decimal64 x, _Decimal64 y);
+_Decimal128 fmaxd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The fmax functions determine the maximum numeric value of their arguments.298)
+Returns
+3 The fmax functions return the maximum numeric value of their arguments.
+7.12.12.3 The fmin functions
+Synopsis
+1 #include <math.h>
+double fmin (double x, double y);
+float fminf (float x, float y);
+long double fminl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fmind32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 fmind64 (_Decimal64 x, _Decimal64 y);
+_Decimal128 fmind128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The fmin functions determine the minimum numeric value of their arguments. 299)
+Returns
+3 The fmin functions return the minimum numeric value of their arguments.
+4 NOTE 1 The fmax and fmin functions are similar to the fmaximum_num and fminimum_num functions, though may differ in
+which signed zero is returned when the arguments are differently signed zeros and in their treatment of signaling NaNs (see
+F.10.9.5).
+298)Quiet NaN arguments are treated as missing data: if one argument is a quiet NaN and the other numeric, then the fmax
+functions choose the numeric value. See F.10.9.2.
+299)The fmin functions are analogous to the fmax functions in their treatment of quiet NaNs.
+272 Library § 7.12.12.3
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.12.12.4 The fmaximum functions
+Synopsis
+1 #include <math.h>
+double fmaximum (double x, double y);
+float fmaximumf (float x, float y);
+long double fmaximuml (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fmaximumd32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 fmaximumd64 (_Decimal64 x, _Decimal64 y);
+_Decimal128 fmaximumd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The fmaximum functions determine the maximum value of their arguments. For these functions, +0
+is considered greater than −0. These functions differ from the fmaximum_num functions only in their
+treatment of NaN arguments (see F.10.9.4, F.10.9.5).
+Returns
+3 The fmaximum functions return the maximum value of their arguments.
+7.12.12.5 The fminimum functions
+Synopsis
+1 #include <math.h>
+double fminimum (double x, double y);
+float fminimumf (float x, float y);
+long double fminimuml (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fminimumd32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 fminimumd64 (_Decimal64 x, _Decimal64 y);
+_Decimal128 fminimumd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The fminimum functions determine the minimum value of their arguments. For these functions, −0
+is considered less than +0. These functions differ from the fminimum_num functions only in their
+treatment of NaN arguments (see F.10.9.4, F.10.9.5).
+Returns
+3 The fminimum functions return the minimum value of their arguments.
+7.12.12.6 The fmaximum_mag functions
+Synopsis
+1 #include <math.h>
+double fmaximum _mag(double x, double y);
+float fmaximum _magf(float x, float y);
+long double fmaximum _magl(long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fmaximum _magd32(_Decimal32 x, _Decimal32 y);
+_Decimal64 fmaximum _magd64(_Decimal64 x, _Decimal64 y);
+_Decimal128 fmaximum _magd128(_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The fmaximum_mag functions determine the value of the argument of maximum magnitude: x
+if |x| > |y|, y if |y| > |x|, and fmaximum(x, y) otherwise. These functions differ from the
+fmaximum_mag_num functions only in their treatment of NaN arguments (see F.10.9.4, F.10.9.5).
+§ 7.12.12.6 Library 273
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+3 The fmaximum_mag functions return the value of the argument of maximum magnitude.
+7.12.12.7 The fminimum_mag functions
+Synopsis
+1 #include <math.h>
+double fminimum _mag(double x, double y);
+float fminimum _magf(float x, float y);
+long double fminimum _magl(long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fminimum _magd32(_Decimal32 x, _Decimal32 y);
+_Decimal64 fminimum _magd64(_Decimal64 x, _Decimal64 y);
+_Decimal128 fminimum _magd128(_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The fminimum_mag functions determine the value of the argument of minimum magnitude: x
+if |x| < |y|, y if |y| < |x|, and fminimum(x, y) otherwise. These functions differ from the
+fminimum_mag_num functions only in their treatment of NaN arguments (see F.10.9.4, F.10.9.5).
+Returns
+3 The fminimum_mag functions return the value of the argument of minimum magnitude.
+7.12.12.8 The fmaximum_num functions
+Synopsis
+1 #include <math.h>
+double fmaximum _num(double x, double y);
+float fmaximum _numf(float x, float y);
+long double fmaximum _numl(long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fmaximum _numd32(_Decimal32 x, _Decimal32 y);
+_Decimal64 fmaximum _numd64(_Decimal64 x, _Decimal64 y);
+_Decimal128 fmaximum _numd128(_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The fmaximum_num functions determine the maximum value of their numeric arguments. They
+determine the number if one argument is a number and the other is a NaN. These functions differ
+from the fmaximum functions only in their treatment of NaN arguments (see F.10.9.4, F.10.9.5).
+Returns
+3 The fmaximum_num functions return the maximum value of their numeric arguments.
+7.12.12.9 The fminimum_num functions
+Synopsis
+1 #include <math.h>
+double fminimum _num(double x, double y);
+float fminimum _numf(float x, float y);
+long double fminimum _numl(long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fminimum _numd32(_Decimal32 x, _Decimal32 y);
+_Decimal64 fminimum _numd64(_Decimal64 x, _Decimal64 y);
+_Decimal128 fminimum _numd128(_Decimal128 x, _Decimal128 y);
+#endif
+274 Library § 7.12.12.9
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The fminimum_num functions determine the minimum value of their numeric arguments. They
+determine the number if one argument is a number and the other is a NaN. These functions differ
+from the fminimum functions only in their treatment of NaN arguments (see F.10.9.4, F.10.9.5).
+Returns
+3 The fminimum_num functions return the minimum value of their numeric arguments.
+7.12.12.10 The fmaximum_mag_num functions
+Synopsis
+1 #include <math.h>
+double fmaximum _mag_num(double x, double y);
+float fmaximum _mag_numf(float x, float y);
+long double fmaximum _mag_numl(long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fmaximum _mag_numd32(_Decimal32 x, _Decimal32 y);
+_Decimal64 fmaximum _mag_numd64(_Decimal64 x, _Decimal64 y);
+_Decimal128 fmaximum _mag_numd128(_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The fmaximum_mag_num functions determine the value of a numeric argument of maximum mag-
+nitude. They determine the number if one argument is a number and the other is a NaN. These
+functions differ from the fmaximum_mag functions only in their treatment of NaN arguments (see
+F.10.9.4, F.10.9.5).
+Returns
+3 The fmaximum_mag_num functions return the value of a numeric argument of maximum magnitude.
+7.12.12.11 The fminimum_mag_num functions
+Synopsis
+1 #include <math.h>
+double fminimum _mag_num(double x, double y);
+float fminimum _mag_numf(float x, float y);
+long double fminimum _mag_numl(long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fminimum _mag_numd32(_Decimal32 x, _Decimal32 y);
+_Decimal64 fminimum _mag_numd64(_Decimal64 x, _Decimal64 y);
+_Decimal128 fminimum _mag_numd128(_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The fminimum_mag_num functions determine the value of a numeric argument of minimum mag-
+nitude. They determine the number if one argument is a number and the other is a NaN. These
+functions differ from the fminimum_mag functions only in their treatment of NaN arguments (see
+F.10.9.4, F.10.9.5).
+Returns
+3 The fminimum_mag_num functions return the value of a numeric argument of minimum magnitude.
+7.12.13 Fused multiply-add
+7.12.13.1 The fma functions
+Synopsis
+1 #include <math.h>
+double fma (double x, double y, double z);
+§ 7.12.13.1 Library 275
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+float fmaf (float x, float y, float z);
+long double fmal (long double x, long double y, long double z);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fmad32 (_Decimal32 x, _Decimal32 y, _Decimal32 z);
+_Decimal64 fmad64 (_Decimal64 x, _Decimal64 y, _Decimal64 z);
+_Decimal128 fmad128 (_Decimal128 x, _Decimal128 y, _Decimal128 z);
+#endif
+Description
+2 The fma functions compute (x × y) + z, rounded as one ternary operation: they compute the value
+(as if) to infinite precision and round once to the result format, according to the current rounding
+mode. A range error occurs for some finite arguments. A domain error occurs for some infinite
+arguments.
+Returns
+3 The fma functions return (x × y) + z, rounded as one ternary operation.
+7.12.14 Functions that round result to narrower type
+1 The functions in this subclause round their results to a type typically narrower300) than the parameter
+types.
+7.12.14.1 Add and round to narrower type
+Synopsis
+1 #include <math.h>
+float fadd (double x, double y);
+float faddl (long double x, long double y);
+double daddl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 d32addd64 (_Decimal64 x, _Decimal64 y);
+_Decimal32 d32addd128 (_Decimal128 x, _Decimal128 y);
+_Decimal64 d64addd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 These functions compute the sum of x + y, rounded to the type of the function. They compute
+the sum (as if) to infinite precision and round once to the result format, according to the current
+rounding mode. A range error occurs for some finite arguments. A domain error may occur for
+infinite arguments.
+Returns
+3 These functions return the sum of x + y, rounded to the type of the function.
+7.12.14.2 Subtract and round to narrower type
+Synopsis
+1 #include <math.h>
+float fsub (double x, double y);
+float fsubl (long double x, long double y);
+double dsubl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 d32subd64 (_Decimal64 x, _Decimal64 y);
+_Decimal32 d32subd128 (_Decimal128 x, _Decimal128 y);
+_Decimal64 d64subd128 (_Decimal128 x, _Decimal128 y);
+#endif
+300)In some cases the destination type might not be narrower than the parameter types. For example, double might not be
+narrower than long double.
+276 Library § 7.12.14.2
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 These functions compute the difference of x − y, rounded to the type of the function. They compute
+the difference (as if) to infinite precision and round once to the result format, according to the current
+rounding mode. A range error occurs for some finite arguments. A domain error may occur for
+infinite arguments.
+Returns
+3 These functions return the difference of x − y, rounded to the type of the function.
+7.12.14.3 Multiply and round to narrower type
+Synopsis
+1 #include <math.h>
+float fmul (double x, double y);
+float fmull (long double x, long double y);
+double dmull (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 d32muld64 (_Decimal64 x, _Decimal64 y);
+_Decimal32 d32muld128 (_Decimal128 x, _Decimal128 y);
+_Decimal64 d64muld128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 These functions compute the productx ×y, rounded to the return type of the function. They compute
+the product (as if) to infinite precision and round once to the result format, according to the current
+rounding mode. A range error occurs for some finite arguments. A domain error occurs for one
+infinite argument and one zero argument.
+Returns
+3 These functions return the product of x × y, rounded to the return type of the function.
+7.12.14.4 Divide and round to narrower type
+Synopsis
+1 #include <math.h>
+float fdiv (double x, double y);
+float fdivl (long double x, long double y);
+double ddivl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 d32divd64 (_Decimal64 x, _Decimal64 y);
+_Decimal32 d32divd128 (_Decimal128 x, _Decimal128 y);
+_Decimal64 d64divd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 These functions compute the quotient x ÷ y, rounded to the return type of the function. They
+compute the quotient (as if) to infinite precision and round once to the result format, according to
+the current rounding mode. A range error occurs for some finite arguments. A domain error occurs
+for either both arguments infinite or both arguments zero. A pole error occurs for a finite x and a
+zero y.
+Returns
+3 These functions return the quotient x ÷ y, rounded to the type of the function.
+7.12.14.5 Fused multiply-add and round to narrower type
+Synopsis
+1 #include <math.h>
+float ffma (double x, double y, double z);
+§ 7.12.14.5 Library 277
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+float ffmal (long double x, long double y, long double z);
+double dfmal (long double x, long double y, long double z);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 d32fmad64 (_Decimal64 x, _Decimal64 y, _Decimal64 z);
+_Decimal32 d32fmad128 (_Decimal128 x, _Decimal128 y, _Decimal128 z);
+_Decimal64 d64fmad128 (_Decimal128 x, _Decimal128 y, _Decimal128 z);
+#endif
+Description
+2 These functions compute (x × y) + z, rounded to the return type of the function. They compute (
+x × y) + z (as if) to infinite precision and round once to the result format, according to the current
+rounding mode. A range error occurs for some finite arguments. A domain error may occur for an
+infinite argument.
+Returns
+3 These functions return (x × y) + z, rounded to the return type of the function.
+7.12.14.6 Square root rounded to narrower type
+Synopsis
+1 #include <math.h>
+float fsqrt (double x);
+float fsqrtl (long double x);
+double dsqrtl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 d32sqrtd64 (_Decimal64 x);
+_Decimal32 d32sqrtd128 (_Decimal128 x);
+_Decimal64 d64sqrtd128 (_Decimal128 x);
+#endif
+Description
+2 These functions compute the square root of x, rounded to the type of the function. They compute the
+square root (as if) to infinite precision and round once to the result format, according to the current
+rounding mode. A range error occurs for some finite positive arguments. A domain error occurs if
+the argument is less than zero.
+Returns
+3 These functions return the nonnegative square root of x, rounded to the return type of the function.
+7.12.15 Quantum and quantum exponent functions
+7.12.15.1 The quantizedN functions
+Synopsis
+1 #include <math.h>
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 quantized32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 quantized64 (_Decimal64 x, _Decimal64 y);
+_Decimal128 quantized128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The quantizedN functions compute, if possible, a value with the numerical value of x and the
+quantum exponent of y. If the quantum exponent is being increased, the value shall be correctly
+rounded; if the result does not have the same value as x, the "inexact" floating-point exception shall
+be raised. If the quantum exponent is being decreased and the significand of the result has more
+digits than the type would allow, the result is NaN, the "invalid" floating-point exception is raised,
+and a domain error occurs. If one or both operands are NaN the result is NaN. Otherwise if only one
+278 Library § 7.12.15.1
+
+===== PAGE 15 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+operand is infinite, the result is NaN, the "invalid" floating-point exception is raised, and a domain
+error occurs. If both operands are infinite, the result is DEC_INFINITY with the sign of x, converted
+to the type of the function. The quantizedN functions do not raise the "overflow" and "underflow"
+floating-point exceptions.
+Returns
+3 The quantizedN functions return a value with the numerical value of x (except for any rounding)
+and the quantum exponent of y.
+7.12.15.2 The samequantumdN functions
+Synopsis
+1 #include <math.h>
+#ifdef __STDC_IEC_60559_DFP__
+bool samequantumd32 (_Decimal32 x, _Decimal32 y);
+bool samequantumd64 (_Decimal64 x, _Decimal64 y);
+bool samequantumd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The samequantumdN functions determine if the quantum exponents of x and y are the same. If both
+x and y are NaN, or both infinite, they have the same quantum exponents; if exactly one operand
+is infinite or exactly one operand is NaN, they do not have the same quantum exponents. The
+samequantumdN functions raise no floating-point exception.
+Returns
+3 The samequantumdN functions return nonzero (true) when x and y have the same quantum expo-
+nents, zero (false) otherwise.
+7.12.15.3 The quantumdN functions
+Synopsis
+1 #include <math.h>
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 quantumd32 (_Decimal32 x);
+_Decimal64 quantumd64 (_Decimal64 x);
+_Decimal128 quantumd128 (_Decimal128 x);
+#endif
+Description
+2 The quantumdN functions compute the quantum (5.2.4.2.3) of a finite argument. If x is infinite, the
+result is +∞.
+Returns
+3 The quantumdN functions return the quantum of x.
+7.12.15.4 The llquantexpdN functions
+Synopsis
+1 #include <math.h>
+#ifdef __STDC_IEC_60559_DFP__
+long long int llquantexpd32 (_Decimal32 x);
+long long int llquantexpd64 (_Decimal64 x);
+long long int llquantexpd128 (_Decimal128 x);
+#endif
+§ 7.12.15.4 Library 279
+

@@ -1,0 +1,736 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.12 Mathematics <math.h>
+1 The header <math.h> declares two types and many mathematical functions and defines several
+macros. Most synopses specify a family of functions consisting of a principal function with one
+or more double parameters, a double return value, or both; and other functions with the same
+name but with f and l suffixes, which are corresponding functions with float and long double
+parameters, return values, or both.277) Integer arithmetic functions and conversion functions are
+discussed later.
+2 The feature test macro __STDC_VERSION_MATH_H__ expands to the token 202311L.
+3 The types
+float_t
+double_t
+are floating types at least as wide as float and double, respectively, and such that double_t is
+at least as wide as float_t. If FLT_EVAL_METHOD equals 0, float_t and double_t are float and
+double, respectively; if FLT_EVAL_METHOD equals 1, they are both double; if FLT_EVAL_METHOD
+equals 2, they are both long double ; and for other values of FLT_EVAL_METHOD, they are otherwise
+implementation-defined.278)
+4 The types
+_Decimal32_t
+_Decimal64_t
+are decimal floating types at least as wide as _Decimal32 and _Decimal64, respectively, and
+such that _Decimal64_t is at least as wide as _Decimal32_t. They are present only if the
+implementation defines __STDC_IEC_60559_DFP__ and additionally the user code defines
+__STDC_WANT_IEC_60559_EXT__ before any inclusion of <math.h>. If DEC_EVAL_METHOD
+equals 0, _Decimal32_t and _Decimal64_t are _Decimal32 and _Decimal64, respectively; if
+DEC_EVAL_METHOD equals 1, they are both _Decimal64; if DEC_EVAL_METHOD equals 2, they are
+both _Decimal128; and for other values of DEC_EVAL_METHOD, they are otherwise implementation-
+defined.
+5 The macro
+HUGE_VAL
+expands to a double constant expression, not necessarily representable as a float, whose value is
+the maximum value returned by library functions when a floating result of type double overflows
+under the default rounding mode, either maximum finite number in the type or positive or unsigned
+infinity. The macros
+HUGE_VALF
+HUGE_VALL
+are respectively float and long double analogs of HUGE_VAL279).
+6 The macros in this paragraph are only present if the implementation defines
+__STDC_IEC_60559_DFP__ and additionally the user code defines__STDC_WANT_IEC_60559_EXT__
+before any inclusion of <math.h>. The macro
+HUGE_VAL_D32
+277)Particularly on systems with wide expression evaluation, a <math.h> function might pass arguments and return values
+in wider format than the synopsis prototype indicates.
+278)The types float_t and double_t are intended to be the implementation’s most efficient types at least as wide as
+float and double, respectively. For FLT_EVAL_METHOD equal 0, 1, or 2, the type float_t is the narrowest type used by the
+implementation to evaluate floating expressions.
+279)HUGE_VAL, HUGE_VALF, and HUGE_VALL can be positive infinities in an implementation that supports infinities.
+§ 7.12 Library 235
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+expands to a constant expression of type _Decimal32 representing positive infinity. The macros
+HUGE_VAL_D64
+HUGE_VAL_D128
+are respectively _Decimal64 and _Decimal128 analogs of HUGE_VAL_D32.
+7 The macro
+INFINITY
+is defined if and only if the implementation supports an infinity for the type float. It expands to a
+constant expression of type float representing positive or unsigned infinity.
+8 The macro
+DEC_INFINITY
+expands to a constant expression of type _Decimal32 representing positive infinity.
+9 The macro
+NAN
+is defined if and only if the implementation supports quiet NaNs for the float type. It expands to a
+constant expression of type float representing a quiet NaN.
+10 The macro
+DEC_NAN
+expands to a constant expression of type _Decimal32 representing a quiet NaN.
+11 Use of the macros INFINITY, DEC_INFINITY, NAN, and DEC_NAN in <math.h> is an obsolescent
+feature. Instead, use the same macros in <float.h>.
+12 The number classification macros
+FP_INFINITE
+FP_NAN
+FP_NORMAL
+FP_SUBNORMAL
+FP_ZERO
+represent mutually exclusive kinds of floating-point values. They expand to integer constant
+expressions with distinct values. Additional implementation-defined floating-point classifications,
+with macro definitions beginning with FP_ and an uppercase letter, may also be specified by the
+implementation.
+13 The math rounding direction macros
+FP_INT_UPWARD
+FP_INT_DOWNWARD
+FP_INT_TOWARDZERO
+FP_INT_TONEARESTFROMZERO
+FP_INT_TONEAREST
+represent the rounding directions of the functions ceil, floor, trunc, round, and roundeven,
+respectively, that convert to integral values in floating-point formats. They expand to integer
+constant expressions with distinct values suitable for use as the second argument to the fromfp,
+ufromfp, fromfpx, and ufromfpx functions.
+14 The macro
+236 Library § 7.12
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+FP_FAST_FMA
+is optionally defined. If defined, it indicates that the fma function generally executes about as fast as,
+or faster than, a multiply and an add of double operands.280) The macros
+FP_FAST_FMAF
+FP_FAST_FMAL
+are, respectively, float and long double analogs of FP_FAST_FMA. If defined, these macros expand
+to the integer constant 1.
+15 The macros
+FP_FAST_FMAD32
+FP_FAST_FMAD64
+FP_FAST_FMAD128
+are, respectively, _Decimal32, _Decimal64, and _Decimal128 analogs of FP_FAST_FMA.
+16 Each of the macros
+FP_FAST_FADD
+FP_FAST_FADDL
+FP_FAST_DADDL
+FP_FAST_FSUB
+FP_FAST_FSUBL
+FP_FAST_DSUBL
+FP_FAST_FMUL
+FP_FAST_FMULL
+FP_FAST_DMULL
+FP_FAST_FDIV
+FP_FAST_FDIVL
+FP_FAST_DDIVL
+FP_FAST_FSQRT
+FP_FAST_FSQRTL
+FP_FAST_DSQRTL
+FP_FAST_FFMA
+FP_FAST_FFMAL
+FP_FAST_DFMAL
+is optionally defined. If defined, it indicates that the corresponding function generally executes
+about as fast, or faster, than the corresponding operation or function of the argument type with
+result type the same as the argument type followed by conversion to the narrower type. For
+FP_FAST_FFMA, FP_FAST_FFMAL, and FP_FAST_DFMAL, the comparison is to a call to fma or fmal
+followed by a conversion, not to separate multiply, add, and conversion. If defined, these macros
+expand to the integer constant 1.
+17 The macros
+FP_FAST_D32ADDD64
+FP_FAST_D32ADDD128
+FP_FAST_D64ADDD128
+FP_FAST_D32SUBD64
+FP_FAST_D32SUBD128
+FP_FAST_D64SUBD128
+FP_FAST_D32MULD64
+FP_FAST_D32MULD128
+FP_FAST_D64MULD128
+FP_FAST_D32DIVD64
+FP_FAST_D32DIVD128
+FP_FAST_D64DIVD128
+FP_FAST_D32FMAD64
+FP_FAST_D32FMAD128
+FP_FAST_D64FMAD128
+FP_FAST_D32SQRTD64
+FP_FAST_D32SQRTD128
+FP_FAST_D64SQRTD128
+are analogs of FP_FAST_FADD, FP_FAST_FADDL, FP_FAST_DADDL, etc., for decimal floating types.
+18 The macros
+FP_ILOGB0
+FP_ILOGBNAN
+expand to integer constant expressions whose values are returned by ilogb(x) if x is zero or
+NaN, respectively. The value of FP_ILOGB0 shall be either INT_MIN or -INT_MAX. The value of
+FP_ILOGBNAN shall be either INT_MAX or INT_MIN.
+19 The macros
+280)Typically, theFP_FAST_FMA macro is defined if and only if the fma function is implemented directly with a hardware
+multiply-add instruction. Software implementations are expected to be substantially slower.
+§ 7.12 Library 237
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+FP_LLOGB0
+FP_LLOGBNAN
+expand to integer constant expressions whose values are returned byllogb(x) if x is zero orNaN, re-
+spectively. The value ofFP_LLOGB0 shall be LONG_MIN if the value ofFP_ILOGB0 is INT_MIN, and shall
+be -LONG_MAX if the value of FP_ILOGB0 is -INT_MAX. The value of FP_LLOGBNAN shall be LONG_MAX
+if the value of FP_ILOGBNAN is INT_MAX, and shall be LONG_MIN if the value of FP_ILOGBNAN is
+INT_MIN.
+20 The macros
+MATH_ERRNO
+MATH_ERREXCEPT
+expand to the integer constants 1 and 2, respectively; the macro
+math_errhandling
+expands to an expression that has type int and the value MATH_ERRNO, MATH_ERREXCEPT, the
+bitwise OR of both, or 0; the value shall not be 0 in a hosted implementation. The value
+of math_errhandling is constant for the duration of the program. It is unspecified whether
+math_errhandling is a macro or an identifier with external linkage. If a macro definition is sup-
+pressed or a program defines an identifier with the name math_errhandling, the behavior is
+undefined. If the expression math_errhandling & MATH_ERREXCEPT can be nonzero, the implemen-
+tation shall define the macros FE_DIVBYZERO, FE_INVALID, and FE_OVERFLOW in <fenv.h>.
+7.12.1 Treatment of error conditions
+1 The behavior of each of the functions in <math.h> is specified for all representable values of its
+input arguments, except where explicitly stated otherwise. Each function shall execute as if it were a
+single operation without raising SIGFPE and without generating any of the floating-point exceptions
+"invalid", "divide-by-zero", or "overflow" except to reflect the result of the function.
+2 For all functions, a domain error occurs if and only if an input argument is outside the domain
+over which the mathematical function is defined. The description of each function lists any re-
+quired domain errors; an implementation may define additional domain errors, provided that
+such errors are consistent with the mathematical definition of the function. 281) Whether a sig-
+naling NaN input causes a domain error is implementation-defined. On a domain error, the
+function returns an implementation-defined value; if the integer expression math_errhandling
+& MATH_ERRNO is nonzero, the integer expression errno acquires the value EDOM; if the integer
+expression math_errhandling & MATH_ERREXCEPT is nonzero, the "invalid" floating-point excep-
+tion is raised.
+3 Similarly, apole error (also known as a singularity or infinitary) occurs if and only if the mathematical
+function has an exact infinite result as the finite input argument(s) are approached in the limit (for ex-
+ample, log(0.0)). The description of each function lists any required pole errors; an implementation
+may define additional pole errors, provided that such errors are consistent with the mathematical
+definition of the function. On a pole error, the function returns an implementation-defined value;
+if the integer expression math_errhandling & MATH_ERRNO is nonzero, the integer expression
+errno acquires the value ERANGE; if the integer expression math_errhandling & MATH_ERREXCEPT
+is nonzero, the "divide-by-zero" floating-point exception is raised.
+4 Likewise, a range error occurs if and only if the result overflows or underflows, as defined below.
+The description of each function lists any required range errors; an implementation may define
+additional range errors, provided that such errors are consistent with the mathematical definition of
+the function and are the result of either overflow or underflow.282)
+281)In an implementation that supports infinities, this allows an infinity as an argument to be a domain error if the
+mathematical domain of the function does not include the infinity.
+282)Range errors that are required or implementation-defined shall or may be reported, as specified in this subclause.
+238 Library § 7.12.1
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+5 A floating result overflows if a finite result value with ordinary accuracy283) would have magnitude
+(absolute value) too large for the representation with full precision in the specified type. A result
+that is exactly an infinity does not overflow. If a floating result overflows and default rounding
+is in effect, then the function returns the value of the macro HUGE_VAL, HUGE_VALF, or HUGE_VALL
+according to the return type, with the same sign as the correct value of the function; however, for
+the types with reduced-precision representations of numbers beyond the overflow threshold, the
+function may return a representation of the result with less than full precision for the type. If a
+floating result overflows and the integer expression math_errhandling & MATH_ERRNO is nonzero,
+the integer expression errno acquires the value ERANGE. If a floating result overflows and the
+integer expression math_errhandling & MATH_ERREXCEPT is nonzero, the "overflow" floating-
+point exception is raised.
+6 The result underflows if a nonzero result value with ordinary accuracy would have magnitude
+(absolute value) less than the minimum normalized number in the type; however a zero result that
+is specified to be an exact zero does not underflow. Also, a result with ordinary accuracy and the
+magnitude of the minimum normalized number may underflow284). If the result underflows, the
+function returns an implementation-defined value whose magnitude is no greater than the smallest
+normalized positive number in the specified type; if the integer expression math_errhandling &
+MATH_ERRNO is nonzero, whether errno acquires the value ERANGE is implementation-defined; if
+the integer expression math_errhandling & MATH_ERREXCEPT is nonzero, whether the "underflow"
+floating-point exception is raised is implementation-defined.
+7 If a domain, pole, or range error occurs and the integer expression math_errhandling &
+MATH_ERRNO is zero,285) then errno shall either be set to the value corresponding to the error or left
+unmodified. If no such error occurs, errno shall be left unmodified regardless of the setting of
+math_errhandling.
+7.12.2 The FP_CONTRACT pragma
+Synopsis
+1 #include <math.h>
+#pragma STDC FP _CONTRACT on-off-switch
+Description
+2 The FP_CONTRACT pragma can be used to allow (if the state is "on") or disallow (if the state is
+"off") the implementation to contract expressions (6.5). Each pragma can occur either outside
+external declarations or preceding all explicit declarations and statements inside a compound
+statement. When outside external declarations, the pragma takes effect from its occurrence until
+another FP_CONTRACT pragma is encountered, or until the end of the translation unit. When inside
+a compound statement, the pragma takes effect from its occurrence until another FP_CONTRACT
+pragma is encountered (including within a nested compound statement), or until the end of the
+compound statement; at the end of a compound statement the state for the pragma is restored to
+its condition just before the compound statement. If this pragma is used in any other context, the
+behavior is undefined. The default state ("on" or "off") for the pragma is implementation-defined.
+7.12.3 Classification macros
+1 Floating-point values can be classified as NaN, infinite, normal, subnormal, or zero, or into other
+implementation-defined categories. Numbers whose magnitude is at least bemin−1 (the minimum
+magnitude of normalized floating-point numbers in the type) and at most (1 − b−p)bemax (the
+maximum magnitude of normalized floating-point numbers in the type), where b, p, emin, and emax
+are as in 5.2.4.2.2, are classified as normal. Larger magnitude finite numbers represented with full
+precision in the type may also be classified as normal. Nonzero numbers whose magnitude is less
+than bemin−1 are classified as subnormal.
+283)Ordinary accuracy is determined by the implementation. It refers to the accuracy of the function where results are not
+compromised by extreme magnitude.
+284)The term underflow here is intended to encompass both "gradual underflow" as in IEC 60559 and also "flush-to-zero"
+underflow. IEC 60559 underflow can occur in cases where the magnitude of the rounded result (accurate to the full precision
+of the type) equals the minimum normalized number in the format.
+285)Math errors are being indicated by the floating-point exception flags rather than by errno.
+§ 7.12.3 Library 239
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+2 In the synopses in this subclause, real-floating indicates that the argument shall be an expression of
+real floating type.
+7.12.3.1 The fpclassify macro
+Synopsis
+1 #include <math.h>
+int fpclassify (real-floating x);
+Description
+2 The fpclassify macro classifies its argument value as NaN, infinite, normal, subnormal, zero, or
+into another implementation-defined category. First, an argument represented in a format wider
+than its semantic type is converted to its semantic type. Then classification is based on the type of
+the argument.286)
+Returns
+3 The fpclassify macro returns the value of the number classification macro appropriate to the value
+of its argument.
+7.12.3.2 The iscanonical macro
+Synopsis
+1 #include <math.h>
+int iscanonical (real-floating x);
+Description
+2 The iscanonical macro determines whether its argument value is canonical (5.2.4.2.2). First, an
+argument represented in a format wider than its semantic type is converted to its semantic type.
+Then, determination is based on the type of the argument.
+Returns
+3 The iscanonical macro returns a nonzero value if and only if its argument is canonical.
+7.12.3.3 The isfinite macro
+Synopsis
+1 #include <math.h>
+int isfinite (real-floating x);
+Description
+2 The isfinite macro determines whether its argument has a finite value (zero, subnormal, or
+normal, and not infinite or NaN). First, an argument represented in a format wider than its semantic
+type is converted to its semantic type. Then determination is based on the type of the argument.
+Returns
+3 The isfinite macro returns a nonzero value if and only if its argument has a finite value.
+7.12.3.4 The isinf macro
+Synopsis
+1 #include <math.h>
+int isinf (real-floating x);
+286)Since an expression can be evaluated with more range and precision than its type has, it is important to know the type
+that classification is based on. For example, a normal long double value might become subnormal when converted to
+double, and zero when converted to float.
+240 Library § 7.12.3.4
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The isinf macro determines whether its argument value is (positive or negative) infinity. First, an
+argument represented in a format wider than its semantic type is converted to its semantic type.
+Then determination is based on the type of the argument.
+Returns
+3 The isinf macro returns a nonzero value if and only if its argument has an infinite value.
+7.12.3.5 The isnan macro
+Synopsis
+1 #include <math.h>
+int isnan (real-floating x);
+Description
+2 The isnan macro determines whether its argument value is a NaN. First, an argument represented
+in a format wider than its semantic type is converted to its semantic type. Then determination is
+based on the type of the argument.287)
+Returns
+3 The isnan macro returns a nonzero value if and only if its argument has a NaN value.
+7.12.3.6 The isnormal macro
+Synopsis
+1 #include <math.h>
+int isnormal (real-floating x);
+Description
+2 The isnormal macro determines whether its argument value is normal (neither zero, subnormal,
+infinite, nor NaN). First, an argument represented in a format wider than its semantic type is
+converted to its semantic type. Then determination is based on the type of the argument.
+Returns
+3 The isnormal macro returns a nonzero value if and only if its argument has a normal value.
+7.12.3.7 The signbit macro
+Synopsis
+1 #include <math.h>
+int signbit (real-floating x);
+Description
+2 The signbit macro determines whether the sign of its argument value is negative 288). If the
+argument value is an unsigned zero, its sign is regarded as positive. Otherwise, if the argument
+value is unsigned, the result value (zero or nonzero) is implementation-defined.
+Returns
+3 The signbit macro returns a nonzero value if and only if the sign of its argument value is determined
+to be negative.
+7.12.3.8 The issignaling macro
+287)For the isnan macro, the type for determination does not matter unless the implementation supports NaNs in the
+evaluation type but not in the semantic type.
+288)The signbit macro determines the sign of all values, including infinities, zeros, and NaNs.
+§ 7.12.3.8 Library 241
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Synopsis
+1 #include <math.h>
+int issignaling (real-floating x);
+Description
+2 The issignaling macro determines whether its argument value is a signaling NaN.
+Returns
+3 The issignaling macro returns a nonzero value if and only if its argument is a signaling NaN.289)
+7.12.3.9 The issubnormal macro
+Synopsis
+1 #include <math.h>
+int issubnormal (real-floating x);
+Description
+2 The issubnormal macro determines whether its argument value is subnormal. First, an argument
+represented in a format wider than its semantic type is converted to its semantic type. Then
+determination is based on the type of the argument.
+Returns
+3 The issubnormal macro returns a nonzero value if and only if its argument is subnormal.
+7.12.3.10 The iszero macro
+Synopsis
+1 #include <math.h>
+int iszero (real-floating x);
+Description
+2 The iszero macro determines whether its argument value is (positive, negative, or unsigned) zero.
+First, an argument represented in a format wider than its semantic type is converted to its semantic
+type. Then, determination is based on the type of the argument.
+Returns
+3 The iszero macro returns a nonzero value if and only if its argument is zero.
+7.12.4 Trigonometric functions
+7.12.4.1 The acos functions
+Synopsis
+1 #include <math.h>
+double acos (double x);
+float acosf (float x);
+long double acosl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 acosd32 (_Decimal32 x);
+_Decimal64 acosd64 (_Decimal64 x);
+_Decimal128 acosd128 (_Decimal128 x);
+#endif
+289)F.3 specifies that issignaling (and all the other classification macros), raise no floating-point exception if the argument
+is a variable, or any other expression whose value is represented in the format of its semantic type, even if the value is a
+signaling NaN.
+242 Library § 7.12.4.1
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The acos functions compute the principal value of the arc cosine of x. A domain error occurs for
+arguments not in the interval [−1, +1].
+Returns
+3 The acos functions return arccos x in the interval [0, π] radians.
+§ 7.12.4.1 Library 243
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.12.4.2 The asin functions
+Synopsis
+1 #include <math.h>
+double asin (double x);
+float asinf (float x);
+long double asinl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 asind32 (_Decimal32 x);
+_Decimal64 asind64 (_Decimal64 x);
+_Decimal128 asind128 (_Decimal128 x);
+#endif
+Description
+2 The asin functions compute the principal value of the arc sine of x. A domain error occurs for
+arguments not in the interval [−1, +1]. A range error occurs if nonzero x is too close to zero.
+Returns
+3 The asin functions return arcsin x in the interval [− π
+2 , + π
+2 ] radians.
+7.12.4.3 The atan functions
+Synopsis
+1 #include <math.h>
+double atan (double x);
+float atanf (float x);
+long double atanl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 atand32 (_Decimal32 x);
+_Decimal64 atand64 (_Decimal64 x);
+_Decimal128 atand128 (_Decimal128 x);
+#endif
+Description
+2 The atan functions compute the principal value of the arc tangent of x. A range error occurs if
+nonzero x is too close to zero.
+Returns
+3 The atan functions return arctan x in the interval [− π
+2 , + π
+2 ] radians.
+7.12.4.4 The atan2 functions
+Synopsis
+1 #include <math.h>
+double atan2 (double y, double x);
+float atan2f (float y, float x);
+long double atan2l (long double y, long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 atan2d32 (_Decimal32 y, _Decimal32 x);
+_Decimal64 atan2d64 (_Decimal64 y, _Decimal64 x);
+_Decimal128 atan2d128 (_Decimal128 y, _Decimal128 x);
+#endif
+Description
+2 The atan2 functions compute the value of the arc tangent of y/x, using the signs of both arguments
+to determine the quadrant of the return value. A domain error may occur if both arguments are zero.
+A range error occurs if x is positive and nonzero y
+x is too close to zero.
+244 Library § 7.12.4.4
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Returns
+3 The atan2 functions return arctan(y/x) in the interval [−π, +π] radians.
+7.12.4.5 The cos functions
+Synopsis
+1 #include <math.h>
+double cos (double x);
+float cosf (float x);
+long double cosl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 cosd32 (_Decimal32 x);
+_Decimal64 cosd64 (_Decimal64 x);
+_Decimal128 cosd128 (_Decimal128 x);
+#endif
+Description
+2 The cos functions compute the cosine of x (measured in radians).
+Returns
+3 The cos functions return cos x.
+7.12.4.6 The sin functions
+Synopsis
+1 #include <math.h>
+double sin (double x);
+float sinf (float x);
+long double sinl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 sind32 (_Decimal32 x);
+_Decimal64 sind64 (_Decimal64 x);
+_Decimal128 sind128 (_Decimal128 x);
+#endif
+Description
+2 The sin functions compute the sine of x (measured in radians). A range error occurs if nonzero x is
+too close to zero.
+Returns
+3 The sin functions return sin x.
+7.12.4.7 The tan functions
+Synopsis
+1 #include <math.h>
+double tan (double x);
+float tanf (float x);
+long double tanl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 tand32 (_Decimal32 x);
+_Decimal64 tand64 (_Decimal64 x);
+_Decimal128 tand128 (_Decimal128 x);
+#endif
+Description
+2 The tan functions return the tangent of x (measured in radians). A range error occurs if nonzero x is
+too close to zero.
+§ 7.12.4.7 Library 245
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+3 The tan functions return tan x.
+7.12.4.8 The acospi functions
+Synopsis
+1 #include <math.h>
+double acospi (double x);
+float acospif (float x);
+long double acospil (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 acospid32 (_Decimal32 x);
+_Decimal64 acospid64 (_Decimal64 x);
+_Decimal128 acospid128 (_Decimal128 x);
+#endif
+Description
+2 The acospi functions compute the principal value of the arc cosine of x, divided by π, thus measur-
+ing the angle in half-revolutions. A domain error occurs for arguments not in the interval [−1, +1].
+Returns
+3 The acospi functions return arccos(x)/π in the interval [0, 1].
+7.12.4.9 The asinpi functions
+Synopsis
+1 #include <math.h>
+double asinpi (double x);
+float asinpif (float x);
+long double asinpil (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 asinpid32 (_Decimal32 x);
+_Decimal64 asinpid64 (_Decimal64 x);
+_Decimal128 asinpid128 (_Decimal128 x);
+#endif
+Description
+2 The asinpi functions compute the principal value of the arc sine of x, divided by π, thus measuring
+the angle in half-revolutions. A domain error occurs for arguments not in the interval [−1, +1]. A
+range error occurs if nonzero x is too close to zero.
+Returns
+3 The asinpi functions return arcsin(x)/π in the interval [− 1
+2 , + 1
+2].
+7.12.4.10 The atanpi functions
+Synopsis
+1 #include <math.h>
+double atanpi (double x);
+float atanpif (float x);
+long double atanpil (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 atanpid32 (_Decimal32 x);
+_Decimal64 atanpid64 (_Decimal64 x);
+_Decimal128 atanpid128 (_Decimal128 x);
+#endif
+246 Library § 7.12.4.10
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The atanpi functions compute the principal value of the arc tangent of x, divided by π, thus
+measuring the angle in half-revolutions. A range error occurs if nonzero x is too close to zero.
+Returns
+3 The atanpi functions return arctan(x)/π. in the interval [− 1
+2 , + 1
+2].
+7.12.4.11 The atan2pi functions
+Synopsis
+1 #include <math.h>
+double atan2pi (double y, double x);
+float atan2pif (float y, float x);
+long double atan2pil (long double y, long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 atan2pid32 (_Decimal32 y, _Decimal32 x);
+_Decimal64 atan2pid64 (_Decimal64 y, _Decimal64 x);
+_Decimal128 atan2pid128 (_Decimal128 y, _Decimal128 x);
+#endif
+Description
+2 The atan2pi functions compute the angle, measured in half-revolutions, subtended at the origin by
+the point (x, y) and the positive x-axis. Thus, the atan2pi functions compute arctan( y
+x)/π, in the
+range [−1, +1]. A domain error may occur if both arguments are zero. A range error occurs if x is
+positive and nonzero y
+x is too close to zero.
+Returns
+3 The atan2pi functions return the computed angle, in the interval [−1, +1].
+7.12.4.12 The cospi functions
+Synopsis
+1 #include <math.h>
+double cospi (double x);
+float cospif (float x);
+long double cospil (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 cospid32 (_Decimal32 x);
+_Decimal64 cospid64 (_Decimal64 x);
+_Decimal128 cospid128 (_Decimal128 x);
+#endif
+Description
+2 The cospi functions compute the cosine of π × x, thus regarding x as a measurement in half-
+revolutions.
+Returns
+3 The cospi functions return cos(π × x).
+7.12.4.13 The sinpi functions
+Synopsis
+1 #include <math.h>
+double sinpi (double x);
+float sinpif (float x);
+long double sinpil (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 sinpid32 (_Decimal32 x);
+_Decimal64 sinpid64 (_Decimal64 x);
+§ 7.12.4.13 Library 247
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+_Decimal128 sinpid128 (_Decimal128 x);
+#endif
+Description
+2 The sinpi functions compute the sine ofπ×x, thus regarding x as a measurement in half-revolutions.
+A range error occurs if nonzero x is too close to zero.
+Returns
+3 The sinpi functions return sin(π × x).
+7.12.4.14 The tanpi functions
+Synopsis
+1 #include <math.h>
+double tanpi (double x);
+float tanpif (float x);
+long double tanpil (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 tanpid32 (_Decimal32 x);
+_Decimal64 tanpid64 (_Decimal64 x);
+_Decimal128 tanpid128 (_Decimal128 x);
+#endif
+Description
+2 The tanpi functions compute the tagent of π × x, thus regarding x as a measurement in half-
+revolutions. A range error occurs if nonzero x is too close to zero.
+Returns
+3 The tanpi functions return tan(π × x).
+7.12.5 Hyperbolic functions
+7.12.5.1 The acosh functions
+Synopsis
+1 #include <math.h>
+double acosh (double x);
+float acoshf (float x);
+long double acoshl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 acoshd32 (_Decimal32 x);
+_Decimal64 acoshd64 (_Decimal64 x);
+_Decimal128 acoshd128 (_Decimal128 x);
+#endif
+Description
+2 The acosh functions compute the (nonnegative) arc hyperbolic cosine of x. A domain error occurs
+for arguments less than 1.
+Returns
+3 The acosh functions return arcosh x in the interval [0, +∞].
+7.12.5.2 The asinh functions
+Synopsis
+1 #include <math.h>
+double asinh (double x);
+float asinhf (float x);
+long double asinhl (long double x);
+248 Library § 7.12.5.2
+
+===== PAGE 15 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 asinhd32 (_Decimal32 x);
+_Decimal64 asinhd64 (_Decimal64 x);
+_Decimal128 asinhd128 (_Decimal128 x);
+#endif
+Description
+2 The asinh functions compute the arc hyperbolic sine of x. A range error occurs if nonzero x is too
+close to zero.
+Returns
+3 The asinh functions return arsinh x.
+7.12.5.3 The atanh functions
+Synopsis
+1 #include <math.h>
+double atanh (double x);
+float atanhf (float x);
+long double atanhl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 atanhd32 (_Decimal32 x);
+_Decimal64 atanhd64 (_Decimal64 x);
+_Decimal128 atanhd128 (_Decimal128 x);
+#endif
+Description
+2 The atanh functions compute the arc hyperbolic tangent of x. A domain error occurs for arguments
+not in the interval [−1, +1]. A pole error may occur if the argument equals -1 or +1. A range error
+occurs if nonzero x is too close to zero.
+Returns
+3 The atanh functions return artanh x.
+7.12.5.4 The cosh functions
+Synopsis
+1 #include <math.h>
+double cosh (double x);
+float coshf (float x);
+long double coshl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 coshd32 (_Decimal32 x);
+_Decimal64 coshd64 (_Decimal64 x);
+_Decimal128 coshd128 (_Decimal128 x);
+#endif
+Description
+2 The cosh functions compute the hyperbolic cosine of x. A range error occurs if the magnitude of
+finite x is too large.
+Returns
+3 The cosh functions return cosh x.
+7.12.5.5 The sinh functions
+Synopsis
+1 #include <math.h>
+§ 7.12.5.5 Library 249
+

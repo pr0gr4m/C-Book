@@ -1,0 +1,56 @@
+order,id,title,logical_start,logical_end,pdf_start,pdf_end,pages,file
+1,P01_cl1_4,"Clauses 1-4 (Scope, references, terms, conformance)",1,9,20,28,9,C23\splits\out_offset19\01_P01_cl1_4.pdf
+2,P02_cl5_part01,Clause 5 (Environment) (part 1),,,29,43,15,C23\splits\out_offset19\02_P02_cl5_part01.pdf
+2,P02_cl5_part02,Clause 5 (Environment) (part 2),,,44,52,9,C23\splits\out_offset19\03_P02_cl5_part02.pdf
+3,P03_cl6_1_6_4_part01,"Clause 6.1-6.4 (Notation, concepts, lexical elements) (part 1)",,,53,67,15,C23\splits\out_offset19\04_P03_cl6_1_6_4_part01.pdf
+3,P03_cl6_1_6_4_part02,"Clause 6.1-6.4 (Notation, concepts, lexical elements) (part 2)",,,68,82,15,C23\splits\out_offset19\05_P03_cl6_1_6_4_part02.pdf
+3,P03_cl6_1_6_4_part03,"Clause 6.1-6.4 (Notation, concepts, lexical elements) (part 3)",,,83,89,7,C23\splits\out_offset19\06_P03_cl6_1_6_4_part03.pdf
+4,P04_cl6_5_part01,Clause 6.5 (Expressions) (part 1),,,90,104,15,C23\splits\out_offset19\07_P04_cl6_5_part01.pdf
+4,P04_cl6_5_part02,Clause 6.5 (Expressions) (part 2),,,105,112,8,C23\splits\out_offset19\08_P04_cl6_5_part02.pdf
+5,P05_cl6_6_6_7_part01,"Clause 6.6-6.7 (Constant expressions, declarations) (part 1)",,,113,127,15,C23\splits\out_offset19\09_P05_cl6_6_6_7_part01.pdf
+5,P05_cl6_6_6_7_part02,"Clause 6.6-6.7 (Constant expressions, declarations) (part 2)",,,128,142,15,C23\splits\out_offset19\10_P05_cl6_6_6_7_part02.pdf
+5,P05_cl6_6_6_7_part03,"Clause 6.6-6.7 (Constant expressions, declarations) (part 3)",,,143,157,15,C23\splits\out_offset19\11_P05_cl6_6_6_7_part03.pdf
+5,P05_cl6_6_6_7_part04,"Clause 6.6-6.7 (Constant expressions, declarations) (part 4)",,,158,170,13,C23\splits\out_offset19\12_P05_cl6_6_6_7_part04.pdf
+6,P06_cl6_8_6_9,"Clause 6.8-6.9 (Statements, external definitions)",152,162,171,181,11,C23\splits\out_offset19\13_P06_cl6_8_6_9.pdf
+7,P07_cl6_10_6_11_part01,"Clause 6.10-6.11 (Preprocessing, future language directions) (part 1)",,,182,196,15,C23\splits\out_offset19\14_P07_cl6_10_6_11_part01.pdf
+7,P07_cl6_10_6_11_part02,"Clause 6.10-6.11 (Preprocessing, future language directions) (part 2)",,,197,209,13,C23\splits\out_offset19\15_P07_cl6_10_6_11_part02.pdf
+8,P08_cl7_1_7_11_part01,Clause 7.1-7.11 (Library foundations) (part 1),,,210,224,15,C23\splits\out_offset19\16_P08_cl7_1_7_11_part01.pdf
+8,P08_cl7_1_7_11_part02,Clause 7.1-7.11 (Library foundations) (part 2),,,225,239,15,C23\splits\out_offset19\17_P08_cl7_1_7_11_part02.pdf
+8,P08_cl7_1_7_11_part03,Clause 7.1-7.11 (Library foundations) (part 3),,,240,253,14,C23\splits\out_offset19\18_P08_cl7_1_7_11_part03.pdf
+9,P09_cl7_12_part01,Clause 7.12 (<math.h>) (part 1),,,254,268,15,C23\splits\out_offset19\19_P09_cl7_12_part01.pdf
+9,P09_cl7_12_part02,Clause 7.12 (<math.h>) (part 2),,,269,283,15,C23\splits\out_offset19\20_P09_cl7_12_part02.pdf
+9,P09_cl7_12_part03,Clause 7.12 (<math.h>) (part 3),,,284,298,15,C23\splits\out_offset19\21_P09_cl7_12_part03.pdf
+9,P09_cl7_12_part04,Clause 7.12 (<math.h>) (part 4),,,299,303,5,C23\splits\out_offset19\22_P09_cl7_12_part04.pdf
+10,P10_cl7_13_7_17_part01,"Clause 7.13-7.17 (setjmp, signal, stdalign, stdarg, stdatomic) (part 1)",,,304,318,15,C23\splits\out_offset19\23_P10_cl7_13_7_17_part01.pdf
+10,P10_cl7_13_7_17_part02,"Clause 7.13-7.17 (setjmp, signal, stdalign, stdarg, stdatomic) (part 2)",,,319,323,5,C23\splits\out_offset19\24_P10_cl7_13_7_17_part02.pdf
+11,P11_cl7_18_7_22_part01,Clause 7.18-7.22 (stdbit through stdint) (part 1),,,324,338,15,C23\splits\out_offset19\25_P11_cl7_18_7_22_part01.pdf
+11,P11_cl7_18_7_22_part02,Clause 7.18-7.22 (stdbit through stdint) (part 2),,,339,340,2,C23\splits\out_offset19\26_P11_cl7_18_7_22_part02.pdf
+12,P12_cl7_23_part01,Clause 7.23 (<stdio.h>) (part 1),,,341,355,15,C23\splits\out_offset19\27_P12_cl7_23_part01.pdf
+12,P12_cl7_23_part02,Clause 7.23 (<stdio.h>) (part 2),,,356,370,15,C23\splits\out_offset19\28_P12_cl7_23_part02.pdf
+12,P12_cl7_23_part03,Clause 7.23 (<stdio.h>) (part 3),,,371,375,5,C23\splits\out_offset19\29_P12_cl7_23_part03.pdf
+13,P13_cl7_24_7_25_part01,"Clause 7.24-7.25 (<stdlib.h>, <stdnoreturn.h>) (part 1)",,,376,390,15,C23\splits\out_offset19\30_P13_cl7_24_7_25_part01.pdf
+13,P13_cl7_24_7_25_part02,"Clause 7.24-7.25 (<stdlib.h>, <stdnoreturn.h>) (part 2)",,,391,395,5,C23\splits\out_offset19\31_P13_cl7_24_7_25_part02.pdf
+14,P14_cl7_26_7_27,"Clause 7.26-7.27 (<string.h>, <tgmath.h>)",377,390,396,409,14,C23\splits\out_offset19\32_P14_cl7_26_7_27.pdf
+15,P15_cl7_28,Clause 7.28 (<threads.h>),391,400,410,419,10,C23\splits\out_offset19\33_P15_cl7_28.pdf
+16,P16_cl7_29_7_32_part01,Clause 7.29-7.32 (<time.h> to <wctype.h>) (part 1),,,420,434,15,C23\splits\out_offset19\34_P16_cl7_29_7_32_part01.pdf
+16,P16_cl7_29_7_32_part02,Clause 7.29-7.32 (<time.h> to <wctype.h>) (part 2),,,435,449,15,C23\splits\out_offset19\35_P16_cl7_29_7_32_part02.pdf
+16,P16_cl7_29_7_32_part03,Clause 7.29-7.32 (<time.h> to <wctype.h>) (part 3),,,450,464,15,C23\splits\out_offset19\36_P16_cl7_29_7_32_part03.pdf
+16,P16_cl7_29_7_32_part04,Clause 7.29-7.32 (<time.h> to <wctype.h>) (part 4),,,465,474,10,C23\splits\out_offset19\37_P16_cl7_29_7_32_part04.pdf
+17,P17_cl7_33,Clause 7.33 (Future library directions),456,458,475,477,3,C23\splits\out_offset19\38_P17_cl7_33.pdf
+18,P18_annex_A_E_part01,Annex A-E (part 1),,,478,492,15,C23\splits\out_offset19\39_P18_annex_A_E_part01.pdf
+18,P18_annex_A_E_part02,Annex A-E (part 2),,,493,507,15,C23\splits\out_offset19\40_P18_annex_A_E_part02.pdf
+18,P18_annex_A_E_part03,Annex A-E (part 3),,,508,522,15,C23\splits\out_offset19\41_P18_annex_A_E_part03.pdf
+18,P18_annex_A_E_part04,Annex A-E (part 4),,,523,527,5,C23\splits\out_offset19\42_P18_annex_A_E_part04.pdf
+19,P19_annex_F_H_part01,Annex F-H (IEC 60559 related) (part 1),,,528,542,15,C23\splits\out_offset19\43_P19_annex_F_H_part01.pdf
+19,P19_annex_F_H_part02,Annex F-H (IEC 60559 related) (part 2),,,543,557,15,C23\splits\out_offset19\44_P19_annex_F_H_part02.pdf
+19,P19_annex_F_H_part03,Annex F-H (IEC 60559 related) (part 3),,,558,572,15,C23\splits\out_offset19\45_P19_annex_F_H_part03.pdf
+19,P19_annex_F_H_part04,Annex F-H (IEC 60559 related) (part 4),,,573,587,15,C23\splits\out_offset19\46_P19_annex_F_H_part04.pdf
+19,P19_annex_F_H_part05,Annex F-H (IEC 60559 related) (part 5),,,588,600,13,C23\splits\out_offset19\47_P19_annex_F_H_part05.pdf
+20,P20_annex_I_J_part01,"Annex I-J (Warnings, portability) (part 1)",,,601,615,15,C23\splits\out_offset19\48_P20_annex_I_J_part01.pdf
+20,P20_annex_I_J_part02,"Annex I-J (Warnings, portability) (part 2)",,,616,630,15,C23\splits\out_offset19\49_P20_annex_I_J_part02.pdf
+20,P20_annex_I_J_part03,"Annex I-J (Warnings, portability) (part 3)",,,631,639,9,C23\splits\out_offset19\50_P20_annex_I_J_part03.pdf
+21,P21_annex_K_part01,Annex K (Bounds-checking interfaces) (part 1),,,640,654,15,C23\splits\out_offset19\51_P21_annex_K_part01.pdf
+21,P21_annex_K_part02,Annex K (Bounds-checking interfaces) (part 2),,,655,669,15,C23\splits\out_offset19\52_P21_annex_K_part02.pdf
+21,P21_annex_K_part03,Annex K (Bounds-checking interfaces) (part 3),,,670,684,15,C23\splits\out_offset19\53_P21_annex_K_part03.pdf
+21,P21_annex_K_part04,Annex K (Bounds-checking interfaces) (part 4),,,685,688,4,C23\splits\out_offset19\54_P21_annex_K_part04.pdf
+22,P22_annex_L_M_ref_index,"Annex L-M, bibliography, index",670,678,689,697,9,C23\splits\out_offset19\55_P22_annex_L_M_ref_index.pdf

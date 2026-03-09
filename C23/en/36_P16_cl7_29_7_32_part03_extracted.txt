@@ -1,0 +1,710 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Returns
+3 The fputws function returns EOF if a write or encoding error occurs; otherwise, it returns a nonnega-
+tive value.
+7.31.3.5 The fwide function
+Synopsis
+1 #include <stdio.h>
+#include <wchar.h>
+int fwide (FILE *stream, int mode);
+Description
+2 The fwide function determines the orientation of the stream pointed to by stream. If mode is greater
+than zero, the function first attempts to make the stream wide oriented. If mode is less than zero,
+the function first attempts to make the stream byte oriented.415) Otherwise, mode is zero and the
+function does not alter the orientation of the stream.
+Returns
+3 The fwide function returns a value greater than zero if, after the call, the stream has wide orientation,
+a value less than zero if the stream has byte orientation, or zero if the stream has no orientation.
+7.31.3.6 The getwc function
+Synopsis
+1 #include <stdio.h>
+#include <wchar.h>
+wint_t getwc (FILE *stream);
+Description
+2 The getwc function is equivalent to fgetwc, except that if it is implemented as a macro, it may
+evaluate stream more than once, so the argument should never be an expression with side effects.
+Returns
+3 The getwc function returns the next wide character from the input stream pointed to by stream, or
+WEOF.
+7.31.3.7 The getwchar function
+Synopsis
+1 #include <wchar.h>
+wint_t getwchar (void);
+Description
+2 The getwchar function is equivalent to getwc with the argument stdin.
+Returns
+3 The getwchar function returns the next wide character from the input stream pointed to by stdin,
+or WEOF.
+7.31.3.8 The putwc function
+Synopsis
+1 #include <stdio.h>
+#include <wchar.h>
+wint_t putwc (wchar_t c, FILE *stream);
+415)If the orientation of the stream has already been determined, fwide does not change it.
+§ 7.31.3.8 Library 431
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The putwc function is equivalent to fputwc, except that if it is implemented as a macro, it may
+evaluate stream more than once, so that argument should never be an expression with side effects.
+Returns
+3 The putwc function returns the wide character written, or WEOF.
+7.31.3.9 The putwchar function
+Synopsis
+1 #include <wchar.h>
+wint_t putwchar (wchar_t c);
+Description
+2 The putwchar function is equivalent to putwc with the second argument stdout.
+Returns
+3 The putwchar function returns the character written, or WEOF.
+7.31.3.10 The ungetwc function
+Synopsis
+1 #include <stdio.h>
+#include <wchar.h>
+wint_t ungetwc (wint_t c, FILE *stream);
+Description
+2 The ungetwc function pushes the wide character specified by c back onto the input stream pointed
+to by stream. Pushed-back wide characters will be returned by subsequent reads on that stream
+in the reverse order of their pushing. A successful intervening call (with the stream pointed to by
+stream) to a file positioning function (fseek, fsetpos, or rewind) discards any pushed-back wide
+characters for the stream. The external storage corresponding to the stream is unchanged.
+3 One wide character of pushback is guaranteed, even if the call to the ungetwc function follows just
+after a call to a formatted wide character input function fwscanf, vfwscanf, vwscanf, or wscanf. If
+the ungetwc function is called too many times on the same stream without an intervening read or
+file positioning operation on that stream, the operation may fail.
+4 If the value of c equals that of the macro WEOF, the operation fails and the input stream is unchanged.
+5 A successful call to the ungetwc function clears the end-of-file indicator for the stream. The value of
+the file position indicator for the stream after reading or discarding all pushed-back wide characters
+is the same as it was before the wide characters were pushed back.416) For a text or binary stream,
+the value of its file position indicator after a successful call to the ungetwc function is unspecified
+until all pushed-back wide characters are read or discarded.
+Returns
+6 The ungetwc function returns the wide character pushed back, or WEOF if the operation fails.
+7.31.4 General wide string utilities
+1 The header <wchar.h> declares functions for wide string manipulation. Various methods are used
+for determining the lengths of the arrays, but in all cases a wchar_t* argument points to the initial
+(lowest addressed) element of the array. If an array is accessed beyond the end of an object, the
+behavior is undefined.
+2 Where an argument declared as size_t n determines the length of the array for a function, n can
+have the value zero on a call to that function. Unless explicitly stated otherwise in the description of
+416)Note that a file positioning function could further modify the file position indicator after discarding any pushed-back
+wide characters.
+432 Library § 7.31.4
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+a particular function in this subclause, pointer arguments on such a call shall still have valid values,
+as described in 7.1.4. On such a call, a function that locates a wide character finds no occurrence, a
+function that compares two wide character sequences returns zero, and a function that copies wide
+characters copies zero wide characters.
+7.31.4.1 Wide string numeric conversion functions
+7.31.4.1.1 General
+This subclause describes wide string analogs of the strtod family of functions (7.24.1.5, 7.24.1.6)417).
+7.31.4.1.2 The wcstod, wcstof, and wcstold functions
+#include <wchar.h>
+double wcstod (const wchar _t * restrict nptr, wchar_t ** restrict endptr);
+float wcstof (const wchar _t * restrict nptr, wchar_t ** restrict endptr);
+long double wcstold (const wchar _t * restrict nptr, wchar_t ** restrict endptr);
+Description
+1 The wcstod, wcstof, and wcstold functions convert the initial portion of the wide string pointed to
+by nptr to double, float, and long double representation, respectively. First, they decompose the
+input string into three parts: an initial, possibly empty, sequence of white-space wide characters, a
+subject sequence resembling a floating constant or representing an infinity or NaN; and a final wide
+string of one or more unrecognized wide characters, including the terminating null wide character
+of the input wide string. Then, they attempt to convert the subject sequence to a floating-point
+number, and return the result.
+2 The expected form of the subject sequence is an optional plus or minus sign, then one of the
+following:
+— a nonempty sequence of decimal digits optionally containing a decimal-point wide character,
+then an optional exponent part as defined for the corresponding single-byte characters in
+6.4.4.2, excluding any digit separators (6.4.4.1);
+— a 0x or 0X, then a nonempty sequence of hexadecimal digits optionally containing a decimal-
+point wide character, then an optional binary exponent part as defined in 6.4.4.2, excluding
+any digit separators (6.4.4.1);
+— INF or INFINITY, or any other wide string equivalent except for case
+— NAN or NAN(n-wchar-sequenceopt), or any other wide string equivalent except for case in the NAN
+part, where:
+417)Wide string analogs of thestrfromd family of functions (7.24.1.5, 7.24.1.6) are not provided because those conversions can
+be done by using mbstowcs (7.24.8.1) to convert the result of strfromd, strfromf, and similar to wide string. For example,
+the following converts double d to wide string ws with at most n-1 non-null wide characters, using style g formatting, and
+computes the number nc of wide characters that would have been written had n been sufficiently large, not counting the
+terminating null wide character.
+#include <stdlib.h>
+const size _t n = 20;
+double d;
+//...
+// convert d to single-byte character string s
+char s[n];
+int nc = strfromd(s, n, "%g", d);
+// convert s (regarded as a multi-byte character
+// string) to wide string ws
+wchar_t ws[n];
+(void)mbstowcs(ws, s, n);
+§ 7.31.4.1.2 Library 433
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+n-wchar-sequence:
+digit
+nondigit
+n-wchar-sequence digit
+n-wchar-sequence nondigit
+The subject sequence is defined as the longest initial subsequence of the input wide string, starting
+with the first non-white-space wide character, that is of the expected form. The subject sequence
+contains no wide characters if the input wide string is not of the expected form.
+3 If the subject sequence has the expected form for a floating-point number, the sequence of wide
+characters starting with the first digit or the decimal-point wide character (whichever occurs first) is
+interpreted as a floating constant according to the rules of 6.4.4.2, except that the decimal-point wide
+character is used in place of a period, and that if neither an exponent part nor a decimal-point wide
+character appears in a decimal floating-point number, or if a binary exponent part does not appear
+in a hexadecimal floating-point number, an exponent part of the appropriate type with value zero is
+assumed to follow the last digit in the string.
+If the subject sequence begins with a minus sign, the sequence is interpreted as negated.418)
+A wide character sequence INF or INFINITY is interpreted as an infinity, if representable in the
+return type, else like a floating constant that is too large for the range of the return type. A wide
+character sequence NAN or NAN(n-wchar-sequenceopt) is interpreted as a quiet NaN, if supported in
+the return type, else like a subject sequence part that does not have the expected form; the meaning
+of the n-wchar sequence is implementation-defined.419)
+A pointer to the final wide string is stored in the object pointed to by endptr, provided that endptr
+is not a null pointer.
+4 If the subject sequence has the hexadecimal form and FLT_RADIX is a power of 2, the value resulting
+from the conversion is correctly rounded.
+5 In other than the "C" locale, additional locale-specific subject sequence forms may be accepted.
+6 If the subject sequence is empty or does not have the expected form, no conversion is performed; the
+value of nptr is stored in the object pointed to by endptr, provided that endptr is not a null pointer.
+Recommended practice
+7 If the subject sequence has the hexadecimal form, FLT_RADIX is not a power of 2, and the result is
+not exactly representable, the result should be one of the two numbers in the appropriate internal
+format that are adjacent to the hexadecimal floating source value, with the extra stipulation that the
+error should have a correct sign for the current rounding direction.
+8 If the subject sequence has the decimal form and at most M significant digits, where M is the
+maximum value of theT_DECIMAL_DIG macros (defined in<float.h>), the result should be correctly
+rounded. If the subject sequence D has the decimal form and more thanM significant digits, consider
+the two bounding, adjacent decimal strings L and U, both having M significant digits, such that the
+values of L, D, and U satisfy L ≤ D ≤ U. The result should be one of the (equal or adjacent) values
+that would be obtained by correctly rounding L and U according to the current rounding direction,
+with the extra stipulation that the error with respect to D should have a correct sign for the current
+rounding direction.420)
+418)It is unspecified whether a minus-signed sequence is converted to a negative number directly or by negating the value
+resulting from converting the corresponding unsigned sequence (see F.5); the two methods could yield different results if
+rounding is toward positive or negative infinity. In either case, the functions honor the sign of zero if floating-point arithmetic
+supports signed zeros.
+419)An implementation can use the n-wchar sequence to determine extra information to be represented in the NaN’s
+significand.
+420)M is sufficiently large that L and U will usually correctly round to the same internal floating value, but if not will correctly
+round to adjacent values.
+434 Library § 7.31.4.1.2
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Returns
+9 The functions return the converted value, if any. If no conversion could be performed, zero is
+returned.
+If the correct value overflows and default rounding is in effect (7.12.1), plus or minus HUGE_VAL,
+HUGE_VALF, or HUGE_VALL is returned (according to the return type and sign of the value); if the
+integer expression math_errhandling & MATH_ERRNO is nonzero, the integer expression errno
+acquires the value of ERANGE; if the integer expression math_errhandling & MATH_ERREXCEPT is
+nonzero, the "overflow" floating-point exception is raised.
+If the result underflows (7.12.1), the functions return a value whose magnitude is no greater than the
+smallest normalized positive number in the return type; if the integer expressionmath_errhandling
+& MATH_ERRNO is nonzero, whether errno acquires the value ERANGE is implementation-defined; if
+the integer expression math_errhandling & MATH_ERREXCEPT is nonzero, whether the "underflow"
+floating-point exception is raised is implementation-defined.
+7.31.4.1.3 The wcstodN functions
+Synopsis
+1 #include <wchar.h>
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 wcstod32 (const wchar _t * restrict nptr, char ** restrict endptr);
+_Decimal64 wcstod64 (const wchar _t * restrict nptr,char ** restrict endptr);
+_Decimal128 wcstod128 (const wchar _t * restrict nptr,char ** restrict endptr);
+#endif
+Description
+2 The wcstodN functions convert the initial portion of the wide string pointed to by nptr to decimal
+floating type representation. First, they decompose the input wide string into three parts: an initial,
+possibly empty, sequence of white-space wide characters; a subject sequence resembling a floating
+constant or representing an infinity or NaN; and a final wide string of one or more unrecognized
+wide characters, including the terminating null wide character of the input wide string. Then, they
+attempt to convert the subject sequence to a floating-point number, and return the result.
+3 The expected form of the subject sequence is an optional plus or minus sign, then one of the
+following:
+— a nonempty sequence of decimal digits optionally containing a decimal-point wide character,
+then an optional exponent part as defined in 6.4.4.2, excluding any digit separators (6.4.4.1)
+— INF or INFINITY, ignoring case
+— NAN or NAN(d-wchar-sequenceopt), ignoring case in the NAN part, where:
+d-wchar-sequence:
+digit
+nondigit
+d-wchar-sequence digit
+d-wchar-sequence nondigit
+The subject sequence is defined as the longest initial subsequence of the input wide string, starting
+with the first non-white-space wide character, that is of the expected form. The subject sequence
+contains no wide characters if the input wide string is not of the expected form.
+4 If the subject sequence has the expected form for a floating-point number, the sequence of wide
+characters starting with the first digit or the decimal-point wide character (whichever occurs first) is
+interpreted as a floating constant according to the rules of 6.4.4.2, including correct rounding and
+determination of the coefficient c and the quantum exponent q, with the following exceptions:
+§ 7.31.4.1.3 Library 435
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+— It is not a hexadecimal floating number.
+— The decimal-point wide character is used in place of a period.
+— If neither an exponent part nor a decimal-point wide character appears in a decimal floating-
+point number, an exponent part of the appropriate type with value zero is assumed to follow
+the last digit in the wide string.
+If the subject sequence begins with a minus sign, the sequence is interpreted as negated before
+rounding and the sign s is set to −1, else s is set to 1. A wide character sequence INF or INFINITY is
+interpreted as an infinity. A wide character sequence NAN or NAN(d-wchar-sequenceopt), is interpreted
+as a quiet NaN; the meaning of the d-wchar sequence is implementation-defined.421) A pointer to
+the final wide string is stored in the object pointed to by endptr, provided that endptr is not a null
+pointer.
+5 In other than the "C" locale, additional locale-specific subject sequence forms may be accepted.
+6 If the subject sequence is empty or does not have the expected form, no conversion is performed; the
+value of nptr is stored in the object pointed to by endptr, provided that endptr is not a null pointer.
+Returns
+7 The wcstodN functions return the correctly rounded converted value, if any. If no conversion could
+be performed, the value of the triple (+1, 0, 0) is returned. If the correct value overflows:
+— the value of the macro ERANGE is stored in errno if the integer expression math_errhandling
+& MATH_ERRNO is nonzero;
+— the "overflow" floating-point exception is raised if the integer expression math_errhandling
+& MATH_ERREXCEPT is nonzero.
+If the result underflows (7.12.1), whether errno acquires the value ERANGE if the integer expression
+math_errhandling & MATH_ERRNO is nonzero is implementation-defined; if the integer expres-
+sion math_errhandling & MATH_ERREXCEPT is nonzero, whether the "underflow" floating-point
+exception is raised is implementation-defined.
+7.31.4.1.4 The wcstol, wcstoll, wcstoul, and wcstoull functions
+Synopsis
+1 #include <wchar.h>
+long int wcstol (const wchar _t * restrict nptr, wchar_t ** restrict endptr,
+int base);
+long long int wcstoll (const wchar _t * restrict nptr, wchar_t ** restrict endptr,
+int base);
+unsigned long int wcstoul (const wchar _t * restrict nptr,
+wchar_t ** restrict endptr, int base);
+unsigned long long int wcstoull (const wchar _t * restrict nptr,
+wchar_t ** restrict endptr, int base);
+Description
+2 The wcstol, wcstoll, wcstoul, and wcstoull functions convert the initial portion of the wide
+string pointed to by nptr to long int , long long int , unsigned long int , and unsigned long
+long int representation, respectively. First, they decompose the input string into three parts: an
+initial, possibly empty, sequence of white-space wide characters, a subject sequence resembling an
+integer represented in some radix determined by the value of base, and a final wide string of one
+or more unrecognized wide characters, including the terminating null wide character of the input
+wide string. Then, they attempt to convert the subject sequence to an integer, and return the result.
+421)An implementation may use the d-wchar sequence to determine extra information to be represented in the NaN’s
+significand.
+436 Library § 7.31.4.1.4
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+3 If the value of base is zero, the expected form of the subject sequence is that of an integer constant
+as described for the corresponding single-byte characters in 6.4.4.1, optionally preceded by a plus or
+minus sign, but not including an integer suffix or any optional digit separators (6.4.4.1). If the value
+of base is between 2 and 36 (inclusive), the expected form of the subject sequence is a sequence of
+letters and digits representing an integer with the radix specified by base, optionally preceded by a
+plus or minus sign, but not including an integer suffix or any optional digit separators. The letters
+from a (or A) through z (or Z) are ascribed the values 10 through 35; only letters and digits whose
+ascribed values are less than that of base are permitted. If the value of base is 2, the characters 0b or
+0B may optionally precede the sequence of letters and digits, following the sign if present. If the
+value of base is 16, the wide characters 0x or 0X may optionally precede the sequence of letters and
+digits, following the sign if present.
+4 The subject sequence is defined as the longest initial subsequence of the input wide string, starting
+with the first non-white-space wide character, that is of the expected form. The subject sequence
+contains no wide characters if the input wide string is empty or consists entirely of white-space
+wide characters, or if the first non-white-space wide character is other than a sign or a permissible
+letter or digit.
+5 If the subject sequence has the expected form and the value of base is zero, the sequence of wide
+characters starting with the first digit is interpreted as an integer constant according to the rules of
+6.4.4.1. If the subject sequence has the expected form and the value of base is between 2 and 36, it
+is used as the base for conversion, ascribing to each letter its value as given above. If the subject
+sequence begins with a minus sign, the value resulting from the conversion is negated (in the return
+type). A pointer to the final wide string is stored in the object pointed to by endptr, provided that
+endptr is not a null pointer.
+6 In other than the "C" locale, additional locale-specific subject sequence forms may be accepted.
+7 If the subject sequence is empty or does not have the expected form, no conversion is performed; the
+value of nptr is stored in the object pointed to by endptr, provided that endptr is not a null pointer.
+Returns
+8 The wcstol, wcstoll, wcstoul, and wcstoull functions return the converted value, if any. If
+no conversion could be performed, zero is returned. If the correct value is outside the range of
+representable values, LONG_MIN, LONG_MAX, LLONG_MIN, LLONG_MAX, ULONG_MAX, or ULLONG_MAX is
+returned (according to the return type sign of the value, if any), and the value of the macro ERANGE
+is stored in errno.
+7.31.4.2 Wide string copying functions
+7.31.4.2.1 The wcscpy function
+Synopsis
+1 #include <wchar.h>
+wchar_t *wcscpy(wchar_t * restrict s1, const wchar _t * restrict s2);
+Description
+2 The wcscpy function copies the wide string pointed to by s2 (including the terminating null wide
+character) into the array pointed to by s1.
+Returns
+3 The wcscpy function returns the value of s1.
+7.31.4.2.2 The wcsncpy function
+Synopsis
+1 #include <wchar.h>
+wchar_t *wcsncpy(wchar_t * restrict s1, const wchar _t * restrict s2, size_t n);
+§ 7.31.4.2.2 Library 437
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The wcsncpy function copies not more thann wide characters (those that follow a null wide character
+are not copied) from the array pointed to by s2 to the array pointed to by s1.422)
+3 If the array pointed to by s2 is a wide string that is shorter than n wide characters, null wide
+characters are appended to the copy in the array pointed to by s1, until n wide characters in all have
+been written.
+Returns
+4 The wcsncpy function returns the value of s1.
+7.31.4.2.3 The wmemcpy function
+Synopsis
+1 #include <wchar.h>
+wchar_t *wmemcpy(wchar_t * restrict s1, const wchar _t * restrict s2, size_t n);
+Description
+2 The wmemcpy function copies n wide characters from the object pointed to by s2 to the object pointed
+to by s1.
+Returns
+3 The wmemcpy function returns the value of s1.
+7.31.4.2.4 The wmemmove function
+Synopsis
+1 #include <wchar.h>
+wchar_t *wmemmove(wchar_t *s1, const wchar _t *s2, size_t n);
+Description
+2 The wmemmove function copies n wide characters from the object pointed to by s2 to the object
+pointed to by s1. Copying takes place as if the n wide characters from the object pointed to by s2
+are first copied into a temporary array of n wide characters that does not overlap the objects pointed
+to by s1 or s2, and then the n wide characters from the temporary array are copied into the object
+pointed to by s1.
+Returns
+3 The wmemmove function returns the value of s1.
+7.31.4.3 Wide string concatenation functions
+7.31.4.3.1 The wcscat function
+Synopsis
+1 #include <wchar.h>
+wchar_t *wcscat(wchar_t * restrict s1, const wchar _t * restrict s2);
+Description
+2 The wcscat function appends a copy of the wide string pointed to by s2 (including the terminating
+null wide character) to the end of the wide string pointed to by s1. The initial wide character of s2
+overwrites the null wide character at the end of s1.
+Returns
+3 The wcscat function returns the value of s1.
+422)Thus, if there is no null wide character in the first n wide characters of the array pointed to by s2, the result will not be
+null-terminated.
+438 Library § 7.31.4.3.1
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.31.4.3.2 The wcsncat function
+Synopsis
+1 #include <wchar.h>
+wchar_t *wcsncat(wchar_t * restrict s1, const wchar _t * restrict s2, size_t n);
+Description
+2 The wcsncat function appends not more than n wide characters (a null wide character and those
+that follow it are not appended) from the array pointed to bys2 to the end of the wide string pointed
+to by s1. The initial wide character of s2 overwrites the null wide character at the end of s1. A
+terminating null wide character is always appended to the result.423)
+Returns
+3 The wcsncat function returns the value of s1.
+7.31.4.4 Wide string comparison functions
+1 Unless explicitly stated otherwise, the functions described in this subclause order two wide charac-
+ters the same way as two integers of the underlying integer type designated by wchar_t.
+7.31.4.4.1 The wcscmp function
+Synopsis
+1 #include <wchar.h>
+int wcscmp (const wchar _t *s1, const wchar _t *s2);
+Description
+2 The wcscmp function compares the wide string pointed to by s1 to the wide string pointed to by s2.
+Returns
+3 The wcscmp function returns an integer greater than, equal to, or less than zero, accordingly as the
+wide string pointed to by s1 is greater than, equal to, or less than the wide string pointed to by s2.
+7.31.4.4.2 The wcscoll function
+Synopsis
+1 #include <wchar.h>
+int wcscoll (const wchar _t *s1, const wchar _t *s2);
+Description
+2 The wcscoll function compares the wide string pointed to by s1 to the wide string pointed to by
+s2, both interpreted as appropriate to the LC_COLLATE category of the current locale.
+Returns
+3 The wcscoll function returns an integer greater than, equal to, or less than zero, accordingly as the
+wide string pointed to by s1 is greater than, equal to, or less than the wide string pointed to by s2
+when both are interpreted as appropriate to the current locale.
+7.31.4.4.3 The wcsncmp function
+Synopsis
+1 #include <wchar.h>
+int wcsncmp (const wchar _t *s1, const wchar _t *s2, size_t n);
+Description
+2 The wcsncmp function compares not more than n wide characters (those that follow a null wide
+character are not compared) from the array pointed to by s1 to the array pointed to by s2.
+423)Thus, the maximum number of wide characters that can end up in the array pointed to by s1 is wcslen(s1)+n+1.
+§ 7.31.4.4.3 Library 439
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+3 The wcsncmp function returns an integer greater than, equal to, or less than zero, accordingly as the
+possibly null-terminated array pointed to by s1 is greater than, equal to, or less than the possibly
+null-terminated array pointed to by s2.
+7.31.4.4.4 The wcsxfrm function
+Synopsis
+1 #include <wchar.h>
+size_t wcsxfrm (wchar_t * restrict s1, const wchar _t * restrict s2, size_t n);
+Description
+2 The wcsxfrm function transforms the wide string pointed to by s2 and places the resulting wide
+string into the array pointed to by s1. The transformation is such that if the wcscmp function is
+applied to two transformed wide strings, it returns a value greater than, equal to, or less than zero,
+corresponding to the result of the wcscoll function applied to the same two original wide strings.
+No more than n wide characters are placed into the resulting array pointed to by s1, including the
+terminating null wide character. If n is zero, s1 is permitted to be a null pointer.
+Returns
+3 The wcsxfrm function returns the length of the transformed wide string (not including the terminat-
+ing null wide character). If the value returned is n or greater, the members of the array pointed to by
+s1 have an indeterminate representation.
+4 EXAMPLE The value of the following expression is the length of the array needed to hold the
+transformation of the wide string pointed to by s:
+1 + wcsxfrm(NULL, s, 0)
+7.31.4.4.5 The wmemcmp function
+Synopsis
+1 #include <wchar.h>
+int wmemcmp (const wchar _t *s1, const wchar _t *s2, size_t n);
+Description
+2 The wmemcmp function compares the first n wide characters of the object pointed to by s1 to the first
+n wide characters of the object pointed to by s2.
+Returns
+3 The wmemcmp function returns an integer greater than, equal to, or less than zero, accordingly as the
+object pointed to by s1 is greater than, equal to, or less than the object pointed to by s2.
+7.31.4.5 Wide string search functions
+7.31.4.6 Introduction
+1 The stateless search functions in this section ( wcschr, wcspbrk, wcsrchr, wmemchr, wcsstr) are
+generic functions. These functions are generic in the qualification of the array to be searched and will
+return a result pointer to an element with the same qualification as the passed array. If the array to
+be searched is const-qualified, the result pointer will be to a const-qualified element. If the array to
+be searched is not const-qualified424), the result pointer will be to an unqualified element.
+2 The external declarations of these generic functions have a concrete function type that returns a
+pointer to an unqualified element of type wchar_t (named QWchar_t), and accepts a pointer to a
+const-qualified array of the same type to search. This signature supports all correct uses. If a macro
+424)The null pointer constant is not a pointer to a const-qualified type, and therefore the result expression has the type of a
+pointer to an unqualified element; however, evaluating such a call is undefined.
+440 Library § 7.31.4.6
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+definition of any of these generic functions is suppressed to access an actual function, the external
+declaration with this concrete type is visible.425)
+3 The volatile and restrict qualifiers are not accepted on the elements of the array to search.
+7.31.4.6.1 The wcschr generic function
+Synopsis
+1 #include <wchar.h>
+QWchar_t *wcschr(QWchar_t *s, wchar_t c);
+Description
+2 The wcschr generic function locates the first occurrence of c in the wide string pointed to by s. The
+terminating null wide character is considered to be part of the wide string.
+Returns
+3 The wcschr generic function returns a pointer to the located wide character, or a null pointer if the
+wide character does not occur in the wide string.
+7.31.4.6.2 The wcscspn function
+Synopsis
+1 #include <wchar.h>
+size_t wcscspn (const wchar _t *s1, const wchar _t *s2);
+Description
+2 The wcscspn function computes the length of the maximum initial segment of the wide string
+pointed to by s1 which consists entirely of wide characters not from the wide string pointed to by
+s2.
+Returns
+3 The wcscspn function returns the length of the segment.
+425)This is an obsolescent feature.
+§ 7.31.4.6.2 Library 441
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.31.4.6.3 The wcspbrk generic function
+Synopsis
+1 #include <wchar.h>
+QWchar_t *wcspbrk(QWchar_t *s1, const wchar _t *s2);
+Description
+2 The wcspbrk generic function locates the first occurrence in the wide string pointed to by s1 of any
+wide character from the wide string pointed to by s2.
+Returns
+3 The wcspbrk generic function returns a pointer to the wide character in s1, or a null pointer if no
+wide character from s2 occurs in s1.
+7.31.4.6.4 The wcsrchr generic function
+Synopsis
+1 #include <wchar.h>
+QWchar_t *wcsrchr(QWchar_t *s, wchar_t c);
+Description
+2 The wcsrchr generic function locates the last occurrence of c in the wide string pointed to by s. The
+terminating null wide character is considered to be part of the wide string.
+Returns
+3 The wcsrchr generic function returns a pointer to the wide character, or a null pointer if c does not
+occur in the wide string.
+7.31.4.6.5 The wcsspn function
+Synopsis
+1 #include <wchar.h>
+size_t wcsspn (const wchar _t *s1, const wchar _t *s2);
+Description
+2 The wcsspn function computes the length of the maximum initial segment of the wide string pointed
+to by s1 which consists entirely of wide characters from the wide string pointed to by s2.
+Returns
+3 The wcsspn function returns the length of the segment.
+7.31.4.6.6 The wcsstr generic function
+Synopsis
+1 #include <wchar.h>
+QWchar_t *wcsstr(QWchar_t *s1, const wchar _t *s2);
+Description
+2 The wcsstr generic function locates the first occurrence in the wide string pointed to by s1 of the
+sequence of wide characters (excluding the terminating null wide character) in the wide string
+pointed to by s2.
+Returns
+3 The wcsstr generic function returns a pointer to the located wide string, or a null pointer if the
+wide string is not found. If s2 points to a wide string with zero length, the function returns s1.
+442 Library § 7.31.4.6.6
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.31.4.6.7 The wcstok function
+Synopsis
+1 #include <wchar.h>
+wchar_t *wcstok(wchar_t * restrict s1, const wchar _t * restrict s2,
+wchar_t ** restrict ptr);
+Description
+2 A sequence of calls to the wcstok function breaks the wide string pointed to by s1 into a sequence
+of tokens, each of which is delimited by a wide character from the wide string pointed to by s2. The
+third argument points to a caller-provided wchar_t pointer into which the wcstok function stores
+information necessary for it to continue scanning the same wide string.
+3 The first call in a sequence has a non-null first argument and stores an initial value in the object
+pointed to by ptr. Subsequent calls in the sequence have a null first argument and the object pointed
+to by ptr is required to have the value stored by the previous call in the sequence, which is then
+updated. The separator wide string pointed to by s2 may be different from call to call.
+4 The first call in the sequence searches the wide string pointed to by s1 for the first wide character
+that is not contained in the current separator wide string pointed to by s2. If no such wide character
+is found, then there are no tokens in the wide string pointed to by s1 and the wcstok function
+returns a null pointer. If such a wide character is found, it is the start of the first token.
+5 The wcstok function then searches from there for a wide character that is contained in the current
+separator wide string. If no such wide character is found, the current token extends to the end of the
+wide string pointed to by s1, and subsequent searches in the same wide string for a token return
+a null pointer. If such a wide character is found, it is overwritten by a null wide character, which
+terminates the current token.
+6 In all cases, the wcstok function stores sufficient information in the pointer pointed to by ptr so
+that subsequent calls, with a null pointer for s1 and the unmodified pointer value for ptr, shall start
+searching just past the element overwritten by a null wide character (if any).
+Returns
+7 The wcstok function returns a pointer to the first wide character of a token, or a null pointer if there
+is no token.
+8 EXAMPLE
+#include <wchar.h>
+static wchar _t str1[] = L"?a???b,,,#c";
+static wchar _t str2[] = L"\t \t";
+wchar_t *t, *ptr1, *ptr2;
+t = wcstok(str1, L"?", &ptr1); // t points to the token L"a"
+t = wcstok(NULL, L",", &ptr1); // t points to the token L"??b"
+t = wcstok(str2, L" \t", &ptr2); // t is a null pointer
+t = wcstok(NULL, L"#,", &ptr1); // t points to the token L"c"
+t = wcstok(NULL, L"?", &ptr1); // t is a null pointer
+7.31.4.6.8 The wmemchr generic function
+Synopsis
+1 #include <wchar.h>
+QWchar_t *wmemchr(QWchar_t *s, wchar_t c, size_t n);
+Description
+2 The wmemchr generic function locates the first occurrence of c in the initial n wide characters of the
+object pointed to by s.
+§ 7.31.4.6.8 Library 443
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+3 The wmemchr generic function returns a pointer to the located wide character, or a null pointer if the
+wide character does not occur in the object.
+7.31.4.7 Miscellaneous functions
+7.31.4.7.1 The wcslen function
+Synopsis
+1 #include <wchar.h>
+size_t wcslen (const wchar _t *s);
+Description
+2 The wcslen function computes the length of the wide string pointed to by s.
+Returns
+3 The wcslen function returns the number of wide characters that precede the terminating null wide
+character.
+7.31.4.7.2 The wmemset function
+Synopsis
+1 #include <wchar.h>
+wchar_t *wmemset(wchar_t *s, wchar_t c, size_t n);
+Description
+2 The wmemset function copies the value of c into each of the first n wide characters of the object
+pointed to by s.
+Returns
+3 The wmemset function returns the value of s.
+7.31.5 Wide character time conversion functions
+7.31.5.1 The wcsftime function
+Synopsis
+1 #include <time.h>
+#include <wchar.h>
+size_t wcsftime (wchar_t * restrict s, size_t maxsize,
+const wchar _t * restrict format, const struct tm * restrict timeptr);
+Description
+2 The wcsftime function is equivalent to the strftime function, except that:
+— The argument s points to the initial element of an array of wide characters into which the
+generated output is to be placed.
+— The argument maxsize indicates the limiting number of wide characters.
+— The argument format is a wide string and the conversion specifiers are replaced by corre-
+sponding sequences of wide characters.
+— The return value indicates the number of wide characters.
+Returns
+3 If the total number of resulting wide characters including the terminating null wide character is not
+more than maxsize, the wcsftime function returns the number of wide characters placed into the
+array pointed to by s not including the terminating null wide character. Otherwise, zero is returned
+and the members of the array have an indeterminate representation.
+444 Library § 7.31.5.1
+
+===== PAGE 15 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.31.6 Extended multibyte/wide character conversion utilities
+1 The header <wchar.h> declares an extended set of functions useful for conversion between multibyte
+characters and wide characters.
+2 Most of the following functions — those that are listed as "restartable", 7.31.6.3 and 7.31.6.4 — take
+as a last argument a pointer to an object of type mbstate_t that is used to describe the current
+conversion state from a particular multibyte character sequence to a wide character sequence (or the
+reverse) under the rules of a particular setting for the LC_CTYPE category of the current locale.
+3 The initial conversion state corresponds, for a conversion in either direction, to the beginning of a
+new multibyte character in the initial shift state. A zero-valued mbstate_t object is (at least) one
+way to describe an initial conversion state. A zero-valued mbstate_t object can be used to initiate
+conversion involving any multibyte character sequence, in any LC_CTYPE category setting. If an
+mbstate_t object has been altered by any of the functions described in this subclause, and is then
+used with a different multibyte character sequence, or in the other conversion direction, or with a
+different LC_CTYPE category setting than on earlier function calls, the behavior is undefined.426)
+4 On entry, each function takes the described conversion state (either internal or pointed to by an
+argument) as current. The conversion state described by the referenced object is altered as needed
+to track the shift state, and the position within a multibyte character, for the associated multibyte
+character sequence.
+7.31.6.1 Single-byte/wide character conversion functions
+7.31.6.1.1 The btowc function
+Synopsis
+1 #include <wchar.h>
+wint_t btowc (int c);
+Description
+2 The btowc function determines whether c constitutes a valid single-byte character in the initial shift
+state.
+Returns
+3 The btowc function returns WEOF if c has the value EOF or if (unsigned char )c does not constitute
+a valid single-byte character in the initial shift state. Otherwise, it returns the wide character
+representation of that character.
+7.31.6.1.2 The wctob function
+Synopsis
+1 #include <wchar.h>
+int wctob (wint_t c);
+Description
+2 The wctob function determines whether c corresponds to a member of the extended character set
+whose multibyte character representation is a single byte when in the initial shift state.
+Returns
+3 The wctob function returns EOF if c does not correspond to a multibyte character with length one
+in the initial shift state. Otherwise, it returns the single-byte representation of that character as an
+unsigned char converted to an int.
+7.31.6.2 Conversion state functions
+7.31.6.2.1 The mbsinit function
+Synopsis
+1 #include <wchar.h>
+426)Thus, a particular mbstate_t object can be used, for example, with both the mbrtowc and mbsrtowcs functions as long
+as they are used to step sequentially through the same multibyte character string.
+§ 7.31.6.2.1 Library 445
+

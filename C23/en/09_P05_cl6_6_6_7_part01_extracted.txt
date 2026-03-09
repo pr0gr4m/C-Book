@@ -1,0 +1,740 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.6 Constant expressions
+Syntax
+1 constant-expression:
+conditional-expression
+Description
+2 A constant expression can be evaluated during translation rather than runtime, and accordingly
+may be used in any place that a constant may be.
+Constraints
+3 Constant expressions shall not contain assignment, increment, decrement, function-call, or comma
+operators, except when they are contained within a subexpression that is not evaluated.130)
+4 Each constant expression shall evaluate to a constant that is in the range of representable values for
+its type.
+Semantics
+5 An expression that evaluates to a constant is required in several contexts. If a floating expression
+is evaluated in the translation environment, the arithmetic range and precision shall be at least as
+great as if the expression were being evaluated in the execution environment. 131)
+6 A compound literal with storage-class specifier constexpr is a compound literal constant. A com-
+pound literal constant is a constant expression with the type and value of the unnamed object.
+7 An identifier that is:
+— an enumeration constant,
+— a predefined constant, or
+— declared with storage-class specifier constexpr and has an object type,
+is a named constant, as is a postfix expression that applies the . member access operator to a named
+constant of structure or union type, even recursively. For enumeration and predefined constants,
+their value and type are defined in the respective clauses; for constexpr objects, such a named
+constant is a constant expression with the type and value of the declared object.
+8 An integer constant expression 132) shall have integer type and shall only have operands that are
+integer constants, named and compound literal constants of integer type, character constants,
+sizeof expressions whose results are integer constants, alignof expressions, and floating, named,
+or compound literal constants of arithmetic type that are the immediate operands of casts. Cast
+operators in an integer constant expression shall only convert arithmetic types to integer types,
+except as part of an operand to the typeof operators, sizeof operator, or alignof operator.
+9 More latitude is permitted for constant expressions in initializers. Such a constant expression shall
+be, or evaluate to, one of the following:
+— a named constant,
+— a compound literal constant,
+— an arithmetic constant expression,
+130)The operand of a typeof (6.7.2.5), sizeof, or alignof operator is usually not evaluated (6.5.3.4).
+131)The use of evaluation formats as characterized by FLT_EVAL_METHOD and DEC_EVAL_METHOD also applies to evaluation in
+the translation environment.
+132)An integer constant expression is required in contexts such as the size of a bit-field member of a structure, the value of
+an enumeration constant, and the size of a non-variable length array. Further constraints that apply to the integer constant
+expressions used in conditional-inclusion preprocessing directives are discussed in 6.10.1.
+94 Language § 6.6
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+— a null pointer constant,
+— an address constant, or
+— an address constant for a complete object type plus or minus an integer constant expression.
+10 An arithmetic constant expression shall have arithmetic type and shall only have operands that are
+integer constants, floating constants, named or compound literal constants of arithmetic type, char-
+acter constants, sizeof expressions whose results are integer constants, and alignof expressions.
+Cast operators in an arithmetic constant expression shall only convert arithmetic types to arithmetic
+types, except as part of an operand to the typeof operators, sizeof operator, or alignof operator.
+11 An address constant is a null pointer133), a pointer to an lvalue designating an object of static storage
+duration, or a pointer to a function designator; it shall be created explicitly using the unary &
+operator or an integer constant cast to pointer type, or implicitly using an expression of array or
+function type.
+12 The array-subscript [] and member-access -> operator, the address & and indirection * unary
+operators, and pointer casts may be used in the creation of an address constant, but the value of an
+object shall not be accessed by use of these operators.134)
+13 A structure or union constant is a named constant or compound literal constant with structure or
+union type, respectively.
+14 An implementation may accept other forms of constant expressions; however, they are not an integer
+constant expression.135)
+15 Starting from a structure or union constant, the member-access . operator may be used to form a
+named constant or compound literal constant as described above.
+16 If the member-access operator . accesses a member of a union constant, the accessed member shall
+be the same as the member that is initialized by the union constant’s initializer.
+17 The semantic rules for the evaluation of a constant expression are the same as for nonconstant
+expressions136).
+Forward references: array declarators (6.7.6.2), initialization (6.7.10).
+133)A named constant or compound literal constant of integer type and value zero is a null pointer constant. A named
+constant or compound literal constant with a pointer type and a value null is a null pointer but not a null pointer constant; it
+may only be used to initialize a pointer object if its type implicitly converts to the target type.
+134)Named constants or compound literal constants with arithmetic type, including names of constexpr objects, are valid in
+offset computations such as array subscripts or in pointer casts, as long as the expressions in which they occur form integer
+constant expressions. In contrast, names of other objects, even if const-qualified and with static storage duration, are not
+valid.
+135)For example, in the statement int arr_or_vla[(int)+1.0];, while possible to be computed by some implementations
+as an array with a size of one, still results in a variable length array declaration of automatic storage duration.
+136)Thus, in the following initialization,
+static int i = 2 || 1 / 0;
+the expression is a valid integer constant expression with value one.
+§ 6.6 Language 95
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.7 Declarations
+Syntax
+1 declaration:
+declaration-specifiers init-declarator-list opt ;
+attribute-specifier-sequence declaration-specifiers init-declarator-list ;
+static_assert-declaration
+attribute-declaration
+declaration-specifiers:
+declaration-specifier attribute-specifier-sequence opt
+declaration-specifier declaration-specifiers
+declaration-specifier:
+storage-class-specifier
+type-specifier-qualifier
+function-specifier
+init-declarator-list:
+init-declarator
+init-declarator-list , init-declarator
+init-declarator:
+declarator
+declarator = initializer
+attribute-declaration:
+attribute-specifier-sequence ;
+Constraints
+2 A declaration other than a static_assert or attribute declaration shall declare at least a declarator
+(other than the parameters of a function or the members of a structure or union), a tag, or the
+members of an enumeration.
+3 If an identifier has no linkage, there shall be no more than one declaration of the identifier (in a
+declarator or type specifier) with the same scope and in the same name space, except that:
+— a typedef name may be redefined to denote the same type as it currently does, provided that
+type is not a variably modified type;
+— enumeration constants and tags may be redeclared as specified in 6.7.2.2 and 6.7.2.3, respec-
+tively.
+4 All declarations in the same scope that refer to the same object or function shall specify compatible
+types.
+5 In an underspecified declaration all declared identifiers that do not have a prior declaration shall be
+ordinary identifiers.
+Semantics
+6 A declaration specifies the interpretation and properties of a set of identifiers. A definition of an
+identifier is a declaration for that identifier that for:
+— an object, causes storage to be reserved for that object,
+— a function, includes the function body 137),
+— an enumeration constant, is the only declaration of the identifier, or
+— a typedef name, is the first (or only) declaration of the identifier.
+137)Function definitions have a different syntax, described in 6.9.1.
+96 Language § 6.7
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7 The declaration specifiers consist of a sequence of specifiers, followed by an optional attribute
+specifier sequence. The declaration specifiers indicate the linkage, storage duration, and part of
+the type of the entities that the declarators denote. The init declarator list is a comma-separated
+sequence of declarators, each of which may have additional type information, or an initializer, or
+both. The declarators contain the identifiers (if any) being declared. The optional attribute specifier
+sequence in a declaration appertains to each of the entities declared by the declarators of the init
+declarator list.
+8 If an identifier for an object is declared with no linkage, the type for the object shall be complete
+by the end of its declarator, or by the end of its init-declarator if it has an initializer. In the case of
+function parameters, it is the adjusted type (see 6.7.6.3) that is required to be complete.
+9 The optional attribute specifier sequence terminating a sequence of declaration specifiers appertains
+to the type determined by the preceding sequence of declaration specifiers. The attribute specifier
+sequence affects the type only for the declaration it appears in, not other declarations involving the
+same type.
+10 Except where specified otherwise, the meaning of an attribute declaration is implementation-defined.
+11 EXAMPLE In the declaration for an entity, attributes appertaining to that entity may appear at the
+start of the declaration and after the identifier for that declaration.
+[[deprecated]] void f [[ deprecated]] ( void); // valid
+12 A declaration such that the declaration specifiers contain no type specifier or that is declared with
+constexpr is said to be underspecified. If such a declaration is not a definition, if it declares no or
+more than one ordinary identifier, if the declared identifier already has a declaration in the same
+scope, or if the declared entity is not an object, the behavior is undefined.
+Forward references: declarators (6.7.6), enumeration specifiers (6.7.2.2), initialization (6.7.10), type
+names (6.7.7), type qualifiers (6.7.3).
+6.7.1 Storage-class specifiers
+Syntax
+1 storage-class-specifier:
+auto
+constexpr
+extern
+register
+static
+thread_local
+typedef
+Constraints
+2 At most, one storage-class specifier may be given in the declaration specifiers in a declaration, except
+that:
+— thread_local may appear with static or extern,
+— auto may appear with all the others except typedef138), and
+— constexpr may appear with auto, register, or static.
+3 In the declaration of an object with block scope, if the declaration specifiers include thread_local,
+they shall also include either static or extern. If thread_local appears in any declaration of an
+object, it shall be present in every declaration of that object.
+138)See "future language directions" (6.11.5).
+§ 6.7.1 Language 97
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+4 thread_local shall not appear in the declaration specifiers of a function declaration. auto shall
+only appear in the declaration specifiers of an identifier with file scope or along with other storage
+class specifiers if the type is to be inferred from an initializer.
+5 An object declared with storage-class specifier constexpr or any of its members, even recursively,
+shall not have an atomic type, or a variably modified type, or a type that is volatile or restrict
+qualified. The declaration shall be a definition and shall have an initializer. 139) The value of
+any constant expressions or of any character in a string literal of the initializer shall be exactly
+representable in the corresponding target type; no change of value shall be applied140). If an object
+or subobject declared with storage-class specifier constexpr has pointer, integer, or arithmetic type,
+the implicit or explicit initializer value for it shall be a null pointer constant141), an integer constant
+expression, or an arithmetic constant expression, respectively.
+Semantics
+6 Storage-class specifiers specify various properties of identifiers and declared features:
+— storage duration ( static in block scope, thread_local, auto, register),
+— linkage ( extern, static and constexpr in file scope, typedef),
+— value ( constexpr), and
+— type ( typedef).
+7 The meanings of the various linkages and storage durations were discussed in 6.2.2 and 6.2.4,
+typedef is discussed in 6.7.8, and type inference using auto is discussed in 6.7.9.
+8 A declaration of an identifier for an object with storage-class specifier register suggests that
+access to the object be as fast as possible. The extent to which such suggestions are effective is
+implementation-defined142).
+9 The declaration of an identifier for a function that has block scope shall have no explicit storage-class
+specifier other than extern.
+10 If an aggregate or union object is declared with a storage-class specifier other than typedef, the
+properties resulting from the storage-class specifier, except with respect to linkage, also apply to the
+members of the object, including recursively for any aggregate or union member objects.
+11 If auto appears with another storage-class specifier, or if it appears in a declaration at file scope, it is
+ignored for the purposes of determining a storage duration or linkage. In this case, it indicates only
+that the declared type may be inferred.
+12 An object declared with a storage-class specifier constexpr has its value permanently fixed at
+translation-time; if not yet present, a const-qualification is implicitly added to the object’s type. The
+declared identifier is considered a constant expression of the respective kind, see 6.6.
+13 NOTE 1 An object declared in block scope with a storage-class specifier constexpr and without static has automatic
+storage duration, the identifier has no linkage, and each instance of the object has a unique address obtainable with & (if it is
+not declared with the register specifier), if any. Such an object in file scope has static storage duration, the corresponding
+identifier has internal linkage, and each translation unit that sees the same textual definition implements a separate object
+with a distinct address.
+14 NOTE 2 The constraints for constexpr objects are intended to enforce checks for portability at translation time.
+139)All assignment expressions of such an initializer, if any, are constant expressions or string literals, see 6.7.10.
+140)In the context of arithmetic conversions, 6.3.1 describes the details of changes of value that occur if values of arithmetic
+expressions are stored in the objects that for example have a different signedness, excess precision or quantum exponent.
+Whenever such a change of value is necessary, the constraint is violated.
+141)The named constant or compound literal constant corresponding to an object declared with storage-class specifier
+constexpr and pointer type is a constant expression with a value null, and thus a null pointer and an address constant.
+However, even if it has type void* it is not a null pointer constant.
+142)The implementation can treat any register declaration simply as an auto declaration. However, whether or not
+addressable storage is used, the address of any part of an object declared with storage-class specifier register cannot be
+computed, either explicitly (by use of the unary & operator as discussed in 6.5.3.2) or implicitly (by converting an array name
+to a pointer as discussed in 6.3.2.1). Thus, the only operator that can be applied to an array declared with storage-class
+specifier register is sizeof and the typeof operators.
+98 Language § 6.7.1
+
+===== PAGE 6 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+constexpr unsigned int minusOne = -1; // constraint violation
+constexpr unsigned int uint_max = -1U; // ok
+constexpr char string[] = { "\xFF", }; // ok
+constexpr unsigned char unstring[] = { "\xFF", }; // possible constraint
+// violation
+constexpr char8 _t u8string[] = { u8"\xFF", }; // ok
+constexpr double onethird = 1.0/3.0; // possible constraint
+// violation
+constexpr double onethirdtrunc = ( double)(1.0/3.0); // ok
+constexpr _Decimal32 small = DEC64_TRUE_MIN * 0; // constraint violation
+Using an octal or hexadecimal escape character sequence with a value greater than the largest representable value of the
+target character type (such as for unstring) possibly violates a constraint. Equally, an implementation that uses excess
+precision for floating constants violates the constraint for onethird; a diagnostic is required if a truncation of the mantissa
+occurs. In contrast to that, the explicit conversion in the initializer for onethirdtrunc ensures that the definition is valid.
+Similarly, the initializer of small has a quantum exponent that is larger than the largest possible quantum exponent for
+_Decimal32.
+15 EXAMPLE 1 An identifier declared with the constexpr specifier may have its value used in
+constant expressions:
+constexpr int K = 47;
+enum {
+A = K, // valid, constant initialization
+};
+constexpr int L = K; // valid, constexpr initialization
+static int b = K + 1; // valid, static initialization
+int array[K]; // not a VLA
+16 EXAMPLE 2 An object declared with the constexpr specifier stores the exact value of its initializer,
+no implicit value change is applied:
+#include <float.h>
+constexpr int A = 42LL; // valid, 42 always fits in an int
+constexpr signed short B = ULLONG_MAX; // constraint violation, value never
+// fits
+constexpr float C = 47u; // valid, exactly representable
+// in single precision
+#if FLT _MANT_DIG > 24
+constexpr float D = 536900000; // constraint violation if float is
+// 32-bit single-precision IEC 60559
+#endif
+#if (FLT_MANT_DIG == DBL_MANT_DIG) && (0 <= FLT_EVAL_METHOD) && ( FLT_EVAL_METHOD
+<= 1)
+constexpr float E = 1.0 / 3.0; // only valid if double expressions
+// and float objects have the same
+// precision
+#endif
+#if FLT _EVAL_METHOD == 0
+constexpr float F = 1.0f / 3.0f; // valid, same type and precision
+#else
+constexpr float F = ( float)(1.0f / 3.0f); // needs cast to truncate the
+// excess precision
+#endif
+17 EXAMPLE 3 This recursively applies to initializers for all elements of an aggregate object declared
+with the constexpr specifier:
+§ 6.7.1 Language 99
+
+===== PAGE 7 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+constexpr static unsigned short array[] = {
+3000, // valid, fits in unsigned short range
+300000, // constraint violation if short is 16-bit
+-1 // constraint violation, target type is unsigned
+};
+struct S {
+int x, y;
+};
+constexpr struct S s = {
+.x = INT_MAX, // valid
+.y = UINT_MAX, // constraint violation
+};
+Forward references: type definitions (6.7.8), type definitions (6.7.9).
+6.7.2 Type specifiers
+Syntax
+1 type-specifier:
+void
+char
+short
+int
+long
+float
+double
+signed
+unsigned
+_BitInt ( constant-expression )
+bool
+_Complex
+_Decimal32
+_Decimal64
+_Decimal128
+atomic-type-specifier
+struct-or-union-specifier
+enum-specifier
+typedef-name
+typeof-specifier
+Constraints
+2 Except where the type is inferred (6.7.9), at least one type specifier shall be given in the declaration
+specifiers in each declaration, and in the specifier-qualifier list in each member declaration and type
+name. Each list of type specifiers shall be one of the following multisets (delimited by commas,
+when there is more than one multiset per item); the type specifiers may occur in any order, possibly
+intermixed with the other declaration specifiers.
+— void
+— char
+— signed char
+— unsigned char
+— short, signed short , short int , or signed short int
+— unsigned short , or unsigned short int
+100 Language § 6.7.2
+
+===== PAGE 8 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+— int, signed, or signed int
+— unsigned, or unsigned int
+— long, signed long , long int , or signed long int
+— unsigned long , or unsigned long int
+— long long , signed long long , long long int , or signed long long int
+— unsigned long long , or unsigned long long int
+— _BitInt( constant-expression), or signed _BitInt( constant-expression)
+— unsigned _BitInt( constant-expression)
+— float
+— double
+— long double
+— _Decimal32
+— _Decimal64
+— _Decimal128
+— bool
+— float _Complex
+— double _Complex
+— long double _Complex
+— atomic type specifier
+— struct or union specifier
+— enum specifier
+— typedef name
+— typeof specifier
+3 The type specifier _Complex shall not be used if the implementation does not support complex
+types, and the type specifiers _Decimal32, _Decimal64, and _Decimal128 shall not be used if the
+implementation does not support decimal floating types (see 6.10.9.3).
+4 The parenthesized constant expression that follows the_BitInt keyword shall be an integer constant
+expression N that specifies the width (6.2.6.2) of the type. The value of N for unsigned _BitInt
+shall be greater than or equal to 1. The value of N for _BitInt shall be greater than or equal to 2.
+The value of N shall be less than or equal to the value of BITINT_MAXWIDTH (see 5.2.4.2.1).
+Semantics
+5 Specifiers for structures, unions, enumerations, atomic types, and typeof specifiers are discussed in
+6.7.2.1 through 6.7.2.5. Declarations of typedef names are discussed in 6.7.8. The characteristics of
+the other types are discussed in 6.2.5.
+6 For a declaration such that the declaration specifiers contain no type specifier a mechanism to infer
+the type from an initializer is discussed in 6.7.9. In such a declaration, optional elements, if any,
+of a sequence of declaration specifiers appertain to the inferred type (for qualifiers and attribute
+specifiers) or to the declared objects (for alignment specifiers).
+7 Each of the comma-separated multisets designates the same type, except that for bit-fields, it is
+implementation-defined whether the specifier int designates the same type as signed int or the
+same type as unsigned int .
+Forward references: atomic type specifiers (6.7.2.4), enumeration specifiers (6.7.2.2), structure and
+union specifiers (6.7.2.1), tags (6.7.2.3), type definitions (6.7.8).
+§ 6.7.2 Language 101
+
+===== PAGE 9 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.7.2.1 Structure and union specifiers
+Syntax
+1 struct-or-union-specifier:
+struct-or-union attribute-specifier-sequence opt identifieropt { member-declaration-list }
+struct-or-union attribute-specifier-sequence opt identifier
+struct-or-union:
+struct
+union
+member-declaration-list:
+member-declaration
+member-declaration-list member-declaration
+member-declaration:
+attribute-specifier-sequenceopt specifier-qualifier-list member-declarator-list opt ;
+static_assert-declaration
+specifier-qualifier-list:
+type-specifier-qualifier attribute-specifier-sequence opt
+type-specifier-qualifier specifier-qualifier-list
+type-specifier-qualifier:
+type-specifier
+type-qualifier
+alignment-specifier
+member-declarator-list:
+member-declarator
+member-declarator-list , member-declarator
+member-declarator:
+declarator
+declaratoropt : constant-expression
+Constraints
+2 A member declaration that does not declare an anonymous structure or anonymous union shall
+contain a member declarator list.
+3 A structure or union shall not contain a member with incomplete or function type (hence, a structure
+shall not contain an instance of itself, but may contain a pointer to an instance of itself), except that
+the last member of a structure with more than one named member may have incomplete array type;
+such a structure (and any union containing, possibly recursively, a member that is such a structure)
+shall not be a member of a structure or an element of an array.
+4 The expression that specifies the width of a bit-field shall be an integer constant expression with a
+nonnegative value that does not exceed the width of an object of the type that would be specified
+were the colon and expression omitted 143). If the value is zero, the declaration shall have no
+declarator.
+5 A bit-field shall have a type that is a qualified or unqualified version ofbool, signed int , unsigned
+143)While the number of bits in a bool object is at least CHAR_BIT, the width of a bool is just 1 bit.
+102 Language § 6.7.2.1
+
+===== PAGE 10 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+int, a bit-precise integer type, or other implementation-defined type. It is implementation-defined
+whether atomic types are permitted.
+6 An attribute specifier sequence shall not appear in a struct-or-union specifier without a member
+declaration list, except in a declaration of the form:
+struct-or-union attribute-specifier-sequence identifier ;
+The attributes in the attribute specifier sequence, if any, are thereafter considered attributes of the
+struct or union whenever it is named.
+Semantics
+7 As discussed in 6.2.5, a structure is a type consisting of a sequence of members, whose storage is
+allocated in an ordered sequence, and a union is a type consisting of a sequence of members whose
+storage overlap.
+8 Structure and union specifiers have the same form. The keywords struct and union indicate that
+the type being specified is, respectively, a structure type or a union type.
+9 The optional attribute specifier sequence in a struct-or-union specifier appertains to the structure
+or union type being declared. The optional attribute specifier sequence in a member declaration
+appertains to each of the members declared by the member declarator list; it shall not appear if the
+optional member declarator list is omitted. The optional attribute specifier sequence in a specifier
+qualifier list appertains to the type denoted by the preceding type specifier qualifiers. The attribute
+specifier sequence affects the type only for the member declaration or type name it appears in, not
+other types or declarations involving the same type.
+10 The member declaration list is a sequence of declarations for the members of the structure or union.
+If the member declaration list does not contain any named members, either directly or via an
+anonymous structure or anonymous union, the behavior is undefined144).
+11 A member of a structure or union may have any complete object type other than a variably modified
+type.145) In addition, a member may be declared to consist of a specified number of bits (including a
+sign bit, if any). Such a member is called a bit-field 146); its width is preceded by a colon.
+12 A bit-field is interpreted as having a signed or unsigned integer type consisting of the specified
+number of bits147). If the value 0 or 1 is stored into a nonzero-width bit-field of type bool, the value
+of the bit-field shall compare equal to the value stored; a bool bit-field has the semantics of a bool.
+13 An implementation may allocate any addressable storage unit large enough to hold a bit-field. If
+enough space remains, a bit-field that immediately follows another bit-field in a structure shall be
+packed into adjacent bits of the same unit. If insufficient space remains, whether a bit-field that
+does not fit is put into the next unit or overlaps adjacent units is implementation-defined. The
+order of allocation of bit-fields within a unit (high-order to low-order or low-order to high-order) is
+implementation-defined. The alignment of the addressable storage unit is unspecified.
+14 A bit-field declaration with no declarator, but only a colon and a width, indicates an unnamed
+bit-field.148) As a special case, a bit-field structure member with a width of zero indicates that no
+further bit-field is to be packed into the unit in which the previous bit-field, if any, was placed.
+15 An unnamed member whose type specifier is a structure specifier with no tag is called ananonymous
+structure; an unnamed member whose type specifier is a union specifier with no tag is called an
+anonymous union. The members of an anonymous structure or union are members of the containing
+structure or union, keeping their structure or union layout. This applies recursively if the containing
+structure or union is also anonymous.
+144)For further rules affecting compatibility and completeness of structure or union types, see 6.2.7 and 6.7.2.3.
+145)A structure or union cannot contain a member with a variably modified type because member names are not ordinary
+identifiers as defined in 6.2.3.
+146)The unary & (address-of) operator cannot be applied to a bit-field object; thus, there are no pointers to or arrays of bit-field
+objects.
+147)As specified in 6.7.2 above, if the actual type specifier used is int or a typedef-name defined as int, then it is
+implementation-defined whether the bit-field is signed or unsigned. This includes an int type specifier produced us-
+ing the typeof specifiers (6.7.2.5).
+148)An unnamed bit-field structure member is useful for padding to conform to externally imposed layouts.
+§ 6.7.2.1 Language 103
+
+===== PAGE 11 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+16 Each non-bit-field member of a structure or union object is aligned in an implementation-defined
+manner appropriate to its type.
+17 Within a structure object, the non-bit-field members and the units in which bit-fields reside have
+addresses that increase in the order in which they are declared. A pointer to a structure object,
+suitably converted, points to its initial member (or if that member is a bit-field, then to the unit in
+which it resides), and vice versa. There may be unnamed padding within a structure object, but not
+at its beginning.
+18 The size of a union is sufficient to contain the largest of its members. The value of at most one of the
+members can be stored in a union object at any time. A pointer to a union object, suitably converted,
+points to each of its members (or if a member is a bit-field, then to the unit in which it resides),
+and vice versa. The members of a union object overlap in such a way that pointers to them when
+converted to pointers to character type point to the same byte. There may be unnamed padding at
+the end of a union object, but not at its beginning.
+19 There may be unnamed padding at the end of a structure or union.
+20 As a special case, the last member of a structure with more than one named member may have an
+incomplete array type; this is called a flexible array member. In most situations, the flexible array
+member is ignored. In particular, the size of the structure is as if the flexible array member were
+omitted except that it may have more trailing padding than the omission would imply. However,
+when a . (or ->) operator has a left operand that is (a pointer to) a structure with a flexible array
+member and the right operand names that member, it behaves as if that member were replaced with
+the longest array (with the same element type) that would not make the structure larger than the
+object being accessed; the offset of the array shall remain that of the flexible array member, even if
+this would differ from that of the replacement array. If this array would have no elements, it behaves
+as if it had one element but the behavior is undefined if any attempt is made to access that element
+or to generate a pointer one past it.
+21 EXAMPLE 1 The following declarations illustrate the behavior when an attribute is written on a
+tag declaration:
+struct [[deprecated]] S; // valid, [[deprecated]] appertains to struct S
+void f(struct S *s); // valid, the struct S type has the [[deprecated]]
+// attribute
+struct S { // valid, struct S inherits the [[deprecated]] attribute
+int a; // from the previous declaration
+};
+void g(struct [[deprecated]] S s); // invalid
+22 EXAMPLE 2 The following illustrates anonymous structures and unions:
+struct v {
+union { // anonymous union
+struct { int i, j; }; // anonymous structure
+struct { long k, l; } w;
+};
+int m;
+} v1;
+v1.i = 2; // valid
+v1.k = 3; // invalid: inner structure is not anonymous
+v1.w.k = 5; // valid
+23 EXAMPLE 3 After the declaration:
+struct s { int n; double d[]; };
+the structure struct s has a flexible array member d. A typical way to use this is:
+104 Language § 6.7.2.1
+
+===== PAGE 12 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+int m = / * some value */;
+struct s *p = malloc(sizeof(struct s) + sizeof(double [m]));
+and assuming that the call to malloc succeeds, the object pointed to by p behaves, for most purposes,
+as if p had been declared as:
+struct { int n; double d[m]; } *p;
+(there are circumstances in which this equivalence is broken; in particular, the offsets of memberd
+might not be the same).
+24 Following the above declaration:
+struct s t1 = { 0 }; // valid
+struct s t2 = { 1, { 4.2 }}; // invalid
+t1.n = 4; // valid
+t1.d[0] = 4.2; // might be undefined behavior
+The initialization of t2 is invalid (and violates a constraint) because struct s is treated as if it did
+not contain member d. The assignment to t1.d[0] is probably undefined behavior, but it is possible
+that
+sizeof(struct s) >= offsetof(struct s, d) + sizeof(ouble)
+in which case the assignment would be legitimate. Nevertheless, it cannot appear in strictly
+conforming code.
+25 After the further declaration:
+struct ss { int n; };
+the expressions:
+sizeof(struct s) >= sizeof(struct ss)
+sizeof(struct s) >= offsetof(struct s, d)
+are always equal to 1.
+26 If sizeof(double) is 8, then after the following code is executed:
+struct s *s1;
+struct s *s2;
+s1 = malloc(sizeof(struct s) + 64);
+s2 = malloc(sizeof(struct s) + 46);
+and assuming that the calls to malloc succeed, the objects pointed to by s1 and s2 behave, for most
+purposes, as if the identifiers had been declared as:
+struct { int n; double d[8]; } *s1;
+struct { int n; double d[5]; } *s2;
+27 Following the further successful assignments:
+s1 = malloc(sizeof(struct s) + 10);
+s2 = malloc(sizeof(struct s) + 6);
+they then behave as if the declarations were:
+struct { int n; double d[1]; } *s1, *s2;
+§ 6.7.2.1 Language 105
+
+===== PAGE 13 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+and:
+double *dp;
+dp = &(s1->d[0]); // valid
+*dp = 42; // valid
+dp = &(s2->d[0]); // valid
+*dp = 42; // undefined behavior
+28 The assignment:
+*s1 = *s2;
+only copies the member n; if any of the array elements are within the first sizeof(struct s) bytes
+of the structure, they are set to an indeterminate representation, that may or may not coincide with a
+copy of the representation of the elements of the source array.
+29 EXAMPLE 4 Because members of anonymous structures and unions are considered to be members
+of the containing structure or union, struct s in the following example has more than one named
+member and thus the use of a flexible array member is valid:
+struct s {
+struct { int i; };
+int a[];
+};
+Forward references: declarators (6.7.6), tags (6.7.2.3).
+6.7.2.2 Enumeration specifiers
+Syntax
+1 enum-specifier:
+enum attribute-specifier-sequenceopt identifieropt enum-type-specifieropt
+{ enumerator-list }
+enum attribute-specifier-sequenceopt identifieropt enum-type-specifieropt
+{ enumerator-list , }
+enum identifier enum-type-specifier opt
+enumerator-list:
+enumerator
+enumerator-list , enumerator
+enumerator:
+enumeration-constant attribute-specifier-sequence opt
+enumeration-constant attribute-specifier-sequence opt = constant-expression
+enum-type-specifier:
+: specifier-qualifier-list
+2 All enumerations have an underlying type. The underlying type can be explicitly specified using an
+enum type specifier and is its fixed underlying type. If it is not explicitly specified, the underlying
+type is the enumeration’s compatible type, which is eitherchar or a standard or extended signed or
+unsigned integer type.
+Constraints
+3 For an enumeration with a fixed underlying type, the integer constant expression defining the value
+of the enumeration constant shall be representable in that fixed underlying type. The definition of an
+enumeration constant without a defining constant expression shall neither overflow nor wraparound
+the fixed underlying type by adding 1 to the previous enumeration constant.
+4 For an enumeration without a fixed underlying type, the expression that defines the value of an
+enumeration constant shall be an integer constant expression. For all the integer constant expressions
+which make up the values of the enumeration constants, there shall be a type capable of representing
+106 Language § 6.7.2.2
+
+===== PAGE 14 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+all the values that is a standard or extended signed or unsigned integer type, or char.
+5 If an enum type specifier is present, then the longest possible sequence of tokens that can be
+interpreted as a specifier qualifier list is interpreted as part of the enum type specifier. It shall name
+an integer type that is neither an enumeration nor a bit-precise integer type.
+6 An enum specifier of the form
+enum identifier enum-type-specifier
+may not appear except in a declaration of the form
+enum identifier enum-type-specifier ;
+unless it is immediately followed by an opening brace, an enumerator list (with an optional ending
+comma), and a closing brace.
+7 If two enum specifiers that include an enum type specifier declare the same type, the underlying
+types shall be compatible.
+Semantics
+8 The optional attribute specifier sequence in the enum specifier appertains to the enumeration; the
+attributes in that attribute specifier sequence are thereafter considered attributes of the enumeration
+whenever it is named. The optional attribute specifier sequence in the enumerator appertains to that
+enumerator.
+9 The identifiers in an enumerator list are declared as constants of the types specified below and may
+appear wherever such are permitted.149) An enumerator with = defines its enumeration constant as
+the value of the constant expression. If the first enumerator has no =, the value of its enumeration
+constant is zero. Each subsequent enumerator with no = defines its enumeration constant as the
+value of the constant expression obtained by adding 1 to the value of the previous enumeration
+constant. (The use of enumerators with = may produce enumeration constants with values that
+duplicate other values in the same enumeration.) The enumerators of an enumeration are also
+known as its members.
+10 The type for the members of an enumeration is called the enumeration member type.
+11 During the processing of each enumeration constant in the enumerator list, the type of the enumera-
+tion constant shall be:
+— the previously declared type, if it is a redeclaration of the same enumeration constant; or,
+— the enumerated type, for an enumeration with fixed underlying type; or,
+— int, if there are no previous enumeration constants in the enumerator list and no explicit =
+with a defining integer constant expression; or,
+— int, if given explicitly with = and the value of the integer constant expression is representable
+by an int; or,
+— the type of the integer constant expression, if given explicitly with = and if the value of the
+integer constant expression is not representable by int; or,
+— the type of the value from the previous enumeration constant with one added to it. If such
+an integer constant expression would overflow or wraparound the value of the previous
+enumeration constant from the addition of one, the type takes on either:
+— a suitably sized signed integer type (excluding the bit-precise signed integer types)
+capable of representing the value of the previous enumeration constant plus one; or,
+149)Thus, the identifiers of enumeration constants declared in the same scope are all required to be distinct from each other
+and from other identifiers declared in ordinary declarators.
+§ 6.7.2.2 Language 107
+
+===== PAGE 15 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+— a suitably sized unsigned integer type (excluding the bit-precise unsigned integer types)
+capable of representing the value of the previous enumeration constant plus one.
+A signed integer type is chosen if the previous enumeration constant being added is of signed
+integer type. An unsigned integer type is chosen if the previous enumeration constant is of
+unsigned integer type. If there is no suitably sized integer type described previously which
+can represent the new value, then the enumeration has no type which can represent all its
+values.150)
+12 For all enumerations without a fixed underlying type, each enumerated type shall be compatible
+with char, a signed integer type, or an unsigned integer type (excluding the bit-precise integer
+types). The choice of type is implementation-defined 151), but shall be capable of representing the
+values of all the members of the enumeration152).
+13 Enumeration constants can be redefined in the same scope with the same value as part of a redecla-
+ration of the same enumerated type.
+14 The enumeration member type for an enumerated type without fixed underlying type upon comple-
+tion is:
+— int if all the values of the enumeration are representable as an int; or,
+— the enumerated type. 153)
+15 The enumeration member type for an enumerated type with fixed underlying type is the enumerated
+type. The enumerated type is compatible with the underlying type of the enumeration. After possible
+lvalue conversion a value of the enumerated type behaves the same as the value with the underlying
+type, in particularly with all aspects of promotion, conversion, and arithmetic154).
+16 EXAMPLE The following fragment:
+enum hue { chartreuse, burgundy, claret=20, winedark };
+enum hue col, *cp;
+col = claret;
+cp = &col;
+if (*cp != burgundy)
+/* ... */
+makes hue the tag of an enumeration, and then declares col as an object that has that type and cp as
+a pointer to an object that has that type. The enumerated values are in the set {0, 1, 20, 21}.
+17 EXAMPLE Even if the value of an enumeration constant is generated by the implicit addition of
+one, an enumeration with a fixed underlying type does not exhibit typical overflow behavior:
+#include <limits.h>
+enum us : unsigned short {
+us_max = USHRT_MAX,
+us_violation, / * Constraint violation:
+USHRT_MAX + 1 would wraparound. */
+us_violation_2 = us _max + 1, / * Maybe constraint violation:
+USHRT_MAX + 1 may be promoted to "int", and
+result is too wide for the
+150)Therefore, a constraint has been violated.
+151)An implementation can delay the choice of which integer type until all enumeration constants have been seen.
+152)For further rules affecting compatibility and completeness of enumerated types see 6.2.7 and 6.7.2.3.
+153)The integer type selected during processing of the enumerator list (before completion) of the enumeration may not be the
+same as the compatible implementation-defined integer type selected for the completed enumeration.
+154)This means in particular that if the compatible type is bool, values of the enumerated type behave in all aspects the same
+as bool and the members only have values false and true. If it is a signed integer type and the constant expression of an
+enumeration constant overflows, a constraint for constant expressions (6.6) is violated.
+108 Language § 6.7.2.2

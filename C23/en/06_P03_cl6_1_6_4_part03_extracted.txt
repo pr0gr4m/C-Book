@@ -1,0 +1,336 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+encoding-prefix: one of
+u8
+u U L
+c-char-sequence:
+c-char
+c-char-sequence c-char
+c-char:
+any member of the source character set except
+the single-quote ’, backslash \, or new-line character
+escape-sequence
+escape-sequence:
+simple-escape-sequence
+octal-escape-sequence
+hexadecimal-escape-sequence
+universal-character-name
+simple-escape-sequence: one of
+\’ \" \? \\
+\a \b \f \n \r \t \v
+octal-escape-sequence:
+\ octal-digit
+\ octal-digit octal-digit
+\ octal-digit octal-digit octal-digit
+hexadecimal-escape-sequence:
+\x hexadecimal-digit
+hexadecimal-escape-sequence hexadecimal-digit
+Description
+2 An integer character constant is a sequence of one or more multibyte characters enclosed in single-
+quotes, as in ’x’. A UTF-8 character constant is the same, except prefixed by u8. A wchar_t character
+constant is prefixed by the letter L. A UTF-16 character constant is prefixed by the letter u. A UTF-32
+character constant is prefixed by the letter U. Collectively, wchar_t, UTF-16, and UTF-32 character
+constants are called wide character constants. With a few exceptions detailed later, the elements of
+the sequence are any members of the source character set; they are mapped in an implementation-
+defined manner to members of the execution character set.
+3 The single-quote ’, the double-quote ", the question-mark ?, the backslash \, and arbitrary integer
+values are representable according to the following table of escape sequences:
+single quote’ \’
+double quote " \"
+question mark ? \?
+backslash \ \\
+octal character \octal digits
+hexadecimal character \x hexadecimal digits
+64 Language § 6.4.4.4
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+4 The double-quote " and question-mark ? are representable either by themselves or by the escape
+sequences \" and \?, respectively, but the single-quote ’ and the backslash \ shall be represented,
+respectively, by the escape sequences \’ and \\.
+5 The octal digits that follow the backslash in an octal escape sequence are taken to be part of the
+construction of a single character for an integer character constant or of a single wide character for a
+wide character constant. The numerical value of the octal integer so formed specifies the value of
+the desired character or wide character.
+6 The hexadecimal digits that follow the backslash and the letter x in a hexadecimal escape sequence
+are taken to be part of the construction of a single character for an integer character constant or of a
+single wide character for a wide character constant. The numerical value of the hexadecimal integer
+so formed specifies the value of the desired character or wide character.
+7 Each octal or hexadecimal escape sequence is the longest sequence of characters that can constitute
+the escape sequence.
+8 In addition, characters not in the basic character set are representable by universal character names
+and certain non-graphic characters are representable by escape sequences consisting of the back-
+slash \ followed by a lowercase letter: \a, \b, \f, \n, \r, \t, and \v.86)
+Constraints
+9 The value of an octal or hexadecimal escape sequence shall be in the range of representable values
+for the corresponding type:
+Prefix Corresponding Type
+none unsigned char
+u8 char8_t
+L the unsigned type corresponding to wchar_t
+u char16_t
+U char32_t
+10 A UTF-8, UTF-16, or UTF-32 character constant shall not contain more than one character.87) The
+value shall be representable with a single UTF-8, UTF-16, or UTF-32 code unit, respectively.
+Semantics
+11 An integer character constant has type int. The value of an integer character constant containing
+a single character that maps to a single value in the literal encoding (6.2.9) is the numerical value
+of the representation of the mapped character in the literal encoding interpreted as an integer.
+The value of an integer character constant containing more than one character (e.g., ’ab’), or
+containing a character or escape sequence that does not map to a single value in the literal encoding,
+is implementation-defined. If an integer character constant contains a single character or escape
+sequence, its value is the one that results when an object with type char whose value is that of the
+single character or escape sequence is converted to type int.
+12 A UTF-8 character constant has type char8_t. If the UTF-8 character constant is not produced
+through a hexadecimal or octal escape sequence, the value of a UTF-8 character constant is equal to
+its ISO/IEC 10646 code point value, provided that the code point value can be encoded as a single
+UTF-8 code unit. Otherwise, the value of the UTF-8 character constant is the numeric value specified
+in the hexadecimal or octal escape sequence.
+13 A UTF-16 character constant has type char16_t which is an unsigned integer types defined in the
+<uchar.h> header. If the UTF-16 character constant is not produced through a hexadecimal or octal
+escape sequence, the value of a UTF-16 character constant is equal to its ISO/IEC 10646 code point
+value, provided that the code point value can be encoded as a single UTF-16 code unit. Otherwise,
+the value of the UTF-16 character constant is the numeric value specified in the hexadecimal or octal
+escape sequence.
+14 A UTF-32 character constant has type char32_t which is an unsigned integer types defined in the
+86)The semantics of these characters were discussed in 5.2.2. If any other character follows a backslash, the result is not a
+token and a diagnostic is required. See "future language directions" (6.11.4).
+87)For example u8’ab’ violates this constraint.
+§ 6.4.4.4 Language 65
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+<uchar.h> header. If the UTF-32 character constant is not produced through a hexadecimal or octal
+escape sequence, the value of a UTF-32 character constant is equal to its ISO/IEC 10646 code point
+value, provided that the code point value can be encoded as a single UTF-32 code unit. Otherwise,
+the value of the UTF-32 character constant is the numeric value specified in the hexadecimal or octal
+escape sequence.
+15 A wchar_t character constant prefixed by the letter L has type wchar_t, an integer type defined in
+the <stddef.h> header. The value of a wchar_t character constant containing a single multibyte
+character that maps to a single member of the extended execution character set is the wide character
+corresponding to that multibyte character in the implementation-defined wide literal encoding
+(6.2.9). The value of a wchar_t character constant containing more than one multibyte character or a
+single multibyte character that maps to multiple members of the extended execution character set,
+or containing a multibyte character or escape sequence not represented in the extended execution
+character set, is implementation-defined.
+16 EXAMPLE 1 The construction ’\0’ is commonly used to represent the null character.
+17 EXAMPLE 2 Consider implementations that use eight bits for objects that have type char. In an
+implementation in which type char has the same range of values as signed char , the integer
+character constant ’\xFF’ has the value −1; if type char has the same range of values as unsigned
+char, the character constant ’\xFF’ has the value +255.
+18 EXAMPLE 3 Even if eight bits are used for objects that have type char, the construction ’\x123’
+specifies an integer character constant containing only one character, since a hexadecimal escape
+sequence is terminated only by a non-hexadecimal character. To specify an integer character constant
+containing the two characters whose values are ’\x12’ and ’3’, the construction ’\0223’ can be
+used, since an octal escape sequence is terminated after three octal digits. (The value of this two-
+character integer character constant is implementation-defined.)
+19 EXAMPLE 4 Even if 12 or more bits are used for objects that have type wchar_t, the construction
+L’\1234’ specifies the implementation-defined value that results from the combination of the values
+0123 and ’4’.
+Forward references: common definitions <stddef.h> (7.21), the mbtowc function (7.24.7.2), Uni-
+code utilities <uchar.h> (7.30).
+6.4.4.5 Predefined constants
+Syntax
+1 predefined-constant:
+false
+true
+nullptr
+Description
+2 Some keywords represent constants of a specific value and type.
+3 The keywords false and true are constants of type bool with a value of 0 for false and 1 for
+true88).
+4 The keyword nullptr represents a null pointer constant. Details of its type are described in 7.21.2.
+6.4.5 String literals
+Syntax
+1 string-literal:
+encoding-prefixopt " s-char-sequenceopt "
+88)The constants false and true promote to type int, see 6.3.1.1. When used for arithmetic, in translation phase 4, they are
+signed values and the result of such arithmetic is consistent with the results of later translation phases.
+66 Language § 6.4.5
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+s-char-sequence:
+s-char
+s-char-sequence s-char
+s-char:
+any member of the source character set except
+the double-quote ", backslash \, or new-line character
+escape-sequence
+Constraints
+2 If a sequence of adjacent string literal tokens includes prefixed string literal tokens, the prefixed
+tokens shall all have the same prefix.
+Description
+3 A character string literal is a sequence of zero or more multibyte characters enclosed in double-quotes,
+as in "xyz". A UTF-8 string literal is the same, except prefixed by u8. A wchar_t string literal is the
+same, except prefixed by L. A UTF-16 string literal is the same, except prefixed by u. A UTF-32 string
+literal is the same, except prefixed by U. Collectively, wchar_t, UTF-16, and UTF-32 string literals are
+called wide string literals.
+4 The same considerations apply to each element of the sequence in a string literal as if it were in an
+integer character constant (for a character or UTF-8 string literal) or a wide character constant (for a
+wide string literal), except that the single-quote ’ is representable either by itself or by the escape
+sequence \’, but the double-quote " shall be represented by the escape sequence \".
+Semantics
+5 In translation phase 6, the multibyte character sequences specified by any sequence of adjacent
+character and identically-prefixed string literal tokens are concatenated into a single multibyte
+character sequence. If any of the tokens has an encoding prefix, the resulting multibyte character
+sequence is treated as having the same prefix; otherwise, it is treated as a character string literal.
+6 In translation phase 7, a byte or code of value zero is appended to each multibyte character sequence
+that results from a string literal or literals. 89) The multibyte character sequence is then used to
+initialize an array of static storage duration and length just sufficient to contain the sequence. For
+character string literals, the array elements have type char, and are initialized with the individual
+bytes of the multibyte character sequence corresponding to the literal encoding (6.2.9). For UTF-8
+string literals, the array elements have type char8_t, and are initialized with the characters of the
+multibyte character sequence, as encoded in UTF-8. For wide string literals prefixed by the letter
+L, the array elements have type wchar_t and are initialized with the sequence of wide characters
+corresponding to the wide literal encoding. For wide string literals prefixed by the letter u or U,
+the array elements have type char16_t or char32_t, respectively, and are initialized sequence of
+wide characters corresponding to UTF-16 and UTF-32 encoded text, respectively. The value of a
+string literal containing a multibyte character or escape sequence not represented in the execution
+character set is implementation-defined. Any hexadecimal escape sequence or octal escape sequence
+specified in a u8, u, or U string specifies a single char8_t, char16_t, or char32_t value and may
+result in the full character sequence not being valid UTF-8, UTF-16, or UTF-32.
+7 It is unspecified whether these arrays are distinct provided their elements have the appropriate
+values. If the program attempts to modify such an array, the behavior is undefined.
+8 EXAMPLE 1 This pair of adjacent character string literals
+"\x12" "3"
+89)A string literal might not be a string (see 7.1.1), because a null character can be embedded in it by a \0 escape sequence.
+§ 6.4.5 Language 67
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+produces a single character string literal containing the two characters whose values are ’\x12’ and
+’3’, because escape sequences are converted into single members of the execution character set just
+prior to adjacent string literal concatenation.
+9 EXAMPLE 2 Each of the sequences of adjacent string literal tokens
+"a" "b" L"c"
+"a" L"b" "c"
+L"a" "b" L"c"
+L"a" L"b" L"c"
+is equivalent to the string literal
+L"abc"
+Likewise, each of the sequences
+"a" "b" u"c"
+"a" u"b" "c"
+u"a" "b" u"c"
+u"a" u"b" u"c"
+is equivalent to
+u"abc"
+Forward references: common definitions <stddef.h> (7.21), the mbstowcs function (7.24.8.1),
+Unicode utilities <uchar.h> (7.30).
+6.4.6 Punctuators
+Syntax
+1 punctuator: one of
+[ ] ( ) { } . ->
+++ -- & * + - ~ !
+/ % << >> < > <= >= == != ^ | && ||
+? : :: ; ...
+= *= /= %= += -= <<= >>= &= ^= |=
+, # ##
+<: :> <% %> %: %:%:
+Semantics
+2 A punctuator is a symbol that has independent syntactic and semantic significance. Depending on
+context, it may specify an operation to be performed (which in turn may yield a value or a function
+designator, produce a side effect, or some combination thereof) in which case it is known as an
+operator (other forms of operator also exist in some contexts). An operand is an entity on which an
+operator acts.
+3 In all aspects of the language, the six tokens90)
+<: :> <% %> %: %:%:
+behave, respectively, the same as the six tokens
+[ ] { } # ##
+except for their spelling.91)
+90)These tokens are sometimes called "digraphs".
+91)Thus [ and <: behave differently when "stringized" (see 6.10.4.2), but can otherwise be freely interchanged.
+68 Language § 6.4.6
+
+===== PAGE 6 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Forward references: expressions (6.5), declarations (6.7), preprocessing directives (6.10), statements
+(6.8).
+6.4.7 Header names
+Syntax
+1 header-name:
+< h-char-sequence >
+" q-char-sequence "
+h-char-sequence:
+h-char
+h-char-sequence h-char
+h-char:
+any member of the source character set except
+the new-line character and >
+q-char-sequence:
+q-char
+q-char-sequence q-char
+q-char:
+any member of the source character set except
+the new-line character and "
+Semantics
+2 The sequences in both forms of header names are mapped in an implementation-defined manner to
+headers or external source file names as specified in 6.10.2.
+3 If the characters ’, \, ", //, or /* occur in the sequence between the < and > delimiters, the behavior
+is undefined. Similarly, if the characters ’, \, //, or /* occur in the sequence between the "
+delimiters, the behavior is undefined.92) Header name preprocessing tokens are recognized only
+within #include preprocessing directives and in implementation-defined locations within #pragma
+directives.93)
+4 EXAMPLE The following sequence of characters:
+0x3<1/a.h>1e2
+#include <1/a.h>
+#define const .member@$
+forms the following sequence of preprocessing tokens (with each individual preprocessing token
+delimited by a { on the left and a } on the right).
+{0x3}{<}{1}{/}{a}{.}{h}{>}{1e2}
+{#}{include} {<1/a.h>}
+{#}{define} { const}{.}{member}{@}{$}
+92)Thus, sequences of characters that resemble escape sequences cause undefined behavior.
+93)For an example of a header name preprocessing token used in a #pragma directive, see 6.10.10.
+§ 6.4.7 Language 69
+
+===== PAGE 7 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Forward references: source file inclusion (6.10.2).
+6.4.8 Preprocessing numbers
+Syntax
+1 pp-number:
+digit
+. digit
+pp-number identifier-continue
+pp-number ’ digit
+pp-number ’ nondigit
+pp-number e sign
+pp-number E sign
+pp-number p sign
+pp-number P sign
+pp-number .
+Description
+2 A preprocessing number begins with a digit optionally preceded by a period (.) and may be followed
+by valid identifier characters and the character sequences e+, e-, E+, E-, p+, p-, P+, or P-.
+3 Preprocessing number tokens lexically include all floating and integer constant tokens.
+Semantics
+4 A preprocessing number does not have type or a value; it acquires both after a successful conversion
+(as part of translation phase 7) to a floating constant token or an integer constant token.
+6.4.9 Comments
+1 Except within a character constant, a string literal, or a comment, the characters /* introduce a
+comment. The contents of such a comment are examined only to identify multibyte characters and
+to find the characters */ that terminate it.94)
+2 Except within a character constant, a string literal, or a comment, the characters // introduce a
+comment that includes all multibyte characters up to, but not including, the next new-line character.
+The contents of such a comment are examined only to identify multibyte characters and to find the
+terminating new-line character.
+3 EXAMPLE
+"a//b" // four-character string literal
+#include "//e" // undefined behavior
+// */ // comment, not syntax error
+f = g/ **//h; // equivalent to f = g / h;
+//\
+i(); // part of a two-line comment
+/\
+/ j(); // part of a two-line comment
+#define glue(x,y) x ##y
+glue(/,/) k(); // syntax error, not comment
+/*//*/ l(); // equivalent to l();
+m = n// **/o
++ p; // equivalent to m = n + p;
+94)Thus, /* . . .*/ comments do not nest.
+70 Language § 6.4.9

@@ -1,0 +1,411 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Annex L
+(normative)
+Analyzability
+L.1 Scope
+1 This annex specifies optional behavior that can aid in the analyzability of C programs.
+2 An implementation that defines __STDC_ANALYZABLE__ shall conform to the specifications in this
+annex.544)
+L.2 Definitions
+L.2.1
+1 out-of-bounds store
+an (attempted) access (3.1) that, at run time, for a given computational state, would modify (or, for
+an object declared volatile, fetch) one or more bytes that lie outside the bounds permitted by this
+document.
+L.2.2
+1 bounded undefined behavior
+undefined behavior (3.4.3) that does not perform an out-of-bounds store.
+2 Note 1 to entry: The behavior might perform a trap.
+3 Note 2 to entry: Any values produced might be unspecified values, and the representation of objects that are written to
+might become indeterminate.
+L.2.3
+1 critical undefined behavior
+undefined behavior that is not bounded undefined behavior.
+2 Note 1 to entry: The behavior might perform an out-of-bounds store or perform a trap.
+L.3 Requirements
+1 If the program performs a trap (3.19.5), the implementation is permitted to invoke a runtime-
+constraint handler. Any such semantics are implementation-defined.
+2 All undefined behavior shall be limited to bounded undefined behavior, except for the following
+which are permitted to result in critical undefined behavior:
+— An object is referred to outside of its lifetime (6.2.4).
+— A store is performed to an object that has two incompatible declarations (6.2.7),
+— A pointer is used to call a function whose type is not compatible with the referenced type
+(6.2.7, 6.3.2.3, 6.5.2.2).
+— An lvalue does not designate an object when evaluated (6.3.2.1).
+— The program attempts to modify a string literal (6.4.5).
+— The operand of the unary * operator has an invalid value (6.5.3.2).
+— Addition or subtraction of a pointer into, or just beyond, an array object and an integer type
+produces a result that points just beyond the array object and is used as the operand of a unary
+* operator that is evaluated (6.5.6).
+— An attempt is made to modify an object defined with a const-qualified type through use of an
+lvalue with non-const-qualified type (6.7.3).
+544)Implementations that do not define __STDC_ANALYZABLE__ are not required to conform to these specifications.
+670 Analyzability § L.3
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+— An argument to a function or macro defined in the standard library has an invalid value or a
+type not expected by a function with variable number of arguments (7.1.4).
+— The longjmp function is called with a jmp_buf argument where the most recent invocation
+of the setjmp macro in the same invocation of the program with the corresponding jmp_buf
+argument is nonexistent, or the invocation was from another thread of execution, or the
+function containing the invocation has terminated execution in the interim, or the invocation
+was within the scope of an identifier with variably modified type and execution has left that
+scope in the interim (7.13.2.1).
+— The value of a pointer that refers to space deallocated by a call to the free or realloc function is
+used (7.24.3).
+— A string or wide string utility function accesses an array beyond the end of an object (7.26.1,
+7.31.4).
+§ L.3 Analyzability 671
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Annex M
+(informative)
+Change History
+M.1 Fifth Edition
+1 Major changes in this fifth edition (__STDC_VERSION__ 202311L) include:
+— add new keywords such as bool, static_assert, true, false, thread_local and others,
+and allowed implementations to provide macros for the older spelling with a leading under-
+score followed by a capital letter as well as defining old and new keywords as macros to enable
+transition of programs easily;
+— removed integer width constraints and obsolete sign representations (so-called "1’s comple-
+ment" and "sign-magnitude");
+— added a one-argument version of static_assert;
+— removed support for function definitions with identifier lists;
+— mandated function declarations whose parameter list is empty be treated the same as a
+parameter list which only contain a single void;
+— harmonization with ISO/IEC 9945 (POSIX):
+• extended month name formats for strftime
+• integration of functions: gmtime_r, localtime_r, memccpy, strdup, strndup
+— harmonization with floating point standard IEC 60559:
+• integration of binary floating-point technical specification TS 18661-1
+• integration of decimal floating-point technical specification TS 18661-2
+• integration of mathematical functions technical specification TS 18661-4a
+— made the DECIMAL_DIG macro obsolescent;
+— added version test macros to library headers that contained changes to aid in upgrading and
+portability to be used alongside the __STDC_VERSION__ macro;
+— allowed placement of labels in front of declarations and at the end of compound statement;
+— added the attributes feature, which includes the attributes:
+• deprecated, for marking entities as discouraged for future use;
+• fallthrough, for explicitly marking cases where falling through in switches or labels is
+intended rather than accidental;
+• maybe_unused, for marking entities which may end up not being used;
+• nodiscard, for marking entities which, when used, should have their value handled in
+some way by a program;
+• reproducible, for marking function types for which inputs may always produce pre-
+dictable output if given the same input (e.g., cached data) but for which the order of such
+calls still matter;
+• unsequenced, for marking function types which always produce predictable output and
+have no dependencies upon other data (and other relevant caveats), and,
+• noreturn, for indicating a function shall never return;
+— added the u8 character prefix to match the u8 string prefix;
+672 Change History § M.1
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+— mandated all u8, u, and U strings be UTF-8, UTF-16, and UTF-32, respectively, as defined by
+ISO/IEC 10646;
+— separated the literal, wide literal, and UTF-8 literal, UTF-16 literal, and UTF-32 literal encodings
+for strings and characters and now have a solely execution-based version of these, particularly
+execution and wide execution encodings;
+— added mbrtoc8 and c8rtomb functions missing from <uchar.h>;
+— compound literals may also include storage-class specifiers as part of the type to change the
+lifetime of the compound literal (and possibly turn it into a constant expression)
+— added the constexpr specifier for object definitions and improved what is recognized as a
+constant expression in conjunction with the constexpr storage-class specifier;
+— added the typeof and typeof_unqual operations for deducing the type of an expression;
+— improved tag compatibility rules, enabling more types to be compatible with other types;
+— added the _BitInt the bit-precise integer types;
+— improved rules for handling enumerations without underlying types, in particular allowing
+for enumerations without fixed underlying type to have value representations that have a
+greater range than int;
+— added a new colon-delimited type specifier for enumerations to specify a fixed underlying
+type (and which, subject to an implementation’s definitions governing such constructs, adopt
+the fixed underlying type’s rules for padding, alignment, and sizing within structures and
+unions as well as with bit-fields);
+— added a new header <stdbit.h> and a suite of bit and byte-handling utilities for portable
+access to many implementation’s most efficiency functionality;
+— modified existing functions to preserve the const-ness of the type placed into the function;
+— added a feature to embed binary data as faithfully as possible with a new preprocessor directive
+#embed;
+— added a nullptr constant and a nullptr_t type with a well-defined underlying representa-
+tion identical to a pointer to void;
+— added the __VA_OPT__ specifier and clarified language in the handling of macro invocation
+and arguments;
+— mandated support for variably-modified types (but not variable-length arrays themselves);
+— ellipses on functions may appear without a preceding parameter in the parameter list of
+functions and va_start no longer requires such an argument to be passed to it;
+— Unicode identifiers allowed in syntax following Unicode Standard Annex, UAX #31;
+— added the memset_explicit function for making sensitive information inaccessible;
+— certain type definitions (i.e., exact-width integer types such as int128_t), bit-precise integer
+types, and extended integer types may exceed the normal boundaries of intmax_t and
+uintmax_t for signed and unsigned integer types, respectively;
+— names of functions, macros, and variables in this document, where clarified, are potentially
+reserved rather than reserved to avoid undefined behavior for a large class of identifiers used
+by programs existing and to be created;
+— mandated support for call_once;
+— allowed ptrdiff_t to be an integer type of at least 16, rather than requiring an integer type
+with a width of at least 17;
+§ M.1 Change History 673
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+— added the __has_include feature for conditional inclusion expression preprocessor directives
+to check if a header is available for inclusion;
+— changed the type qualifiers of the _Imaginary_I and _Complex_I macros;
+— added @, $, and ‘ (backtick) into the source and execution character set;
+— enhanced the auto type specifier for single object definitions using type inference;
+— added the #elifdef and #elifndef conditional inclusion preprocessor directives;
+— added the #warning preprocessing directive;
+— binary integer literals and appropriate formatting for input/output of binary integer numbers;
+— digit separators with ’ (single quotation mark);
+— removed conditional support for mixed wide and narrow string literal concatenation;
+— added support for additional time bases, as well as timespec_getres, in <time.h>;
+— zero-sized reallocations with realloc are undefined behavior;
+— added an unreachable feature which has undefined behavior if reached during program
+execution.
+M.2 Fourth Edition
+1 There were no major changes in the fourth edition ( __STDC_VERSION__ 201710L), only technical
+corrections and clarifications.
+M.3 Third Edition
+1 Major changes in the third edition (__STDC_VERSION__ 201112L) included:
+— conditional (optional) features (including some that were previously mandatory)
+— support for multiple threads of execution including an improved memory sequencing model,
+atomic objects, and thread storage (<stdatomic.h> and <threads.h>)
+— additional floating-point characteristic macros ( <float.h>)
+— querying and specifying alignment of objects ( <stdalign.h>, <stdlib.h>)
+— Unicode characters and strings ( <uchar.h>) (originally specified in ISO/IEC TR 19769:2004)
+— type-generic expressions
+— static assertions
+— anonymous structures and unions
+— no-return functions
+— macros to create complex numbers ( <complex.h>)
+— support for opening files for exclusive access
+— removed the gets function (<stdio.h>)
+— added the aligned_alloc, at_quick_exit, and quick_exit functions (<stdlib.h>)
+— (conditional) support for bounds-checking interfaces (originally specified in ISO/IEC TR 24731–
+1:2007)
+— (conditional) support for analyzability
+674 Change History § M.3
+
+===== PAGE 6 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+M.4 Second Edition
+1 Major changes in the second edition (__STDC_VERSION__ 199901L) included:
+— restricted character set support via digraphs and <iso646.h> (originally specified in
+ISO/IEC 9899:1990/Amd 1:1995)
+— wide character library support in <wchar.h> and <wctype.h> (originally specified in
+ISO/IEC 9899:1990/Amd 1:1995)
+— more precise aliasing rules via effective type
+— restricted pointers
+— variable length arrays
+— flexible array members
+— static and type qualifiers in parameter array declarators
+— complex (and imaginary) support in <complex.h>
+— type-generic math macros in <tgmath.h>
+— the long long int type and library functions
+— extended integer types
+— increased minimum translation limits
+— additional floating-point characteristics in <float.h>
+— remove implicit int
+— reliable integer division
+— universal character names ( \u and \U)
+— extended identifiers
+— hexadecimal floating constants and %a and %A printf/scanf conversion specifiers
+— compound literals
+— designated initializers
+— // comments
+— specified width integer types and corresponding library functions in <inttypes.h> and
+<stdint.h>
+— remove implicit function declaration
+— preprocessor arithmetic done in intmax_t/uintmax_t
+— mixed declarations and statements
+— new block scopes for selection and iteration statements
+— integer constant type rules
+— integer promotion rules
+— macros with a variable number of arguments ( __VA_ARGS__)
+— the vscanf family of functions in <stdio.h> and <wchar.h>
+— additional math library functions in <math.h>
+§ M.4 Change History 675
+
+===== PAGE 7 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+— treatment of error conditions by math library functions ( math_errhandling)
+— floating-point environment access in <fenv.h>
+— IEC 60559 (also known as IEC 559 or IEEE 754 arithmetic) support
+— trailing comma allowed in enum declaration
+— %lf conversion specifier allowed in printf
+— inline functions
+— the snprintf family of functions in <stdio.h>
+— boolean type in <stdbool.h>
+— idempotent type qualifiers
+— empty macro arguments
+— new structure type compatibility rules (tag compatibility)
+— additional predefined macro names
+— _Pragma preprocessing operator
+— standard pragmas
+— __func__ predefined identifier
+— va_copy macro
+— additional strftime conversion specifiers
+— LIA compatibility annex
+— deprecate ungetc at the beginning of a binary file
+— remove deprecation of aliased array parameters
+— conversion of array to pointer not limited to lvalues
+— relaxed constraints on aggregate and union initialization
+— relaxed restrictions on portable header names
+— return without expression not permitted in function that returns a value (and vice versa)
+M.5 First Edition, Amendment 1
+1 Major changes in the amendment to the first edition (__STDC_VERSION__ 199409L) included:
+— addition of the predefined __STDC_VERSION__ macro
+— restricted character set support via digraphs and <iso646.h>
+— wide character library support in <wchar.h> and <wctype.h>
+676 Change History § M.5
+
+===== PAGE 8 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Bibliography
+[1] ISO/IEC 646:1991, Information technology — ISO 7-bit coded character set for information inter-
+change.
+[2] ISO/IEC 9945–2:1993, Information technology — Portable Operating System Interface (POSIX) —
+Part 2: Shell and Utilities.
+[3] ISO/IEC TR 10176:2003, Information technology — Guidelines for the preparation of programming
+language standards.
+[4] ISO/IEC 10967–1:2012, Information technology — Language independent arithmetic — Part 1:
+Integer and floating point arithmetic.
+[5] ISO/IEC TR 19769:2004, Information technology — Programming languages, their environments and
+system software interfaces — Extensions for the programming language C to support new character
+data types.
+[6] ISO/IEC TR 24731–1:2007, Information technology — Programming languages, their environments
+and system software interfaces — Extensions to the C library — Part 1: Bounds-checking interfaces .
+[7] IEC 60559:1989, Binary floating-point arithmetic for microprocessor systems.
+[8] ISO/IEC 60559:2011, Floating-point arithmetic.
+[9] IEEE 754-1985 IEEE Standard for Binary Floating-Point Arithmetic.
+[10] IEEE 754-2019 IEEE Standard for Floating-Point Arithmetic.
+[11] ANSI/IEEE 854–1987, American National Standard for Radix-Independent Floating-Point Arith-
+metic.
+[12] ANSI X3/TR–1–82 (1982), American National Dictionary for Information Processing Systems ,
+Information Processing Systems Technical Report.
+[13] "The C Reference Manual" by Dennis M. Ritchie, a version of which was published in The
+C Programming Language by Brian W. Kernighan and Dennis M. Ritchie, Prentice-Hall, Inc.,
+(1978). Copyright owned by AT&T.
+[14] 1984 /usr/group Standard by the /usr/group Standards Committee, Santa Clara, California,
+USA, November 1984.
+[15] The Unicode Consortium. Unicode Standard Annex, UAX #31, Unicode Identifier and Pattern
+Syntax [online]. Edited by Mark Davis. Revision 33; issued for Unicode 13.0.0. 2020-02-
+13 [viewed 2020-05-27]. Available at https://www.unicode.org/reports/tr31/tr31-33.
+html.
+Bibliography 677
+
+===== PAGE 9 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Index
+! (exclamation-mark punctuator), 68
+! (logical negation operator), 81
+!= (inequality operator), 86
+!= (not-equal punctuator), 68
+# (hash punctuator), 68
+# preprocessing directive, 187
+# punctuator, 163
+## (hash-hash punctuator), 68
+#define preprocessing directive, 179
+#elif preprocessing directive, 167
+#elifdef preprocessing directive, 168
+#elifndef preprocessing directive, 168
+#else preprocessing directive, 168
+#embed preprocessing directive, 171
+#endif preprocessing directive, 168
+#error preprocessing directive, 8, 186
+#if preprocessing directive, 167
+#ifdef preprocessing directive, 168
+#ifndef preprocessing directive, 168
+#include preprocessing directive, 10, 170
+#line preprocessing directive, 185
+#pragma preprocessing directive, 186
+#undef preprocessing directive, 183, 193
+⌈x⌉, 7
+⌊x⌋, 7
+& (bitwise AND operator), 87
+&& (logical AND operator), 16, 88
+&= (bitwise AND assignment operator), 92
+’ ’ (space character), 10, 19, 51, 206, 208, 451
+( (opening parenthesis punctuator), 68
+() (cast operator), 82
+() (function-call operator), 74
+() (parentheses punctuator), 130, 154, 155
+(){} (compound-literal operator), 78
+) (closing parenthesis punctuator), 68
+* (asterisk punctuator), 68, 127, 128
+* (indirection operator), 74, 80
+* (multiplication operator), 83, 540
+*= (asterisk-equal punctuator), 68
+*= (multiplication assignment operator), 92
++ (addition operator), 74, 80, 84, 542
++ (plus punctuator), 68
++ (unary plus operator), 81
++ format flag, 332, 416
+++ (plus-plus punctuator), 68
+++ (postfix increment operator), 48, 77
+++ (prefix increment operator), 48, 80
++= (addition assignment operator), 92
++= (plus-equal punctuator), 68
+, (comma operator), 16, 92
+, (comma punctuator), 68, 73, 96, 102, 106, 113,
+136
+− (minus punctuator), 68
+− (subtraction operator), 84, 542
+− (unary minus operator), 81, 513
+- format flag, 332, 416
+-- (minus-minus punctuator), 68
+-- (postfix decrement operator), 48, 77
+-- (prefix decrement operator), 48, 80
+-= (minus-equal punctuator), 68
+-= (subtraction assignment operator), 92
+-> (minus-greater punctuator), 68
+-> (structure/union pointer operator), 75
+. (dot punctuator), 68, 136
+. (structure/union member operator), 48, 75
+... (ellipsis punctuator), 68, 130, 179
+/ (division operator), 83, 540
+/ (slash punctuator), 68
+/* * / (comment delimiters), 70
+// (comment delimiter), 70
+/= (division assignment operator), 92
+/= (slash-equal punctuator), 68
+: (colon punctuator), 68, 102
+:> (alternative spelling of ]), 68
+:> (colon greater punctuator), 68
+; (semicolon punctuator), 68, 96, 102, 153, 155,
+156
+< (less punctuator), 68
+< (less-than operator), 86
+</owo/uwurandom> header, 176
+<: (alternative spelling of [), 68
+<: (less-colon punctuator), 68
+<< (left-shift operator), 85
+<< (less-less punctuator), 68
+<<= (left-shift assignment operator), 92
+<<= (less-less equal punctuator), 68
+<= (less-equal punctuator), 68
+<= (less-than-or-equal-to operator), 86
+<% (alternative spelling of {), 68
+<% (less-percent punctuator), 68
+<assert.h> header, 174, 175, 191, 192, 195,
+220, 475
+<complex.h> header, 24, 29, 139, 189, 191, 196,
+197, 199–204, 386, 387, 456, 475, 540,
+541, 542, 543, 559, 560, 595, 598, 604,
+674, 675
+<ctype.h> header, 191, 206, 207, 208, 456, 476
+<errno.h> header, 149, 191, 210, 456, 476, 622
+<fenv.h> header, 8, 13, 15, 24, 29, 33, 92, 149,
+191, 211, 213–215, 217–222, 238, 456,
+476, 510, 513, 516–518, 527, 531, 533,
+676
+<float.h> header, vi, 8, 9, 21, 22, 24, 28, 29,
+191, 223, 236, 336, 360, 421, 434, 456,
+678 Bibliography
+

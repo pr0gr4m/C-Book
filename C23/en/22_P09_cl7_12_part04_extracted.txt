@@ -1,0 +1,207 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The llquantexpdN functions compute the quantum exponent (5.2.4.2.3) of a finite argument. If x is
+infinite or NaN, they compute LLONG_MIN, the "invalid" floating-point exception is raised, and a
+domain error occurs.
+Returns
+3 The llquantexpdN functions return the quantum exponent of x.
+7.12.16 Decimal re-encoding functions
+1 IEC 60559 specifies two different schemes to encode significands in the object representation of a
+decimal floating-point object: one based on decimal encoding (which packs three decimal digits
+into 10 bits), the other based on binary encoding (as a binary integer). An implementation may use
+either of these encoding schemes for its decimal floating types. The re-encoding functions in this
+subclause provide conversions between external decimal data with a given encoding scheme and
+the implementation’s corresponding decimal floating type.
+7.12.16.1 The encodedecdN functions
+Synopsis
+1 #include <math.h>
+#ifdef __STDC_IEC_60559_DFP__
+void encodedecd32 (unsigned char encptr[restrict static 4],
+const _Decimal32*restrict xptr);
+void encodedecd64 (unsigned char encptr[restrict static 8],
+const _Decimal64*restrict xptr);
+void encodedecd128 (unsigned char encptr[restrict static 16],
+const _Decimal128*restrict xptr);
+#endif
+Description
+2 The encodedecdN functions convert *xptr into an IEC 60559 decimalN encoding in the encoding
+scheme based on decimal encoding of the significand and store the resulting encoding as an N/8
+element array, with8 bits per array element, in the object pointed to by encptr. The order of bytes
+in the array is implementation-defined. These functions preserve the value of *xptr and raise no
+floating-point exceptions. If *xptr is non-canonical, these functions may or may not produce a
+canonical encoding.
+Returns
+3 The encodedecdN functions return no value.
+7.12.16.2 The decodedecdN functions
+Synopsis
+1 #include <math.h>
+#ifdef __STDC_IEC_60559_DFP__
+void decodedecd32 (_Decimal32 * restrict xptr,
+const unsigned char encptr[restrict static 4]);
+void decodedecd64 (_Decimal64 * restrict xptr,
+const unsigned char encptr[restrict static 8]);
+void decodedecd128 (_Decimal128 * restrict xptr,
+const unsigned char encptr[restrict static 16]);
+#endif
+Description
+15
+2 The decodedecdN functions interpret the N/8 element array pointed to by encptr as an IEC 60559
+decimalN encoding, with 8 bits per array element, in the encoding scheme based on decimal
+280 Library § 7.12.16.2
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+encoding of the significand. The order of bytes in the array is implementation-defined. These
+functions convert the given encoding into a value of the decimal floating type, and store the result in
+the object pointed to byxptr. These functions preserve the encoded value and raise no floating-point
+exceptions. If the encoding is non-canonical, these functions may or may not produce a canonical
+representation.
+Returns
+3 The decodedecdN functions return no value.
+7.12.16.3 The encodebindN functions
+Synopsis
+1 #include <math.h>
+#ifdef __STDC_IEC_60559_DFP__
+void encodebind32 (unsigned char encptr[restrict static 4],
+const _Decimal32 * restrict xptr);
+void encodebind64 (unsigned char encptr[restrict static 8],
+const _Decimal64 * restrict xptr);
+void encodebind128 (unsigned char encptr[restrict static 16],
+const _Decimal128 * restrict xptr);
+#endif
+Description
+2 The encodebindN functions convert *xptr into an IEC 60559 decimalN encoding in the encoding
+scheme based on binary encoding of the significand and store the resulting encoding as an N/8
+element array, with8 bits per array element, in the object pointed to by encptr. The order of bytes
+in the array is implementation-defined. These functions preserve the value of *xptr and raise no
+floating-point exceptions. If *xptr is non-canonical, these functions may or may not produce a
+canonical encoding.
+Returns
+3 The encodebindN functions return no value.
+7.12.16.4 The decodebindN functions
+Synopsis
+1 #include <math.h>
+#ifdef __STDC_IEC_60559_DFP__
+void decodebind32 (_Decimal32 * restrict xptr,
+const unsigned char encptr[restrict static 4]);
+void decodebind64 (_Decimal64 * restrict xptr,
+const unsigned char encptr[restrict static 8]);
+void decodebind128 (_Decimal128 * restrict xptr,
+const unsigned char encptr[restrict static 16]);
+#endif
+Description
+2 The decodebindN functions interpret the N/8 element array pointed to by encptr as an IEC 60559
+decimalN encoding, with 8 bits per array element, in the encoding scheme based on binary encoding
+of the significand. The order of bytes in the array is implementation-defined. These functions convert
+the given encoding into a value of decimal floating type, and store the result in the object pointed to
+by xptr. These functions preserve the encoded value and raise no floating-point exceptions. If the
+encoding is non-canonical, these functions may or may not produce a canonical representation.
+Returns
+3 The decodebindN functions return no value.
+§ 7.12.16.4 Library 281
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.12.17 Comparison macros
+1 The relational and equality operators support the usual mathematical relationships between numeric
+values. For any ordered pair of numeric values exactly one of the relationships — less, greater, and
+equal — is true. Relational operators may raise the "invalid" floating-point exception when argument
+values are NaNs. For a NaN and a numeric value, or for two NaNs, just the unordered relationship
+is true.301) Subclauses 7.12.17.1 through 7.12.17.6 provide macros that are quiet versions of the
+relational operators: the macros do not raise the "invalid" floating-point exception as an effect
+of quiet NaN arguments. The comparison macros facilitate writing efficient code that accounts
+for quiet NaNs without suffering the "invalid" floating-point exception. In the synopses in this
+subclause, real-floating indicates that the argument shall be an expression of real floating type 302)
+(both arguments need not have the same type).303) If either argument has decimal floating type, the
+other argument shall have decimal floating type as well.
+7.12.17.1 The isgreater macro
+Synopsis
+1 #include <math.h>
+int isgreater (real-floating x, real-floating y);
+Description
+2 The isgreater macro determines whether its first argument is greater than its second argument.
+The value of isgreater(x,y) is always equal to (x)> (y) ; however, unlike (x)> (y) , isgreater
+(x,y) does not raise the "invalid" floating-point exception when x and y are unordered and neither
+is a signaling NaN.
+Returns
+3 The isgreater macro returns the value of (x)> (y) .
+7.12.17.2 The isgreaterequal macro
+Synopsis
+1 #include <math.h>
+int isgreaterequal (real-floating x, real-floating y);
+Description
+2 The isgreaterequal macro determines whether its first argument is greater than or equal to its
+second argument. The value of isgreaterequal(x,y) is always equal to (x)>= (y) ; however,
+unlike (x)>= (y) , isgreaterequal(x,y) does not raise the "invalid" floating-point exception
+when x and y are unordered and neither is a signaling NaN.
+Returns
+3 The isgreaterequal macro returns the value of (x)>= (y) .
+7.12.17.3 The isless macro
+Synopsis
+1 #include <math.h>
+int isless (real-floating x, real-floating y);
+Description
+2 The isless macro determines whether its first argument is less than its second argument. The value
+of isless(x,y) is always equal to (x)< (y) ; however, unlike (x)< (y) , isless(x,y) does not
+301)IEC 60559 requires that the built-in relational operators raise the "invalid" floating-point exception if the operands
+compare unordered, as an error indicator for programs written without consideration ofNaNs; the result in these cases is
+false.
+302)If any argument is of integer type, or any other type that is not a real floating type, the behavior is undefined.
+303)Whether an argument represented in a format wider than its semantic type is converted to the semantic type is unspecified.
+282 Library § 7.12.17.3
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+raise the "invalid" floating-point exception when x and y are unordered and neither is a signaling
+NaN.
+Returns
+3 The isless macro returns the value of (x) < (y).
+7.12.17.4 The islessequal macro
+Synopsis
+1 #include <math.h>
+int islessequal (real-floating x, real-floating y);
+Description
+2 The islessequal macro determines whether its first argument is less than or equal to its second
+argument. The value of islessequal(x,y) is always equal to (x)<= (y) ; however, unlike (x)<=
+(y), islessequal(x,y) does not raise the "invalid" floating-point exception when x and y are
+unordered and neither is a signaling NaN.
+Returns
+3 The islessequal macro returns the value of (x)<= (y) .
+7.12.17.5 The islessgreater macro
+Synopsis
+1 #include <math.h>
+int islessgreater (real-floating x, real-floating y);
+Description
+2 The islessgreater macro determines whether its first argument is less than or greater than its
+second argument. The islessgreater(x,y) macro is similar to (x)< (y)|| (x)> (y) ; however,
+islessgreater(x,y) does not raise the "invalid" floating-point exception when x and y are un-
+ordered and neither is a signaling NaN (nor does it evaluate x and y twice).
+Returns
+3 The islessgreater macro returns the value of (x)< (y)|| (x)> (y) .
+7.12.17.6 The isunordered macro
+Synopsis
+1 #include <math.h>
+int isunordered (real-floating x, real-floating y);
+Description
+2 The isunordered macro determines whether its arguments are unordered. It raises no floating-point
+exceptions if neither argument is a signaling NaN.
+Returns
+3 The isunordered macro returns 1 if its arguments are unordered and 0 otherwise.
+7.12.17.7 The iseqsig macro
+Synopsis
+1 #include <math.h>
+int iseqsig (real-floating x, real-floating y);
+Description
+2 The iseqsig macro determines whether its arguments are equal. If an argument is aNaN, a domain
+error occurs for the macro, as if a domain error occurred for a function (7.12.1).
+§ 7.12.17.7 Library 283
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+3 The iseqsig macro returns 1 if its arguments are equal and 0 otherwise.
+284 Library § 7.12.17.7
+

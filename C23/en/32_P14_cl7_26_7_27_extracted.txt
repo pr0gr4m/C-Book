@@ -1,0 +1,687 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.26 String handling <string.h>
+7.26.1 String function conventions
+1 The header <string.h> declares one type, several functions, several type-generic functions, and
+defines two macros useful for manipulating arrays of character type and other objects treated as
+arrays of character type.373) The type is size_t and one of the macros is NULL (both described in
+7.21). Various methods are used for determining the lengths of the arrays, but in all cases a char *
+or void * argument points to the initial (lowest addressed) character of the array. If an array is
+accessed beyond the end of an object, the behavior is undefined.
+2 The macro
+__STDC_VERSION_STRING_H__
+is an integer constant expression with a value equivalent to 202311L.
+3 Where an argument declared as size_t n specifies the length of the array for a function, n can have
+the value zero on a call to that function. Unless explicitly stated otherwise in the description of a
+particular function in this subclause, pointer arguments on such a call shall still have valid values, as
+described in 7.1.4. On such a call, a function that locates a character finds no occurrence, a function
+that compares two character sequences returns zero, and a function that copies characters copies
+zero characters.
+4 For all functions in this subclause, each character shall be interpreted as if it had the type unsigned
+char (and therefore every possible object representation is valid and has a different value).
+7.26.2 Copying functions
+7.26.2.1 The memcpy function
+Synopsis
+1 #include <string.h>
+void *memcpy(void * restrict s1, const void * restrict s2, size_t n);
+Description
+2 The memcpy function copies n characters from the object pointed to by s2 into the object pointed to
+by s1. If copying takes place between objects that overlap, the behavior is undefined.
+Returns
+3 The memcpy function returns the value of s1.
+7.26.2.2 The memccpy function
+Synopsis
+1 #include <string.h>
+void *memccpy(void * restrict s1, const void * restrict s2, int c, size_t n);
+Description
+2 The memccpy function copies characters from the object pointed to by s2 into the object pointed to
+by s1, stopping after the first occurrence of character c (converted to an unsigned char ) is copied,
+or after n characters are copied, whichever comes first. If copying takes place between objects that
+overlap, the behavior is undefined.
+Returns
+3 The memccpy function returns a pointer to the character after the copy of c in s1, or a null pointer if
+c was not found in the first n characters of s2.
+7.26.2.3 The memmove function
+373)See "future library directions" (7.33.17).
+§ 7.26.2.3 Library 377
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Synopsis
+1 #include <string.h>
+void *memmove(void *s1, const void *s2, size_t n);
+Description
+2 The memmove function copies n characters from the object pointed to by s2 into the object pointed to
+by s1. Copying takes place as if the n characters from the object pointed to by s2 are first copied
+into a temporary array of n characters that does not overlap the objects pointed to by s1 and s2, and
+then the n characters from the temporary array are copied into the object pointed to by s1.
+Returns
+3 The memmove function returns the value of s1.
+7.26.2.4 The strcpy function
+Synopsis
+1 #include <string.h>
+char *strcpy(char * restrict s1, const char * restrict s2);
+Description
+2 The strcpy function copies the string pointed to by s2 (including the terminating null character)
+into the array pointed to by s1. If copying takes place between objects that overlap, the behavior is
+undefined.
+Returns
+3 The strcpy function returns the value of s1.
+7.26.2.5 The strncpy function
+Synopsis
+1 #include <string.h>
+char *strncpy(char * restrict s1, const char * restrict s2, size_t n);
+Description
+2 The strncpy function copies not more than n characters (characters that follow a null character are
+not copied) from the array pointed to by s2 to the array pointed to by s1.374) If copying takes place
+between objects that overlap, the behavior is undefined.
+3 If the array pointed to by s2 is a string that is shorter than n characters, null characters are appended
+to the copy in the array pointed to by s1, until n characters in all have been written.
+Returns
+4 The strncpy function returns the value of s1.
+7.26.2.6 The strdup function
+Synopsis
+1 #include <string.h>
+char *strdup(const char *s);
+Description
+2 The strdup function creates a copy of the string pointed to by s in a space allocated as if by a call to
+malloc.
+374)Thus, if there is no null character in the first n characters of the array pointed to by s2, the result will not be null-
+terminated.
+378 Library § 7.26.2.6
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Returns
+3 The strdup function returns a pointer to the first character of the duplicate string. The returned
+pointer can be passed to free. If no space can be allocated the strdup function returns a null pointer.
+7.26.2.7 The strndup function
+Synopsis
+1 #include <string.h>
+char *strndup(const char *s, size_t size);
+Description
+2 The strndup function creates a string initialized with no more than size initial characters of the
+array pointed to by s and up to the first null character, whichever comes first, in a space allocated
+as if by a call to malloc. If the array pointed to by s does not contain a null within the first size
+characters, a null is appended to the copy of the array.
+Returns
+3 The strndup function returns a pointer to the first character of the created string. The returned
+pointer can be passed to free. If space cannot be allocated the strndup function returns a null
+pointer.
+7.26.3 Concatenation functions
+7.26.3.1 The strcat function
+Synopsis
+1 #include <string.h>
+char *strcat(char * restrict s1, const char * restrict s2);
+Description
+2 The strcat function appends a copy of the string pointed to by s2 (including the terminating null
+character) to the end of the string pointed to by s1. The initial character of s2 overwrites the null
+character at the end of s1. If copying takes place between objects that overlap, the behavior is
+undefined.
+Returns
+3 The strcat function returns the value of s1.
+7.26.3.2 The strncat function
+Synopsis
+1 #include <string.h>
+char *strncat(char * restrict s1, const char * restrict s2, size_t n);
+Description
+2 The strncat function appends not more than n characters (a null character and characters that
+follow it are not appended) from the array pointed to by s2 to the end of the string pointed to by
+s1. The initial character of s2 overwrites the null character at the end of s1. A terminating null
+character is always appended to the result.375) If copying takes place between objects that overlap,
+the behavior is undefined.
+Returns
+3 The strncat function returns the value of s1.
+Forward references: the strlen function (7.26.6.4).
+375)Thus, the maximum number of characters that can end up in the array pointed to by s1 is strlen(s1)+n+1.
+§ 7.26.3.2 Library 379
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.26.4 Comparison functions
+1 The sign of a nonzero value returned by the comparison functions memcmp, strcmp, and strncmp
+is determined by the sign of the difference between the values of the first pair of characters (both
+interpreted as unsigned char ) that differ in the objects being compared.
+7.26.4.1 The memcmp function
+Synopsis
+1 #include <string.h>
+int memcmp (const void *s1, const void *s2, size_t n);
+Description
+2 The memcmp function compares the first n characters of the object pointed to by s1 to the first n
+characters of the object pointed to by s2376).
+Returns
+3 The memcmp function returns an integer greater than, equal to, or less than zero, accordingly as the
+object pointed to by s1 is greater than, equal to, or less than the object pointed to by s2.
+7.26.4.2 The strcmp function
+Synopsis
+1 #include <string.h>
+int strcmp (const char *s1, const char *s2);
+Description
+2 The strcmp function compares the string pointed to by s1 to the string pointed to by s2.
+Returns
+3 The strcmp function returns an integer greater than, equal to, or less than zero, accordingly as the
+string pointed to by s1 is greater than, equal to, or less than the string pointed to by s2.
+7.26.4.3 The strcoll function
+Synopsis
+1 #include <string.h>
+int strcoll (const char *s1, const char *s2);
+Description
+2 The strcoll function compares the string pointed to by s1 to the string pointed to by s2, both
+interpreted as appropriate to the LC_COLLATE category of the current locale.
+Returns
+3 The strcoll function returns an integer greater than, equal to, or less than zero, accordingly as the
+string pointed to by s1 is greater than, equal to, or less than the string pointed to by s2 when both
+are interpreted as appropriate to the current locale.
+7.26.4.4 The strncmp function
+Synopsis
+1 #include <string.h>
+int strncmp (const char *s1, const char *s2, size_t n);
+376)The unused bytes used as padding for purposes of alignment within structure objects take on unspecified values when a
+value is stored in the object (see 6.2.6.1). Strings shorter than their allocated space and unions can also cause problems in
+comparison.
+380 Library § 7.26.4.4
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The strncmp function compares not more than n characters (characters that follow a null character
+are not compared) from the array pointed to by s1 to the array pointed to by s2.
+Returns
+3 The strncmp function returns an integer greater than, equal to, or less than zero, accordingly as the
+possibly null-terminated array pointed to by s1 is greater than, equal to, or less than the possibly
+null-terminated array pointed to by s2.
+7.26.4.5 The strxfrm function
+Synopsis
+1 #include <string.h>
+size_t strxfrm (char * restrict s1, const char * restrict s2, size_t n);
+Description
+2 The strxfrm function transforms the string pointed to by s2 and places the resulting string into
+the array pointed to by s1. The transformation is such that if the strcmp function is applied to two
+transformed strings, it returns a value greater than, equal to, or less than zero, corresponding to the
+result of the strcoll function applied to the same two original strings. No more than n characters
+are placed into the resulting array pointed to by s1, including the terminating null character. If n is
+zero, s1 is permitted to be a null pointer. If copying takes place between objects that overlap, the
+behavior is undefined.
+Returns
+3 The strxfrm function returns the length of the transformed string (not including the terminating
+null character). If the value returned is n or more, the members of the array pointed to by s1 have
+an indeterminate representation.
+4 EXAMPLE The value of the following expression is the size of the array needed to hold the
+transformation of the string pointed to by s.
+1 + strxfrm(NULL, s, 0)
+7.26.5 Search functions
+7.26.5.1 Introduction
+1 The stateless search functions in this section (memchr, strchr, strpbrk, strrchr, strstr) are generic
+functions. These functions are generic in the qualification of the array to be searched and will return
+a result pointer to an element with the same qualification as the passed array. If the array to be
+searched is const-qualified, the result pointer will be to a const-qualified element. If the array to be
+searched is not const-qualified377), the result pointer will be to an unqualified element.
+2 The external declarations of these generic functions have a concrete function type that returns a
+pointer to an unqualified element (of type char when specified as QChar, and void when specified
+as QVoid), and accepts a pointer to a const-qualified array of the same type to search. This signature
+supports all correct uses. If a macro definition of any of these generic functions is suppressed to
+access an actual function, the external declaration with the corresponding concrete type is visible.378)
+3 The volatile and restrict qualifiers are not accepted on the elements of the array to search.
+7.26.5.2 The memchr generic function
+Synopsis
+1 #include <string.h>
+QVoid *memchr(QVoid *s, int c, size_t n);
+377)The null pointer constant is not a pointer to a const-qualified type, and therefore the result expression has the type of a
+pointer to an unqualified element; however, evaluating such a call is undefined.
+378)This is an obsolescent feature.
+§ 7.26.5.2 Library 381
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The memchr generic function locates the first occurrence of c (converted to an unsigned char )
+in the initial n characters (each interpreted as unsigned char ) of the object pointed to by s. The
+implementation shall behave as if it reads the characters sequentially and stops as soon as a matching
+character is found.
+Returns
+3 The memchr generic function returns a pointer to the located character, or a null pointer if the
+character does not occur in the object.
+7.26.5.3 The strchr generic function
+Synopsis
+1 #include <string.h>
+QChar *strchr(QChar *s, int c);
+Description
+2 The strchr generic function locates the first occurrence of c (converted to a char) in the string
+pointed to by s. The terminating null character is considered to be part of the string.
+Returns
+3 The strchr generic function returns a pointer to the located character, or a null pointer if the
+character does not occur in the string.
+7.26.5.4 The strcspn function
+Synopsis
+1 #include <string.h>
+size_t strcspn (const char *s1, const char *s2);
+Description
+2 The strcspn function computes the length of the maximum initial segment of the string pointed to
+by s1 which consists entirely of characters not from the string pointed to by s2.
+Returns
+3 The strcspn function returns the length of the segment.
+7.26.5.5 The strpbrk generic function
+Synopsis
+1 #include <string.h>
+QChar *strpbrk(QChar *s1, const char *s2);
+Description
+2 The strpbrk generic function locates the first occurrence in the string pointed to by s1 of any
+character from the string pointed to by s2.
+Returns
+3 The strpbrk generic function returns a pointer to the character, or a null pointer if no character
+from s2 occurs in s1.
+7.26.5.6 The strrchr generic function
+Synopsis
+1 #include <string.h>
+QChar *strrchr(QChar *s, int c);
+382 Library § 7.26.5.6
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The strrchr generic function locates the last occurrence of c (converted to a char) in the string
+pointed to by s. The terminating null character is considered to be part of the string.
+Returns
+3 The strrchr generic function returns a pointer to the character, or a null pointer if c does not occur
+in the string.
+7.26.5.7 The strspn function
+Synopsis
+1 #include <string.h>
+size_t strspn (const char *s1, const char *s2);
+Description
+2 The strspn function computes the length of the maximum initial segment of the string pointed to
+by s1 which consists entirely of characters from the string pointed to by s2.
+Returns
+3 The strspn function returns the length of the segment.
+7.26.5.8 The strstr generic function
+Synopsis
+1 #include <string.h>
+QChar *strstr(QChar *s1, const char *s2);
+Description
+2 The strstr generic function locates the first occurrence in the string pointed to bys1 of the sequence
+of characters (excluding the terminating null character) in the string pointed to by s2.
+Returns
+3 The strstr generic function returns a pointer to the located string, or a null pointer if the string is
+not found. If s2 points to a string with zero length, the function returns s1.
+7.26.5.9 The strtok function
+Synopsis
+1 #include <string.h>
+char *strtok(char * restrict s1, const char * restrict s2);
+Description
+2 A sequence of calls to the strtok function breaks the string pointed to by s1 into a sequence of
+tokens, each of which is delimited by a character from the string pointed to by s2. The first call
+in the sequence has a non-null first argument; subsequent calls in the sequence have a null first
+argument. If any of the subsequent calls in the sequence is made by a different thread than the first,
+the behavior is undefined. The separator string pointed to by s2 may be different from call to call.
+3 The first call in the sequence searches the string pointed to by s1 for the first character that is not
+contained in the current separator string pointed to by s2. If no such character is found, then there
+are no tokens in the string pointed to by s1 and the strtok function returns a null pointer. If such a
+character is found, it is the start of the first token.
+4 The strtok function then searches from there for a character thatis contained in the current separator
+string. If no such character is found, the current token extends to the end of the string pointed to by
+s1, and subsequent searches for a token will return a null pointer. If such a character is found, it is
+overwritten by a null character, which terminates the current token. The strtok function saves a
+pointer to the following character, from which the next search for a token will start.
+§ 7.26.5.9 Library 383
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+5 Each subsequent call, with a null pointer as the value of the first argument, starts searching from the
+saved pointer and behaves as described above.
+6 The strtok function is not required to avoid data races with other calls to the strtok function.379)
+The implementation shall behave as if no library function calls the strtok function.
+Returns
+7 The strtok function returns a pointer to the first character of a token, or a null pointer if there is no
+token.
+8 EXAMPLE
+#include <string.h>
+static char str[] = "?a???b,,,#c";
+char *t;
+t = strtok(str, "?"); // t points to the token "a"
+t = strtok(NULL, ","); // t points to the token "??b"
+t = strtok(NULL, "#,"); // t points to the token "c"
+t = strtok(NULL, "?"); // t is a null pointer
+Forward references: The strtok_s function (K.3.7.3.1).
+7.26.6 Miscellaneous functions
+7.26.6.1 The memset function
+Synopsis
+1 #include <string.h>
+void *memset(void *s, int c, size_t n);
+Description
+2 The memset function copies the value of c (converted to an unsigned char ) into each of the first n
+characters of the object pointed to by s.
+Returns
+3 The memset function returns the value of s.
+7.26.6.2 The memset_explicit function
+Synopsis
+1 #include <string.h>
+void *memset_explicit(void *s, int c, size_t n);
+Description
+2 The memset_explicit function copies the value of c (converted to an unsigned char ) into each of
+the first n characters of the object pointed to by s. The purpose of this function is to make sensitive
+information stored in the object inaccessible380).
+Returns
+3 The memset_explicit function returns the value of s.
+7.26.6.3 The strerror function
+Synopsis
+1 #include <string.h>
+char *strerror(int errnum);
+379)The strtok_s function can be used instead to avoid data races.
+380)The intention is that the memory store is always performed (i.e., never elided), regardless of optimizations. This is in
+contrast to calls to the memset function (7.26.6.1)
+384 Library § 7.26.6.3
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The strerror function maps the number in errnum to a message string. Typically, the values for
+errnum come from errno, but strerror shall map any value of type int to a message.
+3 The strerror function is not required to avoid data races with other calls to the strerror func-
+tion.381) The implementation shall behave as if no library function calls the strerror function.
+Returns
+4 The strerror function returns a pointer to the string, the contents of which are locale-specific. The
+array pointed to shall not be modified by the program. The behavior is undefined if the returned
+value is used after a subsequent call to the strerror function, or after the thread which called the
+function to obtain the returned value has exited.
+Forward references: The strerror_s function (K.3.7.4.2).
+7.26.6.4 The strlen function
+Synopsis
+1 #include <string.h>
+size_t strlen (const char *s);
+Description
+2 The strlen function computes the length of the string pointed to by s.
+Returns
+3 The strlen function returns the number of characters that precede the terminating null character.
+381)The strerror_s function can be used instead to avoid data races.
+§ 7.26.6.4 Library 385
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.27 Type-generic math <tgmath.h>
+1 The header <tgmath.h> includes the headers <math.h> and <complex.h> and defines several
+type-generic macros.
+2 The feature test macro __STDC_VERSION_TGMATH_H__ expands to the token 202311L.
+3 This clause specifies a many-to-one correspondence of functions in<math.h> and <complex.h> with
+type-generic macros.382) Use of a type-generic macro invokes a corresponding function whose type is
+determined by the types of the arguments for particular parameters called the generic parameters.383)
+4 Of the <math.h> and <complex.h> functions without anf (float) or l (long double ) suffix, several
+have one or more parameters whose corresponding real type is double. For each such function,
+except the functions that round result to narrower type (7.12.14) (which are covered below) and
+modf, there is a corresponding type-generic macro. The parameters whose corresponding real type
+is double in the function synopsis are generic parameters.
+5 Some of the <math.h> functions for decimal floating types have no unsuffixed counterpart. Of these
+functions with a d64 suffix, some have one or more parameters whose type is _Decimal64. For each
+such function, except decodedecd64, encodedecd64, decodebind64, and encodebind64, there is a
+corresponding type-generic macro. The parameters whose real type is _Decimal64 in the function
+synopsis are generic parameters.
+6 If arguments for generic parameters of a type-generic macro are such that some argument has a
+corresponding real type that is of standard floating type and another argument is of decimal floating
+type, the behavior is undefined.
+7 Except for the macros for functions that round result to a narrower type (7.12.14), use of a type-
+generic macro invokes a function whose generic parameters have the corresponding real type
+determined by the types of the arguments for the generic parameters as follows:
+— Arguments of integer type are regarded as having type _Decimal64 if any argument has
+decimal floating type, and as having type double otherwise.
+— If the function has exactly one generic parameter, the type determined is the corresponding
+real type of the argument for the generic parameter.
+— If the function has exactly two generic parameters, the type determined is the corresponding
+real type determined by the usual arithmetic conversions (6.3.1.8) applied to the arguments for
+the generic parameters.
+— If the function has more than two generic parameters, the type determined is the corresponding
+real type determined by repeatedly applying the usual arithmetic conversions, first to the first
+two arguments for generic parameters, then to that result type and the next argument for a
+generic parameter, and so forth until the usual arithmetic conversions have been applied to
+the last argument for a generic parameter.
+If neither <math.h> and <complex.h> define a function whose generic parameters have the deter-
+mined corresponding real type, the behavior is undefined.
+8 For each unsuffixed function in <math.h> for which there is a function in <complex.h> with the
+same name except for a c prefix, the corresponding type-generic macro (for both functions) has the
+same name as the function in <math.h>. The corresponding type-generic macro for fabs and cabs
+is fabs.
+382)Like other function-like macros in standard libraries, each type-generic macro can be suppressed to make available the
+corresponding ordinary function.
+383)If the type of the argument is not compatible with the type of the parameter for the selected function, the behavior is
+undefined.
+386 Library § 7.27
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+<math.h> <complex.h> type-generic
+function function macro
+acos cacos acos
+asin casin asin
+atan catan atan
+acosh cacosh acosh
+asinh casinh asinh
+atanh catanh atanh
+cos ccos cos
+sin csin sin
+tan ctan tan
+cosh ccosh cosh
+sinh csinh sinh
+tanh ctanh tanh
+exp cexp exp
+log clog log
+pow cpow pow
+sqrt csqrt sqrt
+fabs cabs fabs
+If at least one argument for a generic parameter is complex, then use of the macro invokes a complex
+function; otherwise, use of the macro invokes a real function.
+9 For each unsuffixed function in <math.h> without a c-prefixed counterpart in <complex.h> (except
+functions that round result to narrower type, modf, and canonicalize), the corresponding type-
+generic macro has the same name as the function. These type-generic macros are:
+acospi
+asinpi
+atan2pi
+atan2
+atanpi
+cbrt
+ceil
+compoundn
+copysign
+cospi
+erfc
+erf
+exp10m1
+exp10
+exp2m1
+exp2
+expm1
+fdim
+floor
+fmax
+fmaximum
+fmaximum_mag
+fmaximum_num
+fmaximum_mag_num
+fma
+fmin
+fminimum
+fminimum_mag
+fminimum_num
+fminimum_mag_num
+fmod
+frexp
+fromfpx
+fromfp
+hypot
+ilogb
+ldexp
+lgamma
+llogb
+llrint
+llround
+log10p1
+log10
+log1p
+log2p1
+log2
+logb
+logp1
+lrint
+lround
+nearbyint
+nextafter
+nextdown
+nexttoward
+nextup
+pown
+powr
+remainder
+remquo
+rint
+rootn
+roundeven
+round
+rsqrt
+scalbln
+scalbn
+sinpi
+tanpi
+tgamma
+trunc
+ufromfpx
+ufromfp
+If all arguments for generic parameters are real, then use of the macro invokes a real function
+(provided <math.h> defines a function of the determined type); otherwise, use of the macro is
+undefined.
+10 For each unsuffixed function in <complex.h> that is not a c-prefixed counterpart to a function
+in <math.h>, the corresponding type-generic macro has the same name as the function. These
+type-generic macros are:
+carg cimag conj cproj creal
+Use of the macro with any argument of standard floating or complex type invokes a complex
+function. Use of the macro with an argument of decimal floating type is undefined.
+11 The functions that round result to a narrower type have type-generic macros whose names are
+obtained by omitting any suffix from the function names. Thus, the macros with f or d prefix are:
+§ 7.27 Library 387
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+fadd
+dadd
+fsub
+dsub
+fmul
+dmul
+fdiv
+ddiv
+ffma
+dfma
+fsqrt
+dsqrt
+and the macros with d32 or d64 prefix are:
+d32add
+d64add
+d32sub
+d64sub
+d32mul
+d64mul
+d32div
+d64div
+d32fma
+d64fma
+d32sqrt
+d64sqrt
+All arguments shall be real. If the macro prefix is f or d, use of an argument of decimal floating
+type is undefined. If the macro prefix is d32 or d64, use of an argument of standard floating type is
+undefined. The function invoked is determined as follows:
+— If any argument has type _Decimal128, or if the macro prefix is d64, the function invoked has
+the name of the macro, with a d128 suffix.
+— Otherwise, if the macro prefix is d32, the function invoked has the name of the macro, with a
+d64 suffix.
+— Otherwise, if any argument has type long double , or if the macro prefix is d, the function
+invoked has the name of the macro, with an l suffix.
+— Otherwise, the function invoked has the name of the macro (with no suffix).
+12 For each d64-suffixed function in <math.h>, except decodedecd64, encodedecd64, decodebind64,
+and encodebind64, that does not have an unsuffixed counterpart, the corresponding type-generic
+macro has the name of the function, but without the suffix. These type-generic macros are:
+<math.h> type-generic
+function macro
+quantizedN quantize
+samequantumdN samequantum
+quantumdN quantum
+llquantexpdN llquantexp
+Use of the macro with an argument of standard floating or complex type or with only integer type
+arguments is undefined.
+13 A type-generic macro corresponding to a function indicated in the table in 7.6.2 is affected by
+constant rounding modes (7.6.4).
+14 NOTE 1 The type-generic macro definition in the example in 6.5.1.1 does not conform to this specification. A conforming
+macro could be implemented as follows:
+#define cbrt (X) \
+_Generic((X), \
+long double : _Roundwise_cbrtl, \
+default: _Roundwise_cbrt, \
+float: _Roundwise_cbrtf \
+)(X)
+where _Roundwise_cbrtl, _Roundwise_cbrt, and _Roundwise_cbrtf are pointers to functions that are equivalent tocbrtl,
+cbrt, and cbrtf, respectively, but that are guaranteed to be affected by constant rounding modes (7.6.2).
+388 Library § 7.27
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+15 EXAMPLE With the declarations
+#include <tgmath.h>
+int n;
+float f;
+double d;
+long double ld;
+float complex fc;
+double complex dc;
+long double complex ldc;
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 d32;
+_Decimal64 d64;
+_Decimal128 d128;
+#endif
+functions invoked by use of type-generic macros are shown in the following table:
+macro use invocation
+exp(n) exp(n), the function
+acosh(f) acoshf(f)
+sin(d) sin(d), the function
+atan(ld) atanl(ld)
+log(fc) clogf(fc)
+sqrt(dc) csqrt(dc)
+pow(ldc, f) cpowl(ldc, f)
+remainder(n, n) remainder(n, n) , the function
+nextafter(d, f) nextafter(d, f) , the function
+nexttoward(f, ld) nexttowardf(f, ld)
+copysign(n, ld) copysignl(n, ld)
+ceil(fc) undefined
+rint(dc) undefined
+fmaximum(ldc, ld) undefined
+carg(n) carg(n), the function
+cproj(f) cprojf(f)
+creal(d) creal(d), the function
+cimag(ld) cimagl(ld)
+fabs(fc) cabsf(fc)
+carg(dc) carg(dc), the function
+cproj(ldc) cprojl(ldc)
+fsub(f, ld) fsubl(f, ld)
+fdiv(d, n) fdiv(d, n) , the function
+dfma(f, d, ld) dfmal(f, d, ld)
+dadd(f, f) daddl(f, f)
+dsqrt(dc) undefined
+exp(d64) expd64(d64)
+sqrt(d32) sqrtd32(d32)
+fmaximum(d64, d128) fmaximumd128(d64, d128)
+pow(d32, n) powd64(d32, n)
+remainder(d64, d) undefined
+creal(d64) undefined
+remquo(d32, d32, &n) undefined
+llquantexp(d) undefined
+quantize(dc) undefined
+samequantum(n, n) undefined
+d32sub(d32, d128) d32subd128(d32, d128)
+d32div(d64, n) d32divd64(d64, n)
+§ 7.27 Library 389
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+d64fma(d32, d64, d128) d64fmad128(d32, d64, d128)
+d64add(d32, d32) d64addd128(d32, d32)
+d64sqrt(d) undefined
+dadd(n, d64) undefined
+390 Library § 7.27
+

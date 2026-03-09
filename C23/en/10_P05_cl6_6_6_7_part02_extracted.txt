@@ -1,0 +1,639 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+underlying type. */
+us_wraparound_to_zero = ( unsigned short )(USHRT_MAX + 1) / * Okay:
+conversion done in constant expression
+before conversion to underlying type:
+unsigned semantics okay. */
+};
+enum ui : unsigned int {
+ui_max = UINT_MAX,
+ui_violation, / * Constraint violation:
+UINT_MAX + 1 would wraparound. */
+ui_no_violation = ui _max + 1, / * Okay: Arithmetic performed as typical
+unsigned integer arithmetic: conversion
+from a value that is already 0 to 0. */
+ui_wraparound_to_zero = ( unsigned int )(UINT_MAX + 1) / * Okay: conversion
+done in constant expression before conversion to
+underlying type: unsigned semantics okay. */
+};
+int main () {
+// Same as return 0;
+return ui_wraparound_to_zero + us _wraparound_to_zero;
+}
+18 EXAMPLE The following fragment:
+#include <limits.h>
+enum E1: short;
+enum E2: short;
+enum E3; / * Constraint violation: E3 forward declaration. */
+enum E4 : unsigned long long ;
+enum E1 : short { m11, m12 };
+enum E1 x = m11;
+enum E2 : long { m21, m22 }; / * Constraint violation: different underlying types
+*/
+enum E3 {
+m31,
+m32,
+m33 = sizeof(enum E3) / * Constraint violation: E3 is not complete here. */
+};
+enum E3 : int; / * Constraint violation: E3 previously had no underlying type */
+enum E4 : unsigned long long {
+m40 = sizeof(enum E4),
+m41 = ULLONG_MAX,
+m42 / * Constraint violation: unrepresentable value (wraparound) */
+};
+enum E5 y; / * Constraint violation: incomplete type */
+enum E6 : long int z; / * Constraint violation: enum-type-specifier
+with identifier in declarator */
+enum E7 : long int = 0; / * Syntax violation:
+enum-type-specifier with initializer */
+demonstrates many of the properties of multiple declarations of enumerations with underlying
+types. Particularly, enum E3 is declared and defined without an underlying type first, therefore a
+redeclaration with an underlying type second is a violation. Because it not complete at that time
+§ 6.7.2.2 Language 109
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+within its enumerator list, sizeof(enum E3) is a constraint violation within the enum E3 definition.
+enum E4 is complete as it is being defined, therefore sizeof(enum E4) is not a constraint violation.
+19 EXAMPLE The following fragment:
+enum no_underlying {
+a0
+};
+int main (void) {
+int a = _Generic(a0,
+int: 2,
+unsigned char : 1,
+default: 0
+);
+int b = _Generic((enum no_underlying)a0,
+int: 2,
+unsigned char : 1,
+default: 0
+);
+return a + b;
+}
+demonstrates the implementation-defined nature of the underlying type of enumerations using
+generic selection (6.5.1.1). The value of a after its initialization is 2. The value of b after its initializa-
+tion is implementation-defined: the enumeration must be compatible with a type large enough to fit
+the values of its enumeration constants. Because the only value is 0 for a0, b may hold any of 2, 1,
+or 0.
+Now, consider a similar fragment, but using a fixed underlying type:
+enum underlying : unsigned char {
+b0
+};
+int main (void) {
+int a = _Generic(b0,
+int: 2,
+unsigned char : 1,
+default: 0
+);
+int b = _Generic((enum underlying)b0,
+int: 2,
+unsigned char : 1,
+default: 0
+);
+return 0;
+}
+Here, we are guaranteed that a and b are both initialized to one. This makes enumerations with a
+fixed underlying type more portable.
+20 EXAMPLE Enumerations with a fixed underlying type must have their braces and the enumerator
+list specified as part of their declaration if they are not a standalone declaration:
+void f1 ( enum a : long b); / * Constraint violation */
+void f2 ( enum c : long { x } d);
+enum e : int f3(); / * Constraint violation */
+typedef enum t u; / * Constraint violation: forward declaration of t. */
+typedef enum v : short W; / * Constraint violation */
+typedef enum q : short { s } R;
+110 Language § 6.7.2.2
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+struct s1 {
+int x;
+enum e : int : 1; / * Constraint violation */
+int y;
+};
+enum forward; / * Constraint violation */
+extern enum forward fwd _val0; / * Constraint violation: incomplete type */
+extern enum forward* fwd_ptr0; / * Constraint violation: enums cannot be
+used like other incomplete types */
+extern int * fwd_ptr0; / * Constraint violation: incompatible
+with incomplete type. */
+enum forward1 : int;
+extern enum forward1 fwd _val1;
+extern int fwd_val1;
+extern enum forward1* fwd_ptr1;
+extern int * fwd_ptr1;
+int main () {
+enum e : short;
+enum e : short f = 0; / * Constraint violation */
+enum g : short { y } h = y;
+return 0;
+}
+21 EXAMPLE Enumerations with a fixed underlying type are complete when the enum type specifier
+for that specific enumeration is complete. The enumeration e in this snippet:
+enum e : typeof ((enum e : short { A })0, ( short)0);
+enum e is considered complete by the first opening brace within the typeof in this snippet.
+Forward references: generic selection (6.5.1.1), tags (6.7.2.3), declarations (6.7), declarators (6.7.6),
+function declarators (6.7.6.3), type names (6.7.7).
+6.7.2.3 Tags
+Constraints
+1 Where two declarations that use the same tag declare the same type, they shall both use the same
+choice of struct, union, or enum. If two declarations of the same type have a member-declaration
+or enumerator-list, one shall not be nested within the other and both declarations shall fulfill
+all requirements of compatible types (6.2.7) with the additional requirement that corresponding
+members of structure or union types shall have the same (and not merely compatible) types.
+2 A type specifier of the form
+enum identifier
+without an enumerator list shall only appear after the type it specifies is complete.
+3 A type specifier of the form
+struct-or-union attribute-specifier-sequence opt identifier
+shall not contain an attribute specifier sequence155).
+Semantics
+4 All declarations of structure, union, or enumerated types that have the same scope and use the same
+tag declare the same type.
+155)As specified in 6.7.2.1 above, the type specifier may be followed by a ; or a member declaration list.
+§ 6.7.2.3 Language 111
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+5 Irrespective of whether there is a tag or what other declarations of the type are in the same trans-
+lation unit, the type (except enumerated types with a fixed underlying type) is incomplete until
+immediately after the closing brace of the list defining the content for the first time and complete
+thereafter.
+6 Enumerated types with fixed underlying type (6.7.2.2) are complete immediately after their first
+associated enum type specifier ends.
+7 EXAMPLE 1 The following example shows allowed redeclarations of the same structure, union, or
+enumerated type in the same scope:
+struct foo { struct { int x; }; };
+struct foo { struct { int x; }; };
+union bar { int x; float y; };
+union bar { float y; int x; };
+typedef struct q { int x; } q _t;
+typedef struct q { int x; } q _t;
+void foo(void)
+{
+struct S { int x; };
+struct T { struct S s; };
+struct S { int x; };
+struct T { struct S s; };
+}
+enum X { A = 1, B = 1 + 1 };
+enum X { B = 2, A = 1 };
+8 EXAMPLE 2 The following example shows invalid redeclarations of the same structure, union, or
+enumerated type in the same scope:
+struct foo { int (*p)[3]; };
+struct foo { int (*p)[]; }; // member has different type
+union bar { int x; float y; };
+union bar { int z; float y; }; // member has different name
+typedef struct { int x; } q _t;
+typedef struct { int x; } q _t; // not the same type
+struct S { int x; };
+void foo(void)
+{
+struct T { struct S s; };
+struct S { int x; };
+struct T { struct S s; }; // struct S not the same type
+}
+enum X { A = 1, B = 2 };
+enum X { A = 1, B = 3 }; // different enumeration constant
+enum R { C = 1 };
+enum Q { C = 1 }; // conflicting enumeration constant
+enum Q { C = C }; // ok!
+9 Two declarations of structure, union, or enumerated types which are in different scopes or use
+different tags declare distinct types. Each declaration of a structure, union, or enumerated type
+which does not include a tag declares a distinct type.
+10 A type specifier of the form
+struct-or-union attribute-specifier-sequence opt identifieropt { member-declaration-list }
+112 Language § 6.7.2.3
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+or
+enum attribute-specifier-sequenceopt identifieropt { enumerator-list }
+or
+enum attribute-specifier-sequenceopt identifieropt { enumerator-list , }
+declares a structure, union, or enumerated type. The list defines the structure content, union content,
+or enumeration content. If an identifier is provided156), the type specifier also declares the identifier to
+be the tag of that type. The optional attribute specifier sequence appertains to the structure, union,
+or enumeration type being declared; the attributes in that attribute specifier sequence are thereafter
+considered attributes of the structure, union, or enumeration type whenever it is named.
+11 A declaration of the form
+struct-or-union attribute-specifier-sequence opt identifier ;
+specifies a structure or union type and declares the identifier as a tag of that type157). The optional
+attribute specifier sequence appertains to the structure or union type being declared; the attributes
+in that attribute specifier sequence are thereafter considered attributes of the structure or union type
+whenever it is named.
+12 If a type specifier of the form
+struct-or-union attribute-specifier-sequence opt identifier
+occurs other than as part of one of the above forms, and no other declaration of the identifier as a
+tag is visible, then it declares an incomplete structure or union type, and declares the identifier as
+the tag of that type.157)
+13 If a type specifier of the form
+struct-or-union attribute-specifier-sequence opt identifier
+or
+enum identifier
+occurs other than as part of one of the above forms, and a declaration of the identifier as a tag is
+visible, then it specifies the same type as that other declaration, and does not redeclare the tag.
+14 EXAMPLE 3 This mechanism allows declaration of a self-referential structure.
+struct tnode {
+int count;
+struct tnode *left, *right;
+};
+specifies a structure that contains an integer and two pointers to objects of the same type. Once this
+declaration has been given, the declaration
+struct tnode s, *sp;
+declares s to be an object of the given type and sp to be a pointer to an object of the given type. With
+these declarations, the expression sp->left refers to the left struct tnode pointer of the object
+to which sp points; the expression s.right->count designates the count member of the right
+struct tnode pointed to from s.
+15 The following alternative formulation uses the typedef mechanism:
+typedef struct tnode TNODE;
+struct tnode {
+156)If there is no identifier, the type can, within the translation unit, only be referred to by the declaration of which it is a part.
+Of course, when the declaration is of a typedef name, subsequent declarations can make use of that typedef name to declare
+objects having the specified structure, union, or enumerated type.
+157)A similar construction with enum does not exist.
+§ 6.7.2.3 Language 113
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+int count;
+TNODE *left, *right;
+};
+TNODE s, *sp;
+16 EXAMPLE 4 To illustrate the use of prior declaration of a tag to specify a pair of mutually referential
+structures, the declarations
+struct s1 { struct s2 *s2p; / * ... */ }; // D1
+struct s2 { struct s1 *s1p; / * ... */ }; // D2
+specify a pair of structures that contain pointers to each other. Note, however, that ifs2 were already
+declared as a tag in an enclosing scope, the declarationD1 would refer to it, not to the tag s2 declared
+in D2. To eliminate this context sensitivity, the declaration
+struct s2;
+can be inserted ahead of D1. This declares a new tag s2 in the inner scope; the declaration D2 then
+completes the specification of the new type.
+Forward references: declarators (6.7.6), type definitions (6.7.8).
+6.7.2.4 Atomic type specifiers
+Syntax
+1 atomic-type-specifier:
+_Atomic ( type-name )
+Constraints
+2 Atomic type specifiers shall not be used if the implementation does not support atomic types (see
+6.10.9.3).
+3 The type name in an atomic type specifier shall not refer to an array type, a function type, an atomic
+type, or a qualified type.
+Semantics
+4 The properties associated with atomic types are meaningful only for expressions that are lvalues.
+If the _Atomic keyword is immediately followed by a left parenthesis, it is interpreted as a type
+specifier (with a type name), not as a type qualifier.
+6.7.2.5 Typeof specifiers
+Syntax
+1 typeof-specifier:
+typeof ( typeof-specifier-argument )
+typeof_unqual ( typeof-specifier-argument )
+typeof-specifier-argument:
+expression
+type-name
+2 The typeof and typeof_unqual tokens are collectively called the typeof operators.
+Constraints
+3 The typeof operators shall not be applied to an expression that designates a bit-field member.
+Semantics
+4 The typeof specifier applies the typeof operators to an expression (6.5) or a type name. If the typeof
+operators are applied to an expression, they yield the type name representing the type of their
+114 Language § 6.7.2.5
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+operand158). Otherwise, they produce the type name with any nested typeof specifier evaluated.159)
+If the type of the operand is a variably modified type, the operand is evaluated; otherwise, the
+operand is not evaluated.
+5 The result of the typeof_unqual operation is the non-atomic unqualified version of the type name
+that would result from the typeof operation160). The typeof operator preserves all qualifiers.
+6 EXAMPLE 1 Type of an expression.
+typeof(1+1) main () {
+return 0;
+}
+is equivalent to this program:
+int main () {
+return 0;
+}
+7 EXAMPLE 2 The following program:
+const _Atomic int purr = 0;
+const int meow = 1;
+const char * const animals[] = {
+"aardvark",
+"bluejay",
+"catte",
+};
+typeof_unqual(meow) main (int argc, char* argv[]) {
+typeof_unqual(purr) plain _purr;
+typeof(_Atomic typeof (meow)) atomic _meow;
+typeof(animals) animals _array;
+typeof_unqual(animals) animals2 _array;
+return 0;
+}
+is equivalent to this program:
+const _Atomic int purr = 0;
+const int meow = 1;
+const char * const animals[] = {
+"aardvark",
+"bluejay",
+"catte",
+};
+int main (int argc, char* argv[]) {
+int plain_purr;
+const _Atomic int atomic_meow;
+const char * const animals_array[3];
+const char * animals2_array[3];
+return 0;
+}
+158)When applied to a parameter declared to have array or function type, the typeof operators yield the adjusted (pointer)
+type (see 6.9.1).
+159)If the typeof specifier argument is itself a typeof specifier, the operand will be evaluated before evaluating the current
+typeof operator. This happens recursively until a typeof specifier is no longer the operand.
+160)_Atomic ( type-name ) , with parentheses, is considered an _Atomic-qualified type.
+§ 6.7.2.5 Language 115
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+8 EXAMPLE 3 The equivalence between sizeof and typeof’s deduction of the type means this
+program has no constraint violations:
+int main (int argc, char* argv[]) {
+static_assert(sizeof(typeof(’p’)) == sizeof(int));
+static_assert(sizeof(typeof(’p’)) == sizeof(’p’));
+static_assert(sizeof(typeof((char)’p’)) == sizeof(char));
+static_assert(sizeof(typeof((char)’p’)) == sizeof((char)’p’));
+static_assert(sizeof(typeof("meow")) == sizeof(char[5]));
+static_assert(sizeof(typeof("meow")) == sizeof("meow"));
+static_assert(sizeof(typeof(argc)) == sizeof(int));
+static_assert(sizeof(typeof(argc)) == sizeof(argc));
+static_assert(sizeof(typeof(argv)) == sizeof(char**));
+static_assert(sizeof(typeof(argv)) == sizeof(argv));
+static_assert(sizeof(typeof_unqual(’p’)) == sizeof(int));
+static_assert(sizeof(typeof_unqual(’p’)) == sizeof(’p’));
+static_assert(sizeof(typeof_unqual((char)’p’)) == sizeof(char));
+static_assert(sizeof(typeof_unqual((char)’p’)) == sizeof((char)’p’));
+static_assert(sizeof(typeof_unqual("meow")) == sizeof(char[5]));
+static_assert(sizeof(typeof_unqual("meow")) == sizeof("meow"));
+static_assert(sizeof(typeof_unqual(argc)) == sizeof(int));
+static_assert(sizeof(typeof_unqual(argc)) == sizeof(argc));
+static_assert(sizeof(typeof_unqual(argv)) == sizeof(char**));
+static_assert(sizeof(typeof_unqual(argv)) == sizeof(argv));
+return 0;
+}
+9 EXAMPLE 4 The following program with nested typeof(...):
+int main (int argc, char*[]) {
+float val = 6.0f;
+return (typeof(typeof_unqual(typeof(argc))))val;
+}
+is equivalent to this program:
+int main (int argc, char*[]) {
+float val = 6.0f;
+return (int)val;
+}
+10 EXAMPLE 5 Variable length arrays with typeof operators performs the operation at execution time
+rather than translation time.
+#include <stddef.h>
+size_t vla_size ( int n) {
+typedef char vla_type[n + 3];
+vla_type b; // variable length array
+return sizeof (
+typeof_unqual(b)
+); // execution-time sizeof, translation-time typeof operation
+}
+int main () {
+return (int)vla_size(10); // vla _size returns 13
+}
+11 EXAMPLE 6 Nested typeof operators, arrays, and pointers do not perform array to pointer decay.
+116 Language § 6.7.2.5
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+int main () {
+typeof(typeof(const char *)[4]) y = {
+"a",
+"b",
+"c",
+"d"
+}; // 4-element array of "pointer to const char"
+return 0;
+}
+12 EXAMPLE 7 Function, pointer, and array types may be substituted with typeof operations.
+void f(int);
+typeof(f(5)) g( double x) { // g has type "void(double)"
+printf("value %g\n", x);
+}
+typeof(g)* h; // h has type "void( *)(double)"
+typeof(true ? g : NULL) k; // k has type "void( *)(double)"
+void j(double A[5], typeof(A)* B); // j has type "void(double *, double **)"
+extern typeof (double[]) D; // D has an incomplete type
+typeof(D) C = { 0.7, 99 }; // C has type "double[2]"
+typeof(D) D = { 5, 8.9, 0.1, 99 }; // D is now completed to "double[4]"
+typeof(D) E; // E has type "double[4]" from D’s completed type
+6.7.3 Type qualifiers
+Syntax
+1 type-qualifier:
+const
+restrict
+volatile
+_Atomic
+Constraints
+2 Types other than pointer types whose referenced type is an object type and (possibly multi-
+dimensional) array types with such pointer types as element type shall not be restrict-qualified.
+3 The _Atomic qualifier shall not be used if the implementation does not support atomic types
+(see 6.10.9.3).
+4 The type modified by the _Atomic qualifier shall not be an array type or a function type.
+Semantics
+5 The properties associated with qualified types are meaningful only for expressions that are lval-
+ues.161)
+6 If the same qualifier appears more than once in the same specifier-qualifier list or as declaration
+specifiers, either directly, via one or more typeof specifiers, or via one or moretypedefs, the behavior
+is the same as if it appeared only once. If other qualifiers appear along with the _Atomic qualifier
+the resulting type is the so-qualified atomic type.
+7 If an attempt is made to modify an object defined with a const-qualified type through use of an
+161)The implementation can place a const object that is not volatile in a read-only region of storage. Moreover, the
+implementation need not allocate storage for such an object if its address is never used.
+§ 6.7.3 Language 117
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+lvalue with non-const-qualified type, the behavior is undefined. If an attempt is made to refer to an
+object defined with a volatile-qualified type through use of an lvalue with non-volatile-qualified
+type, the behavior is undefined.162)
+8 An object that has volatile-qualified type may be modified in ways unknown to the implementation
+or have other unknown side effects. Therefore, any expression referring to such an object shall be
+evaluated strictly according to the rules of the abstract machine, as described in 5.1.2.3. Furthermore,
+at every sequence point the value last stored in the object shall agree with that prescribed by the
+abstract machine, except as modified by the unknown factors mentioned previously. 163) What
+constitutes an access to an object that has volatile-qualified type is implementation-defined.
+9 An object that is accessed through a restrict-qualified pointer has a special association with that
+pointer. This association, defined in 6.7.3.1 below, requires that all accesses to that object use, directly
+or indirectly, the value of that pointer. 164) The intended use of the restrict qualifier (like the
+register storage class) is to promote optimization, and deleting all instances of the qualifier from
+all preprocessing translation units composing a conforming program does not change its meaning
+(i.e., observable behavior).
+10 If the specification of an array type includes any type qualifiers, both the array and the element type
+are so-qualified. If the specification of a function type includes any type qualifiers, the behavior is
+undefined.165)
+11 For two qualified types to be compatible, both shall have the identically qualified version of a
+compatible type; the order of type qualifiers within a list of specifiers or qualifiers does not affect the
+specified type.
+12 EXAMPLE 1 An object declared
+extern const volatile int real_time_clock;
+might be modifiable by hardware, but cannot be assigned to, incremented, or decremented.
+13 EXAMPLE 2 The following declarations and expressions illustrate the behavior when type qualifiers
+modify an aggregate type:
+const struct s { int mem; } cs = { 1 };
+struct s ncs; // the object ncs is modifiable
+typedef int A[2][3];
+const A a = {{4, 5, 6}, {7, 8, 9}}; // array of array of const int
+int *pi;
+const int *pci;
+ncs = cs; // valid
+cs = ncs; // violates modifiable lvalue constraint for =
+pi = &ncs.mem; // valid
+pi = &cs.mem; // violates type constraints for =
+pci = &cs.mem; // valid
+pi = a[0]; // invalid: a[0] has type " const int *"
+14 EXAMPLE 3 The declaration
+_Atomic volatile int *p;
+162)This applies to those objects that behave as if they were defined with qualified types, even if they are never actually
+defined as objects in the program (such as an object at a memory-mapped input/output address).
+163)A volatile declaration can be used to describe an object corresponding to a memory-mapped input/output port or an
+object accessed by an asynchronously interrupting function. Actions on objects so declared are not allowed to be "optimized
+out" by an implementation or reordered except as permitted by the rules for evaluating expressions.
+164)For example, a statement that assigns a value returned by malloc to a single pointer establishes this association between
+the allocated object and the pointer.
+165)This can occur with typedef s. Note that this rule does not apply to the _Atomic qualifier, and that qualifiers do not
+have any direct effect on the array type itself, but affect conversion rules for pointer types that reference an array type.
+118 Language § 6.7.3
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+specifies that p has the type "pointer to volatile atomic int", a pointer to a volatile-qualified atomic
+type.
+§ 6.7.3 Language 119
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.7.3.1 Formal definition of restrict
+1 Let D be a declaration of an ordinary identifier that provides a means of designating an object P as a
+restrict-qualified pointer to type T.
+2 If D appears inside a block and does not have storage class extern, let B denote the block. If D
+appears in the list of parameter declarations of a function definition, letB denote the associated block.
+Otherwise, let B denote the block of main (or the block of whatever function is called at program
+startup in a freestanding environment).
+3 In what follows, a pointer expression E is said to be based on object P if (at some sequence point in
+the execution of B prior to the evaluation of E) modifying P to point to a copy of the array object into
+which it formerly pointed would change the value of E.166) Note that "based" is defined only for
+expressions with pointer types.
+4 During each execution of B, let L be any lvalue that has &L based on P. If L is used to access the
+value of the object X that it designates, and X is also modified (by any means), then the following
+requirements apply: T shall not be const-qualified. Every other lvalue used to access the value of
+X shall also have its address based on P. Every access that modifies X shall be considered also to
+modify P, for the purposes of this subclause. If P is assigned the value of a pointer expression E that
+is based on another restricted pointer object P2, associated with block B2, then either the execution
+of B2 shall begin before the execution of B, or the execution of B2 shall end prior to the assignment.
+If these requirements are not met, then the behavior is undefined.
+5 Here an execution of B means that portion of the execution of the program that would correspond to
+the lifetime of an object with scalar type and automatic storage duration associated with B.
+6 A translator is free to ignore any or all aliasing implications of uses of restrict.
+7 EXAMPLE 1 The file scope declarations
+int * restrict a;
+int * restrict b;
+extern int c[];
+assert that if an object is accessed using one of a, b, or c, and that object is modified anywhere in the
+program, then it is never accessed using either of the other two.
+8 EXAMPLE 2 The function parameter declarations in the following example
+void f(int n, int * restrict p, int * restrict q)
+{
+while (n-- > 0)
+*p++ = *q++;
+}
+assert that, during each execution of the function, if an object is accessed through one of the pointer
+parameters, then it is not also accessed through the other. The translator can make this no-aliasing
+inference based on the parameter declarations alone, without analyzing the function body.
+9 The benefit of therestrict qualifiers is that they enable a translator to make an effective dependence
+analysis of function f without examining any of the calls of f in the program. The cost is that the
+programmer has to examine all those calls to ensure that none give undefined behavior. For example,
+the second call of f in g has undefined behavior because each of d[1] through d[49] is accessed
+through both p and q.
+void g(void)
+{
+extern int d[100];
+f(50, d + 50, d); // valid
+166)In other words, E depends on the value of P itself rather than on the value of an object referenced indirectly through P.
+For example, if identifier p has type (int **restrict), then the pointer expressions p and p+1 are based on the restricted
+pointer object designated by p, but the pointer expressions *p and p[1] are not.
+120 Language § 6.7.3.1
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+f(50, d + 1, d); // undefined behavior
+}
+§ 6.7.3.1 Language 121
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+10 EXAMPLE 3 The function parameter declarations
+void h(int n, int * restrict p, int * restrict q, int * restrict r)
+{
+int i;
+for (i = 0; i < n; i++)
+p[i] = q[i] + r[i];
+}
+illustrate how an unmodified object can be aliased through two restricted pointers. If a and b are
+disjoint arrays, a call of the form h(100, a, b, b) has defined behavior, because array b is not
+modified within function h.
+11 EXAMPLE 4 The rule limiting assignments between restricted pointers does not distinguish be-
+tween a function call and an equivalent nested block. With one exception, only "outer-to-inner"
+assignments between restricted pointers declared in nested blocks have defined behavior.
+{
+int * restrict p1;
+int * restrict q1;
+p1 = q1; // undefined behavior
+{
+int * restrict p2 = p1; // valid
+int * restrict q2 = q1; // valid
+p1 = q2; // undefined behavior
+p2 = q2; // undefined behavior
+}
+}
+12 The one exception allows the value of a restricted pointer to be carried out of the block in which it
+(or, more precisely, the ordinary identifier used to designate it) is declared when that block finishes
+execution. For example, this permits new_vector to return a vector.
+typedef struct { int n; float * restrict v; } vector;
+vector new _vector(int n)
+{
+vector t;
+t.n = n;
+t.v = malloc(n * sizeof (float));
+return t;
+}
+13 EXAMPLE 5 Suppose that a programmer knows that references of the form p[i] and q[j] are
+never aliases in the body of a function:
+void f(int n, int *p, int *q) { / * ... */ }
+There are several ways that this information could be conveyed to a translator using the restrict
+qualifier. Example 2 shows the most effective way, qualifying all pointer parameters, and can be
+used provided that neither p nor q becomes based on the other in the function body. A potentially
+effective alternative is:
+void f(int n, int * restrict p, int * const q) { / * ... */ }
+Again, it is possible for a translator to make the no-aliasing inference based on the parameter
+declarations alone, though now it must use subtler reasoning: that the const-qualification of q
+precludes it becoming based on p. There is also a requirement that q is not modified, so this
+alternative cannot be used for the function in Example 2, as written.
+14 EXAMPLE 6 Another potentially effective alternative is:
+122 Language § 6.7.3.1
+
+===== PAGE 15 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+void f(int n, int *p, int const * restrict q) { / * ... */ }
+Again, it is possible for a translator to make the no-aliasing inference based on the parameter
+declarations alone, though now it must use even subtler reasoning: that this combination of
+restrict and const means that objects referenced using q cannot be modified, and so no modified
+object can be referenced using both p and q.
+§ 6.7.3.1 Language 123
+

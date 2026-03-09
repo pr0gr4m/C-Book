@@ -1,0 +1,408 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.28 Threads <threads.h>
+7.28.1 Introduction
+1 The header <threads.h> includes the header <time.h>, defines macros, and declares types, enu-
+meration constants, and functions that support multiple threads of execution384).
+2 Implementations that define the macro __STDC_NO_THREADS__ need not provide this header nor
+support any of its facilities.
+3 The macros are
+ONCE_FLAG_INIT
+which expands to a value that can be used to initialize an object of type once_flag; and
+TSS_DTOR_ITERATIONS
+which expands to an integer constant expression representing the maximum number of times that
+destructors will be called when a thread terminates.
+4 The types are
+cnd_t
+which is a complete object type that holds an identifier for a condition variable;
+thrd_t
+which is a complete object type that holds an identifier for a thread;
+tss_t
+which is a complete object type that holds an identifier for a thread-specific storage pointer;
+mtx_t
+which is a complete object type that holds an identifier for a mutex;
+tss_dtor_t
+which is the function pointer type void (*)(void*), used for a destructor for a thread-specific
+storage pointer;
+thrd_start_t
+which is the function pointer type int (*)(void*) that is passed to thrd_create to create a new
+thread; and
+once_flag
+which is a complete object type that holds a flag for use by call_once.
+5 The enumeration constants are
+mtx_plain
+which is passed to mtx_init to create a mutex object that does not support timeout;
+mtx_recursive
+384)See "future library directions" (7.33.19).
+§ 7.28.1 Library 391
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+which is passed to mtx_init to create a mutex object that supports recursive locking;
+mtx_timed
+which is passed to mtx_init to create a mutex object that supports timeout;
+thrd_timedout
+which is returned by a timed wait function to indicate that the time specified in the call was reached
+without acquiring the requested resource;
+thrd_success
+which is returned by a function to indicate that the requested operation succeeded;
+thrd_busy
+which is returned by a function to indicate that the requested operation failed because a resource
+requested by a test and return function is already in use;
+thrd_error
+which is returned by a function to indicate that the requested operation failed; and
+thrd_nomem
+which is returned by a function to indicate that the requested operation failed because it was unable
+to allocate memory.
+Forward references: date and time (7.29).
+7.28.2 Initialization functions
+7.28.2.1 The call_once function
+Synopsis
+1 #include <threads.h>
+void call _once(once_flag *flag, void (*func)(void));
+Description
+2 The call_once function uses the once_flag pointed to by flag to ensure that func is called exactly
+once, the first time the call_once function is called with that value of flag. Completion of an
+effective call to the call_once function synchronizes with all subsequent calls to the call_once
+function with the same value of flag.
+Returns
+3 The call_once function returns no value.
+7.28.3 Condition variable functions
+7.28.3.1 The cnd_broadcast function
+Synopsis
+1 #include <threads.h>
+int cnd _broadcast(cnd_t *cond);
+392 Library § 7.28.3.1
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The cnd_broadcast function unblocks all the threads that are blocked on the condition variable
+pointed to by cond at the time of the call. If no threads are blocked on the condition variable pointed
+to by cond at the time of the call, the function does nothing.
+Returns
+3 The cnd_broadcast function returns thrd_success on success, or thrd_error if the request could
+not be honored.
+7.28.3.2 The cnd_destroy function
+Synopsis
+1 #include <threads.h>
+void cnd _destroy(cnd_t *cond);
+Description
+2 The cnd_destroy function releases all resources used by the condition variable pointed to by cond.
+The cnd_destroy function requires that no threads be blocked waiting for the condition variable
+pointed to by cond.
+Returns
+3 The cnd_destroy function returns no value.
+7.28.3.3 The cnd_init function
+Synopsis
+1 #include <threads.h>
+int cnd _init(cnd_t *cond);
+Description
+2 The cnd_init function creates a condition variable. If it succeeds it sets the variable pointed to by
+cond to a value that uniquely identifies the newly created condition variable. A thread that calls
+cnd_wait on a newly created condition variable will block.
+Returns
+3 The cnd_init function returns thrd_success on success, or thrd_nomem if no memory could be
+allocated for the newly created condition, or thrd_error if the request could not be honored.
+7.28.3.4 The cnd_signal function
+Synopsis
+1 #include <threads.h>
+int cnd _signal(cnd_t *cond);
+Description
+2 The cnd_signal function unblocks one of the threads that are blocked on the condition variable
+pointed to by cond at the time of the call. If no threads are blocked on the condition variable at the
+time of the call, the function does nothing and returns success.
+Returns
+3 The cnd_signal function returns thrd_success on success or thrd_error if the request could not
+be honored.
+7.28.3.5 The cnd_timedwait function
+Synopsis
+1 #include <threads.h>
+int cnd _timedwait(cnd_t *restrict cond, mtx_t *restrict mtx,
+const struct timespec *restrict ts);
+§ 7.28.3.5 Library 393
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The cnd_timedwait function atomically unlocks the mutex pointed to by mtx and blocks until the
+condition variable pointed to by cond is signaled by a call to cnd_signal or to cnd_broadcast, or
+until after the TIME_UTC-based calendar time pointed to by ts, or until it is unblocked due to an
+unspecified reason. When the calling thread becomes unblocked it locks the variable pointed to by
+mtx before it returns. The cnd_timedwait function requires that the mutex pointed to by mtx be
+locked by the calling thread.
+Returns
+3 The cnd_timedwait function returns thrd_success upon success, or thrd_timedout if the time
+specified in the call was reached without acquiring the requested resource, or thrd_error if the
+request could not be honored.
+7.28.3.6 The cnd_wait function
+Synopsis
+1 #include <threads.h>
+int cnd _wait(cnd_t *cond, mtx_t *mtx);
+Description
+2 The cnd_wait function atomically unlocks the mutex pointed to by mtx and blocks until the condi-
+tion variable pointed to by cond is signaled by a call to cnd_signal or to cnd_broadcast, or until it
+is unblocked due to an unspecified reason. When the calling thread becomes unblocked it locks the
+mutex pointed to by mtx before it returns. The cnd_wait function requires that the mutex pointed
+to by mtx be locked by the calling thread.
+Returns
+3 The cnd_wait function returns thrd_success on success or thrd_error if the request could not be
+honored.
+7.28.4 Mutex functions
+1 For purposes of determining the existence of a data race, lock and unlock operations behave as
+atomic operations. All lock and unlock operations on a particular mutex occur in some particular
+total order.
+2 NOTE 1 This total order can be viewed as the modification order of the mutex.
+7.28.4.1 The mtx_destroy function
+Synopsis
+1 #include <threads.h>
+void mtx _destroy(mtx_t *mtx);
+Description
+2 The mtx_destroy function releases any resources used by the mutex pointed to by mtx. No threads
+can be blocked waiting for the mutex pointed to by mtx.
+Returns
+3 The mtx_destroy function returns no value.
+7.28.4.2 The mtx_init function
+Synopsis
+1 #include <threads.h>
+int mtx _init(mtx_t *mtx, int type);
+394 Library § 7.28.4.2
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The mtx_init function creates a mutex object with properties indicated by type, which shall have
+one of these values:
+mtx_plain for a simple non-recursive mutex,
+mtx_timed for a non-recursive mutex that supports timeout,
+mtx_plain | mtx_recursive for a simple recursive mutex, or
+mtx_timed | mtx_recursive for a recursive mutex that supports timeout.
+3 If the mtx_init function succeeds, it sets the mutex pointed to by mtx to a value that uniquely
+identifies the newly created mutex.
+Returns
+4 The mtx_init function returns thrd_success on success, or thrd_error if the request could not
+be honored.
+7.28.4.3 The mtx_lock function
+Synopsis
+1 #include <threads.h>
+int mtx _lock(mtx_t *mtx);
+Description
+2 The mtx_lock function blocks until it locks the mutex pointed to by mtx. If the mutex is non-
+recursive, it shall not be locked by the calling thread. Prior calls to mtx_unlock on the same mutex
+synchronize with this operation.
+Returns
+3 The mtx_lock function returns thrd_success on success, or thrd_error if the request could not
+be honored.
+7.28.4.4 The mtx_timedlock function
+Synopsis
+1 #include <threads.h>
+int mtx _timedlock(mtx_t *restrict mtx, const struct timespec *restrict ts);
+Description
+2 The mtx_timedlock function endeavors to block until it locks the mutex pointed to by mtx or
+until after the TIME_UTC-based calendar time pointed to by ts. The specified mutex shall support
+timeout. If the operation succeeds, prior calls to mtx_unlock on the same mutex synchronize with
+this operation.
+Returns
+3 The mtx_timedlock function returns thrd_success on success, or thrd_timedout if the time
+specified was reached without acquiring the requested resource, or thrd_error if the request could
+not be honored.
+7.28.4.5 The mtx_trylock function
+Synopsis
+1 #include <threads.h>
+int mtx _trylock(mtx_t *mtx);
+§ 7.28.4.5 Library 395
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The mtx_trylock function endeavors to lock the mutex pointed to by mtx. If the mutex is already
+locked, the function returns without blocking. If the operation succeeds, prior calls to mtx_unlock
+on the same mutex synchronize with this operation.
+Returns
+3 The mtx_trylock function returns thrd_success on success, or thrd_busy if the resource requested
+is already in use, or thrd_error if the request could not be honored. mtx_trylock may spuriously
+fail to lock an unused resource, in which case it returns thrd_busy.
+7.28.4.6 The mtx_unlock function
+Synopsis
+1 #include <threads.h>
+int mtx _unlock(mtx_t *mtx);
+Description
+2 The mtx_unlock function unlocks the mutex pointed to by mtx. The mutex pointed to by mtx shall
+be locked by the calling thread.
+Returns
+3 The mtx_unlock function returns thrd_success on success or thrd_error if the request could not
+be honored.
+7.28.5 Thread functions
+7.28.5.1 The thrd_create function
+Synopsis
+1 #include <threads.h>
+int thrd _create(thrd_t *thr, thrd_start_t func, void *arg);
+Description
+2 The thrd_create function creates a new thread executing func(arg). If the thrd_create function
+succeeds, it sets the object pointed to by thr to the identifier of the newly created thread. (A thread’s
+identifier may be reused for a different thread once the original thread has exited and either been
+detached or joined to another thread.) The completion of the thrd_create function synchronizes
+with the beginning of the execution of the new thread.
+3 Returning from func has the same behavior as invoking thrd_exit with the value returned from
+func.
+Returns
+4 The thrd_create function returns thrd_success on success, or thrd_nomem if no memory could
+be allocated for the thread requested, or thrd_error if the request could not be honored.
+7.28.5.2 The thrd_current function
+Synopsis
+1 #include <threads.h>
+thrd_t thrd _current(void);
+Description
+2 The thrd_current function identifies the thread that called it.
+Returns
+3 The thrd_current function returns the identifier of the thread that called it.
+396 Library § 7.28.5.2
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.28.5.3 The thrd_detach function
+Synopsis
+1 #include <threads.h>
+int thrd _detach(thrd_t thr);
+Description
+2 The thrd_detach function tells the operating system to dispose of any resources allocated to the
+thread identified by thr when that thread terminates. The thread identified by thr shall not have
+been previously detached or joined with another thread.
+Returns
+3 The thrd_detach function returns thrd_success on success or thrd_error if the request could
+not be honored.
+7.28.5.4 The thrd_equal function
+Synopsis
+1 #include <threads.h>
+int thrd _equal(thrd_t thr0, thrd_t thr1);
+Description
+2 The thrd_equal function will determine whether the thread identified by thr0 refers to the thread
+identified by thr1.
+Returns
+3 The thrd_equal function returns zero if the thread thr0 and the thread thr1 refer to different
+threads. Otherwise the thrd_equal function returns a nonzero value.
+7.28.5.5 The thrd_exit function
+Synopsis
+1 #include <threads.h>
+[[noreturn]] void thrd _exit(int res);
+Description
+2 For every thread-specific storage key which was created with a non-null destructor and for which
+the value is non-null, thrd_exit sets the value associated with the key to a null pointer value and
+then invokes the destructor with its previous value. The order in which destructors are invoked is
+unspecified.
+3 If after this process there remain keys with both non-null destructors and values, the implementation
+repeats this process up to TSS_DTOR_ITERATIONS times.
+4 Following this, the thrd_exit function terminates execution of the calling thread and sets its result
+code to res.
+5 The program terminates normally after the last thread has been terminated. The behavior is as if the
+program called the exit function with the status EXIT_SUCCESS at thread termination time.
+Returns
+6 The thrd_exit function returns no value.
+7.28.5.6 The thrd_join function
+Synopsis
+1 #include <threads.h>
+int thrd _join(thrd_t thr, int *res);
+§ 7.28.5.6 Library 397
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The thrd_join function joins the thread identified by thr with the current thread by blocking until
+the other thread has terminated. If the parameter res is not a null pointer, it stores the thread’s result
+code in the integer pointed to by res. The termination of the other thread synchronizes with the
+completion of the thrd_join function. The thread identified by thr shall not have been previously
+detached or joined with another thread.
+Returns
+3 The thrd_join function returns thrd_success on success or thrd_error if the request could not
+be honored.
+7.28.5.7 The thrd_sleep function
+Synopsis
+1 #include <threads.h>
+int thrd _sleep(const struct timespec *duration, struct timespec *remaining);
+Description
+2 The thrd_sleep function suspends execution of the calling thread until either the interval specified
+by duration has elapsed or a signal which is not being ignored is received. If interrupted by a signal
+and the remaining argument is not null, the amount of time remaining (the requested interval
+minus the time actually slept) is stored in the interval it points to. The duration and remaining
+arguments may point to the same object.
+3 The suspension time may be longer than requested because the interval is rounded up to an integer
+multiple of the sleep resolution or because of the scheduling of other activity by the system. But,
+except for the case of being interrupted by a signal, the suspension time will not be less than that
+specified, as measured by the system clock TIME_UTC.
+Returns
+4 The thrd_sleep function returns zero if the requested time has elapsed,−1 if it has been interrupted
+by a signal, or a negative value (which may also be −1) if it fails.
+7.28.5.8 The thrd_yield function
+Synopsis
+1 #include <threads.h>
+void thrd _yield(void);
+Description
+2 The thrd_yield function endeavors to permit other threads to run, even if the current thread would
+ordinarily continue to run.
+Returns
+3 The thrd_yield function returns no value.
+7.28.6 Thread-specific storage functions
+7.28.6.1 The tss_create function
+Synopsis
+1 #include <threads.h>
+int tss _create(tss_t *key, tss_dtor_t dtor);
+Description
+2 The tss_create function creates a thread-specific storage pointer with destructor dtor, which may
+be null.
+398 Library § 7.28.6.1
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+3 A null pointer value is associated with the newly created key in all existing threads. Upon subsequent
+thread creation, the value associated with all keys is initialized to a null pointer value in the new
+thread.
+4 Destructors associated with thread-specific storage are not invoked at program termination.
+5 The tss_create function shall not be called from within a destructor.
+Returns
+6 If the tss_create function is successful, it sets the thread-specific storage pointed to by key to a
+value that uniquely identifies the newly created pointer and returns thrd_success; otherwise,
+thrd_error is returned and the thread-specific storage pointed to by key is set to an indeterminate
+representation.
+7.28.6.2 The tss_delete function
+Synopsis
+1 #include <threads.h>
+void tss _delete(tss_t key);
+Description
+2 The tss_delete function releases any resources used by the thread-specific storage identified by
+key. The tss_delete function shall only be called with a value for key that was returned by a call
+to tss_create before the thread commenced executing destructors.
+3 If tss_delete is called while another thread is executing destructors, whether this will affect the
+number of invocations of the destructor associated with key on that thread is unspecified.
+4 Calling tss_delete will not result in the invocation of any destructors.
+Returns
+5 The tss_delete function returns no value.
+7.28.6.3 The tss_get function
+Synopsis
+1 #include <threads.h>
+void *tss_get(tss_t key);
+Description
+2 The tss_get function returns the value for the current thread held in the thread-specific storage
+identified by key. The tss_get function shall only be called with a value for key that was returned
+by a call to tss_create before the thread commenced executing destructors.
+Returns
+3 The tss_get function returns the value for the current thread if successful, or zero if unsuccessful.
+7.28.6.4 The tss_set function
+Synopsis
+1 #include <threads.h>
+int tss _set(tss_t key, void *val);
+Description
+2 The tss_set function sets the value for the current thread held in the thread-specific storage
+identified by key to val. The tss_set function shall only be called with a value for key that was
+returned by a call to tss_create before the thread commenced executing destructors.
+3 This action will not invoke the destructor associated with the key on the value being replaced.
+§ 7.28.6.4 Library 399
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+4 The tss_set function returns thrd_success on success or thrd_error if the request could not be
+honored.
+400 Library § 7.28.6.4
+

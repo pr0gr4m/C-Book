@@ -1,0 +1,599 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.18 Bit and byte utilities <stdbit.h>
+7.18.1 General
+1 The header <stdbit.h> defines the following macros, types, and functions, to work with the byte
+and bit representation of many types, typically integer types. This header makes available the
+size_t type name (7.21) and any uintN_t, intN_t, uint_leastN_t, or int_leastN_t type names
+defined by the implementation (7.22).
+2 The macro
+__STDC_VERSION_STDBIT_H__
+is an integer constant expression with a value equivalent to 202311L.
+3 The most significant index is the 0-based index counting from the most significant bit, 0, to the least
+significant bit, w − 1, where w is the width of the type that is having its most significant index
+computed.
+4 The least significant index is the 0-based index counting from the least significant bit, 0, to the most
+significant bit, w − 1, where w is the width of the type that is having its least significant index
+computed.
+5 It is unspecified whether any generic function declared in <stdbit.h> is a macro or an identifier
+declared with external linkage. If a macro definition is suppressed to access an actual function,
+or a program defines an external identifier with the name of a generic function, the behavior is
+unspecified.
+7.18.2 Endian
+1 Two common methods of byte ordering in multi-byte scalar types are little-endian and big-endian.
+Little-endian is a format for storage or transmission of binary data in which the least significant
+byte is placed first, with the rest in ascending order. Or, that the least significant byte is stored at
+the smallest memory address. Big-endian is a format for storage or transmission of binary data in
+which the most significant byte is placed first, with the rest in descending order. Or, that the most
+significant byte is stored at the smallest memory address. Other byte orderings are also possible.
+2 The macros are:
+__STDC_ENDIAN_LITTLE__
+which represents a method of byte order storage in which the least significant byte is placed first
+and the rest are in ascending order, and is an integer constant expression;
+__STDC_ENDIAN_BIG__
+which represents a method of byte order storage in which the most significant byte is placed first
+and the rest are in descending order, and is an integer constant expression;
+__STDC_ENDIAN_NATIVE__ /* see below */
+which represents the method of byte order storage for the execution environment and is an integer
+constant expression. __STDC_ENDIAN_NATIVE__ describes the endianness of the execution environ-
+ment with respect to bit-precise integer types, standard integer types, and extended integer types
+which do not have padding bits.
+3 __STDC_ENDIAN_NATIVE__ shall expand to an integer constant expression whose value is
+equivalent to the value of __STDC_ENDIAN_LITTLE__ if the execution environment is little-
+endian. Otherwise, __STDC_ENDIAN_NATIVE__ shall expand to an integer constant expression
+whose value is equivalent to the value of __STDC_ENDIAN_BIG__ if the execution environment
+is big-endian. If the execution environment is neither little-endian nor big-endian, it then
+has some other implementation-defined byte order and the macro __STDC_ENDIAN_NATIVE__
+shall expand to an integer constant expression whose value is different from the values of
+§ 7.18.2 Library 305
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+__STDC_ENDIAN_LITTLE__ and __STDC_ENDIAN_BIG__. The values of the integer constant
+expressions for __STDC_ENDIAN_LITTLE__ and __STDC_ENDIAN_BIG__ are not equal.
+7.18.3 Count Leading Zeros
+Synopsis
+1 #include <stdbit.h>
+int stdc _leading_zerosuc(unsigned char value);
+int stdc _leading_zerosus(unsigned short value);
+int stdc _leading_zerosui(unsigned int value);
+int stdc _leading_zerosul(unsigned long value);
+int stdc _leading_zerosull(unsigned long long value);
+generic_return_type stdc _leading_zeros(generic_value_type value);
+Returns
+Returns the number of consecutive 0 bits in value, starting from the most significant bit.
+The type-generic function (marked by its generic_value_type argument) returns the appropriate
+value based on the type of the input value, so long as it is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+The generic_return_type type shall be a suitably large signed integer type capable of representing
+the computed result.
+7.18.4 Count Leading Ones
+Synopsis
+1 #include <stdbit.h>
+int stdc _leading_onesuc(unsigned char value);
+int stdc _leading_onesus(unsigned short value);
+int stdc _leading_onesui(unsigned int value);
+int stdc _leading_onesul(unsigned long value);
+int stdc _leading_onesull(unsigned long long value);
+generic_return_type stdc _leading_ones(generic_value_type value);
+Returns
+Returns the number of consecutive 1 bits in value, starting from the most significant bit.
+The type-generic function (marked by its generic_value_type argument) returns the appropriate
+value based on the type of the input value, so long as it is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+The generic_return_type type shall be a suitably large signed integer type capable of representing
+the computed result.
+7.18.5 Count Trailing Zeros
+306 Library § 7.18.5
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Synopsis
+1 #include <stdbit.h>
+int stdc _trailing_zerosuc(unsigned char value);
+int stdc _trailing_zerosus(unsigned short value);
+int stdc _trailing_zerosui(unsigned int value);
+int stdc _trailing_zerosul(unsigned long value);
+int stdc _trailing_zerosull(unsigned long long value);
+generic_return_type stdc _trailing_zeros(generic_value_type value);
+Returns
+Returns the number of consecutive 0 bits in value, starting from the least significant bit.
+The type-generic function (marked by its generic_value_type argument) returns the appropriate
+value based on the type of the input value, so long as it is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+The generic_return_type type shall be a suitably large signed integer type capable of representing
+the computed result.
+7.18.6 Count Trailing Ones
+Synopsis
+1 #include <stdbit.h>
+int stdc _trailing_onesuc(unsigned char value);
+int stdc _trailing_onesus(unsigned short value);
+int stdc _trailing_onesui(unsigned int value);
+int stdc _trailing_onesul(unsigned long value);
+int stdc _trailing_onesull(unsigned long long value);
+generic_return_type stdc _trailing_ones(generic_value_type value);
+Returns
+Returns the number of consecutive 1 bits in value, starting from the least significant bit.
+The type-generic function (marked by its generic_value_type argument) returns the appropriate
+value based on the type of the input value, so long as it is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+The generic_return_type type shall be a suitably large signed integer type capable of representing
+the computed result.
+7.18.7 First Leading Zero
+Synopsis
+1 #include <stdbit.h>
+int stdc _first_leading_zerouc(unsigned char value);
+int stdc _first_leading_zerous(unsigned short value);
+int stdc _first_leading_zeroui(unsigned int value);
+§ 7.18.7 Library 307
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+int stdc _first_leading_zeroul(unsigned long value);
+int stdc _first_leading_zeroull(unsigned long long value);
+generic_return_type stdc _first_leading_zero(generic_value_type value);
+Returns
+Returns the most significant index of the first 0 bit in value, plus 1. If it is not found, this function
+returns 0.
+The type-generic function (marked by its generic_value_type argument) returns the appropriate
+value based on the type of the input value, so long as it is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+The generic_return_type type shall be a suitably large signed integer type capable of representing
+the computed result.
+7.18.8 First Leading One
+Synopsis
+1 #include <stdbit.h>
+int stdc _first_leading_oneuc(unsigned char value);
+int stdc _first_leading_oneus(unsigned short value);
+int stdc _first_leading_oneui(unsigned int value);
+int stdc _first_leading_oneul(unsigned long value);
+int stdc _first_leading_oneull(unsigned long long value);
+generic_return_type stdc _first_leading_one(generic_value_type value);
+Returns
+Returns the most significant index of the first 1 bit in value, plus 1. If it is not found, this function
+returns 0.
+The type-generic function (marked by its generic_value_type argument) returns the appropriate
+value based on the type of the input value, so long as it is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+The generic_return_type type shall be a suitably large signed integer type capable of representing
+the computed result.
+7.18.9 First Trailing Zero
+Synopsis
+1 #include <stdbit.h>
+int stdc _first_trailing_zerouc(unsigned char value);
+int stdc _first_trailing_zerous(unsigned short value);
+int stdc _first_trailing_zeroui(unsigned int value);
+int stdc _first_trailing_zeroul(unsigned long value);
+int stdc _first_trailing_zeroull(unsigned long long value);
+generic_return_type stdc _first_trailing_zero(generic_value_type value);
+308 Library § 7.18.9
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Returns
+Returns the least significant index of the first 0 bit in value, plus 1. If it is not found, this function
+returns 0.
+The type-generic function (marked by its generic_value_type argument) returns the appropriate
+value based on the type of the input value, so long as it is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+The generic_return_type type shall be a suitably large signed integer type capable of representing
+the computed result.
+7.18.10 First Trailing One
+Synopsis
+1 #include <stdbit.h>
+int stdc _first_trailing_oneuc(unsigned char value);
+int stdc _first_trailing_oneus(unsigned short value);
+int stdc _first_trailing_oneui(unsigned int value);
+int stdc _first_trailing_oneul(unsigned long value);
+int stdc _first_trailing_oneull(unsigned long long value);
+generic_return_type stdc _first_trailing_one(generic_value_type value);
+Returns
+Returns the least significant index of the first 1 bit in value, plus 1. If it is not found, this function
+returns 0.
+The type-generic function (marked by its generic_value_type argument) returns the appropriate
+value based on the type of the input value, so long as it is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+The generic_return_type type shall be a suitably large signed integer type capable of representing
+the computed result.
+7.18.11 Count Zeros
+Synopsis
+1 #include <stdbit.h>
+int stdc _count_zerosuc(unsigned char value);
+int stdc _count_zerosus(unsigned short value);
+int stdc _count_zerosui(unsigned int value);
+int stdc _count_zerosul(unsigned long value);
+int stdc _count_zerosull(unsigned long long value);
+generic_return_type stdc _count_zeros(generic_value_type value);
+§ 7.18.11 Library 309
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+Returns the total number of 0 bits within the given value.
+The type-generic function (marked by its generic_value_type argument) returns the previously
+described result for a given input value so long as the generic_value_type is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+The generic_return_type type for the type-generic function need not be the same as the type of
+value. It shall be a suitably large signed integer type capable of representing the computed result.
+7.18.12 Count Ones
+Synopsis
+1 #include <stdbit.h>
+int stdc _count_onesuc(unsigned char value);
+int stdc _count_onesus(unsigned short value);
+int stdc _count_onesui(unsigned int value);
+int stdc _count_onesul(unsigned long value);
+int stdc _count_onesull(unsigned long long value);
+generic_return_type stdc _count_ones(generic_value_type value);
+Returns
+Returns the total number of 1 bits within the given value.
+The type-generic function (marked by its generic_value_type argument) returns the previously
+described result for a given input value so long as the generic_value_type is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+The generic_return_type type shall be a suitably large signed integer type capable of representing
+the computed result.
+7.18.13 Single-bit Check
+Synopsis
+1 #include <stdbit.h>
+bool stdc _has_single_bituc(unsigned char value);
+bool stdc _has_single_bitus(unsigned short value);
+bool stdc _has_single_bitui(unsigned int value);
+bool stdc _has_single_bitul(unsigned long value);
+bool stdc _has_single_bitull(unsigned long long value);
+bool stdc _has_single_bit(generic_value_type value);
+Returns
+The stdc_has_single_bit functions return true if and only if there is a single 1 bit in value.
+The type-generic function (marked by its generic_value_type argument) returns the previously
+described result for a given input value so long as the generic_value_type is a:
+310 Library § 7.18.13
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+7.18.14 Bit Width
+Synopsis
+1 #include <stdbit.h>
+int stdc _bit_widthuc(unsigned char value);
+int stdc _bit_widthus(unsigned short value);
+int stdc _bit_widthui(unsigned int value);
+int stdc _bit_widthul(unsigned long value);
+int stdc _bit_widthull(unsigned long long value);
+generic_return_type stdc _bit_width(generic_value_type value);
+Description
+The stdc_bit_width functions compute the smallest number of bits needed to store value.
+Returns
+The stdc_bit_width functions return 0 if value is 0. Otherwise, they return 1 + ⌊log2(value)⌋.
+The type-generic function (marked by its generic_value_type argument) returns the previously
+described result for a given input value so long as the generic_value_type is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+The generic_return_type type for the type-generic function need not be the same as the type of
+value. It shall be a suitably large signed integer type capable of representing the computed result.
+7.18.15 Bit Floor
+Synopsis
+1 #include <stdbit.h>
+unsigned char stdc _bit_flooruc(unsigned char value);
+unsigned short stdc _bit_floorus(unsigned short value);
+unsigned int stdc _bit_floorui(unsigned int value);
+unsigned long stdc _bit_floorul(unsigned long value);
+unsigned long long stdc _bit_floorull(unsigned long long value);
+generic_value_type stdc _bit_floor(generic_value_type value);
+Description
+The stdc_bit_floor functions compute the largest integral power of 2 that is not greater than
+value.
+Returns
+The stdc_bit_floor functions return 0 if value is 0. Otherwise, they return the largest integral
+power of 2 that is not greater than value.
+The type-generic function (marked by its generic_value_type argument) returns the previously
+described result for a given input value so long as the generic_value_type is a:
+§ 7.18.15 Library 311
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+7.18.16 Bit Ceiling
+Synopsis
+1 #include <stdbit.h>
+unsigned char stdc _bit_ceiluc(unsigned char value);
+unsigned short stdc _bit_ceilus(unsigned short value);
+unsigned int stdc _bit_ceilui(unsigned int value);
+unsigned long stdc _bit_ceilul(unsigned long value);
+unsigned long long stdc _bit_ceilull(unsigned long long value);
+generic_value_type stdc _bit_ceil(generic_value_type value);
+Description
+The stdc_bit_ceil functions compute the smallest integral power of 2 that is not less than value.
+If the computation does not fit in the given return type, the behavior is undefined.
+Returns
+The stdc_bit_ceil functions return the smallest integral power of 2 that is not less than value.
+The type-generic function (marked by its generic_value_type argument) returns the previously
+described result for a given input value so long as the generic_value_type is a:
+— standard unsigned integer type, excluding bool;
+— extended unsigned integer type;
+— or, bit-precise unsigned integer type whose width matches a standard or extended integer
+type, excluding bool.
+312 Library § 7.18.16
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.19 Boolean type and values <stdbool.h>
+1 The header <stdbool.h> provides the obsolescent macro__bool_true_false_are_defined which
+expands to the integer constant 1.
+§ 7.19 Library 313
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.20 Checked Integer Arithmetic <stdckdint.h>
+1 The header <stdckdint.h> defines several macros for performing checked integer arithmetic.
+2 The macro
+__STDC_VERSION_STDCKDINT_H__
+is an integer constant expression with a value equivalent to 202311L.
+7.20.1 The ckd_ Checked Integer Operation Macros
+Synopsis
+1 #include <stdckdint.h>
+bool ckd _add(type1 *result, type2 a, type3 b);
+bool ckd _sub(type1 *result, type2 a, type3 b);
+bool ckd _mul(type1 *result, type2 a, type3 b);
+Description
+2 These macros perform addition, subtraction, or multiplication of the mathematical values of a and b,
+storing the result of the operation in *result, (that is, *result is assigned the result of computing
+a + b , a - b , or a * b). Each operation is performed as if both operands were represented in a
+signed integer type with infinite range, and the result was then converted from this integer type to
+type1.
+3 Both type2 and type3 shall be any integer type other than plain char, bool, a bit-precise integer
+type, or an enumeration type, and they need not be the same. *result shall be a modifiable lvalue
+of any integer type other than plain char, bool, a bit-precise integer type, or an enumeration type.
+Recommended practice
+4 It is recommended to produce a diagnostic message if type2 or type3 are not suitable integer types,
+or if *result is not a modifiable lvalue of a suitable integer type.
+Returns
+5 If these macros return false, the value assigned to *result correctly represents the mathematical
+result of the operation. Otherwise, these macros return true. In this case, the value assigned to
+*result is the mathematical result of the operation wrapped around to the width of *result.
+6 EXAMPLE 1 If a and b are values of type signed int , and result is a signed long , then
+ckd_sub(&result, a, b);
+will indicate if a - b can be expressed as a signed long . If signed long has a greater width than
+signed int , this will always be possible and this macro will return false.
+314 Library § 7.20.1
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.21 Common definitions <stddef.h>
+1 The header <stddef.h> defines the following macros and declares the following types. Some are
+also defined in other headers, as noted in their respective subclauses.
+2 The macro
+__STDC_VERSION_STDDEF_H__
+is an integer constant expression with a value equivalent to 202311L.
+3 The types are
+ptrdiff_t
+which is the signed integer type of the result of subtracting two pointers;
+size_t
+which is the unsigned integer type of the result of the sizeof operator;
+max_align_t
+which is an object type whose alignment is the greatest fundamental alignment;
+wchar_t
+which is an integer type whose range of values can represent distinct codes for all members of the
+largest extended character set specified among the supported locales; the null character shall have
+the code value zero. Each member of the basic character set shall have a code value equal to its
+value when used as the lone character in an integer character constant if an implementation does
+not define __STDC_MB_MIGHT_NEQ_WC__; and,
+nullptr_t
+which is the type of the nullptr predefined constant, see below.
+4 The macros are
+NULL
+which expands to an implementation-defined null pointer constant;
+unreachable()
+which expands to a void expression that invokes undefined behavior if it is reached during execution;
+and
+offsetof(type, member-designator)
+which expands to an integer constant expression that has type size_t, the value of which is the
+offset in bytes, to the subobject (designated by member-designator), from the beginning of any object
+of type type. The type and member designator shall be such that given
+static type t;
+then the expression &(t. member-designator) evaluates to an address constant. If the specified type
+defines a new type or if the specified member is a bit-field, the behavior is undefined.
+§ 7.21 Library 315
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Recommended practice
+5 The types used for size_t and ptrdiff_t should not have an integer conversion rank greater than
+that of signed long int unless the implementation supports objects large enough to make this
+necessary.
+7.21.1 The unreachable macro
+Synopsis
+1 #include <stddef.h>
+void unreachable (void);
+Description
+2 A call to the function-like macro unreachable indicates that the particular flow control that leads to
+the call will never be taken; it receives no arguments and expands to a void expression. The program
+execution shall not reach such a call.
+Returns
+3 If a macro call unreachable() is reached during execution, the behavior is undefined.
+4 EXAMPLE 1 The following program assumes that each execution is provided with at least one
+command line argument. The behavior of an execution with no arguments is undefined.
+#include <stddef.h>
+#include <stdio.h>
+int main (int argc, char* argv[static argc + 1]) {
+if (argc <= 2)
+unreachable();
+else
+return printf ("%s: we see %s", argv[0], argv[1]);
+return puts ("this should never be reached");
+}
+Here, the static array size expression and the annotation of the control flow with unreachable
+indicates that the pointed-to parameter array argv will hold at least three elements, regardless
+of the circumstances. A possible optimization is that the resulting executable never performs the
+comparison and unconditionally executes a tail call toprintf that never returns to themain function.
+In particular, the entire call and reference to puts can be omitted from the executable. No diagnostic
+is expected.
+7.21.2 The nullptr_t type
+Synopsis
+1 #include <stddef.h>
+typedef typeof _unqual(nullptr) nullptr_t;
+Description
+2 The nullptr_t type is the type of the nullptr predefined constant. It has only a very limited use
+in contexts where this type is needed to distinguish nullptr from other expression types. It is an
+unqualified complete scalar type that is different from all pointer or arithmetic types and is neither
+an atomic or array type and has exactly one value, nullptr. Default initialization of an object of this
+type is equivalent to an initialization by nullptr.
+3 The size and alignment of nullptr_t is the same as for a pointer to character type. An object
+representation of the value nullptr is the same as the object representation of a null pointer value of
+type void*. An lvalue conversion of an object of type nullptr_t with such an object representation
+316 Library § 7.21.2
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+has the value nullptr; if the object representation is different, the behavior is undefined318).
+4 NOTE 1 Because it is considered to be a scalar type, nullptr_t may appear in many context where (void*)0 would be
+valid, for example,
+— as the operand of alignas, sizeof or typeof operators,
+— as the operand of an implicit or explicit conversion to a pointer type,
+— as the assignment expression in an assignment or initialization of an object of type nullptr_t,
+— as an argument to a parameter of type nullptr_t or in a variable argument list,
+— as a void expression,
+— as the operand of an implicit or explicit conversion to bool,
+— as an operand of a _Generic primary expression,
+— as an operand of the !, &&, || or conditional operators, or
+— as the controlling expression of an if or iteration statement.
+318)Thus, during the whole program execution an object of type nullptr_t evaluates to the assumed value nullptr.
+§ 7.21.2 Library 317
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.22 Integer types <stdint.h>
+1 The header <stdint.h> declares sets of integer types having specified widths, and defines corre-
+sponding sets of macros.319) It also defines macros that specify limits of integer types corresponding
+to types defined in other standard headers.
+2 Types are defined in the following categories:
+— integer types having certain exact widths;
+— integer types having at least certain specified widths;
+— fastest integer types having at least certain specified widths;
+— integer types wide enough to hold pointers to objects;
+— integer types having greatest width.
+(Some of these types may denote the same type.)
+3 Corresponding macros specify limits of the declared types and construct suitable constants.
+4 For each type described herein that the implementation provides,320) <stdint.h> shall declare that
+typedef name and define the associated macros. Conversely, for each type described herein that
+the implementation does not provide, <stdint.h> shall not declare that typedef name nor shall it
+define the associated macros. An implementation shall provide those types described as "required",
+but need not provide any of the others (described as "optional"). None of the types shall be defined
+as a synonym for a bit-precise integer type.
+5 The feature test macro __STDC_VERSION_STDINT_H__ expands to the token 202311L.
+7.22.1 Integer types
+1 When typedef names differing only in the absence or presence of the initial u are defined, they shall
+denote corresponding signed and unsigned types as described in 6.2.5; an implementation providing
+one of these corresponding types shall also provide the other.
+2 In the following descriptions, the symbol N represents an unsigned decimal integer with no leading
+zeros (e.g., 8 or 24, but not 04 or 048).
+7.22.1.1 Exact-width integer types
+1 The typedef name intN_t designates a signed integer type with widthN and no padding bits. Thus,
+int8_t denotes such a signed integer type with a width of exactly 8 bits.
+2 The typedef name uintN_t designates an unsigned integer type with width N and no padding bits.
+Thus, uint24_t denotes such an unsigned integer type with a width of exactly 24 bits.
+3 If an implementation provides standard or extended integer types with a particular width and no
+padding bits, it shall define the corresponding typedef names.
+7.22.1.2 Minimum-width integer types
+1 The typedef name int_leastN_t designates a signed integer type with a width of at least N, such
+that no signed integer type with lesser size has at least the specified width. Thus, int_least32_t
+denotes a signed integer type with a width of at least 32 bits.
+2 The typedef name uint_leastN_t designates an unsigned integer type with a width of at least
+N, such that no unsigned integer type with lesser size has at least the specified width. Thus,
+uint_least16_t denotes an unsigned integer type with a width of at least 16 bits.
+3 If the typedef name intN_t is defined, int_leastN_t designates the same type. If the typedef
+name uintN_t is defined, uint_leastN_t designates the same type.
+4 The following types are required:
+319)See "future library directions" (7.33.14).
+320)Some of these types might denote implementation-defined extended integer types.
+318 Library § 7.22.1.2
+
+===== PAGE 15 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+int_least8_t
+int_least16_t
+int_least32_t
+int_least64_t
+uint_least8_t
+uint_least16_t
+uint_least32_t
+uint_least64_t
+All other types of this form are optional.
+7.22.1.3 Fastest minimum-width integer types
+1 Each of the following types designates an integer type that is usually fastest 321) to operate with
+among all integer types that have at least the specified width.
+2 The typedef name int_fastN_t designates the fastest signed integer type with a width of at least
+N. The typedef name uint_fastN_t designates the fastest unsigned integer type with a width of at
+least N.
+3 The following types are required:
+int_fast8_t
+int_fast16_t
+int_fast32_t
+int_fast64_t
+uint_fast8_t
+uint_fast16_t
+uint_fast32_t
+uint_fast64_t
+All other types of this form are optional.
+7.22.1.4 Integer types capable of holding object pointers
+1 The following type designates a signed integer type, other than a bit-precise integer type, with the
+property that any valid pointer to void can be converted to this type, then converted back to pointer
+to void, and the result will compare equal to the original pointer:
+intptr_t
+The following type designates an unsigned integer type, other than a bit-precise integer type, with
+the property that any valid pointer to void can be converted to this type, then converted back to
+pointer to void, and the result will compare equal to the original pointer:
+uintptr_t
+These types are optional.
+7.22.1.5 Greatest-width integer types
+1 The following type designates a signed integer type, other than a bit-precise integer type, capable of
+representing any value of any signed integer type with the possible exceptions of signed bit-precise
+integer types and of signed extended integer types that are wider than long long and that are
+referred by the type definition for an exact width integer type:
+intmax_t
+The following type designates the unsigned integer type that corresponds to intmax_t322):
+uintmax_t
+These types are required.
+321)The designated type is not guaranteed to be fastest for all purposes; if the implementation has no clear grounds for
+choosing one type over another, it will simply pick some integer type satisfying the signedness and width requirements.
+322)Thus this type is capable of representing any value of any unsigned integer type with the possible exception of particular
+extended integer types that are wider than unsigned long long .
+§ 7.22.1.5 Library 319
+

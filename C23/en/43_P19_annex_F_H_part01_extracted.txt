@@ -1,0 +1,790 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Annex F
+(normative)
+IEC 60559 floating-point arithmetic
+F.1 Introduction
+1 This annex specifies C language support for the IEC 60559 floating-point standard. The IEC 60559
+floating-point standard is specifically Floating-point arithmetic (ISO/IEC 60559:2020), also designated
+as IEEE Standard for Floating-Point Arithmetic (IEEE 754–2019). IEC 60559 generally refers to the
+floating-point standard, as in IEC 60559 operation, IEC 60559 format, etc.
+2 The IEC 60559 floating-point standard is a minor upgrade to IEC 60559:2011 (IEEE 754-2008). IEC
+60559:2011 was a major upgrade to IEC 60559:1989 (IEEE 754–1985), specifying decimal as well as
+binary floating-point arithmetic.
+3 An implementation that defines __STDC_IEC_60559_BFP__ to 202311L shall conform to the specifi-
+cations in this annex for binary floating-point arithmetic and shall also define __STDC_IEC_559__
+to 1.435)
+4 An implementation that defines __STDC_IEC_60559_DFP__ to 202311L shall conform to the
+specifications for decimal floating-point arithmetic in the following subclauses of this annex:
+— F.2.1 Infinities and NaNs
+— F.3 Operations
+— F.4 Floating to integer conversions
+— F.6 The return statement
+— F.7 Contracted expressions
+— F.8 Floating-point environment
+— F.9 Optimization
+— F.10 Mathematics <math.h> and <tgmath.h>
+For the purpose of specifying these conformance requirements, the macros, functions, and values
+mentioned in the subclauses listed above are understood to refer to the corresponding macros,
+functions, and values for decimal floating types. Likewise, the "rounding direction mode" is
+understood to refer to the rounding direction mode for decimal floating-point arithmetic.
+5 Where a binding between the C language and IEC 60559 is indicated, the IEC 60559-specified
+behavior is adopted by reference, unless stated otherwise.
+F.2 Types
+1 The C floating types match the IEC 60559 formats as follows:
+— The float type matches the IEC 60559 binary32 format.
+— The double type matches the IEC 60559 binary64 format.
+— The long double type matches the IEC 60559 binary128 format, else an IEC 60559 binary64-
+extended format, 436) else a non-IEC 60559 extended format, else the IEC 60559 binary64
+format.
+Any non-IEC 60559 extended format used for the long double type shall have more precision than
+IEC 60559 binary64 and at least the range of IEC 60559 binary64. 437) The value of FLT_ROUNDS
+applies to all IEC 60559 types supported by the implementation, but need not apply to non-IEC 60559
+types.
+435)Implementations that do not define either of __STDC_IEC_60559_BFP__ and __STDC_IEC_559__ are not required to
+conform to these specifications. New code should not use the obsolescent macro __STDC_IEC_559__ to test for conformance
+to this annex.
+436)IEC 60559 binary64-extended formats include the common 80-bit IEC 60559 format.
+437)A non-IEC 60559 long double type is required to provide infinity and NaNs, as its values include all double values.
+§ F.2 IEC 60559 floating-point arithmetic 509
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Recommended practice
+2 The long double type should match the IEC 60559 binary128 format, else an IEC 60559 binary64-
+extended format.
+F.2.1 Infinities and NaNs
+1 Since negative and positive infinity are representable in IEC 60559 formats, all real numbers lie
+within the range of representable values (5.2.4.2.2).
+2 The NAN and INFINITY macros in <float.h> and the nan functions in <math.h> provide designa-
+tions for IEC 60559 quiet NaNs and infinities. The FLT_SNAN, DBL_SNAN, and LDBL_SNAN macros in
+<float.h> provide designations for IEC 60559 signaling NaNs.
+3 This annex does not require the full support for signaling NaNs specified in IEC 60559. This
+annex uses the term NaN, unless explicitly qualified, to denote quiet NaNs. Where specification of
+signaling NaNs is not provided, the behavior of signaling NaNs is implementation-defined (either
+treated as an IEC 60559 quiet NaN or treated as an IEC 60559 signaling NaN). 438)
+4 Any operator or <math.h> function that raises an "invalid" floating-point exception, if delivering a
+floating type result, shall return a quiet NaN, unless explicitly specified otherwise.
+5 To support signaling NaNs as specified in IEC 60559, an implementation should adhere to the
+following recommended practice.
+Recommended practice
+6 Any floating-point operator or <math.h> function or macro with a signaling NaN input, unless
+explicitly specified otherwise, raises an "invalid" floating-point exception.
+7 NOTE 1 Some functions do not propagate quiet NaN arguments. For example, hypot(x, y) returns infinity if x or y is
+infinite and the other is a quiet NaN. The recommended practice in this subclause specifies that such functions (and others)
+raise the "invalid" floating-point exception if an argument is a signaling NaN, which also implies they return a quiet NaN in
+these cases.
+8 The <fenv.h> header defines the macro FE_SNANS_ALWAYS_SIGNAL if and only if the implemen-
+tation follows the recommended practice in this subclause. If defined, FE_SNANS_ALWAYS_SIGNAL
+expands to the integer constant 1.
+F.3 Operations
+1 C operators, functions, and function-like macros provide operations specified by IEC 60559 as shown
+in the following table. In the table, C functions are represented by the function name without a type
+suffix. Specifications for the C facilities are provided in the listed clauses. The C specifications are
+intended to match IEC 60559, unless stated otherwise.
+Operation binding
+IEC 60559 operation C operation Clause
+roundToIntegralTiesToEven roundeven 7.12.9.8, F.10.6.8
+roundToIntegralTiesAway round 7.12.9.6, F.10.6.6
+roundToIntegralTowardZero trunc 7.12.9.9, F.10.6.9
+roundToIntegralTowardPositive ceil 7.12.9.1, F.10.6.1
+roundToIntegralTowardNegative floor 7.12.9.2, F.10.6.2
+roundToIntegralExact rint 7.12.9.4, F.10.6.4
+nextUp nextup 7.12.11.5, F.10.8.5
+nextDown nextdown 7.12.11.6, F.10.8.6
+getPayload getpayload F.10.13.1
+setPayload setpayload F.10.13.2
+setPayloadSignaling setpayloadsig F.10.13.3
+quantize quantize 7.12.15.1
+sameQuantum samequantum 7.12.15.2
+438)Since NaNs created by IEC 60559 arithmetic operations are always quiet, quiet NaNs (along with infinities) are sufficient
+for closure of the arithmetic.
+510 IEC 60559 floating-point arithmetic § F.3
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+quantum quantum 7.12.15.3
+encodeDecimal encodedec 7.12.16.1
+decodeDecimal decodedec 7.12.16.2
+encodeBinary encodebin 7.12.16.3
+decodeBinary decodebin 7.12.16.4
+remainder remainder, remquo 7.12.10.2, F.10.7.2,
+7.12.10.3, F.10.7.3
+maximum fmaximum 7.12.12.4, F.10.9.4
+minimum fminimum 7.12.12.5, F.10.9.4
+maximumMagnitude fmaximum_mag 7.12.12.6, F.10.9.4
+minimumMagnitude fminimum_mag 7.12.12.7, F.10.9.4
+maximumNumber fmaximum_num 7.12.12.8, F.10.9.5
+minimumNumber fminimum_num 7.12.12.9, F.10.9.5
+maximumMagnitudeNumber fmaximum_mag_num 7.12.12.10, F.10.9.5
+minimumMagnitudeNumber fminimum_mag_num 7.12.12.11, F.10.9.5
+scaleB scalbn, scalbln 7.12.6.19, F.10.3.19
+logB logb, ilogb, llogb 7.12.6.17, F.10.3.17,
+7.12.6.8, F.10.3.8,
+7.12.6.10, F.10.3.10
+addition +, fadd, faddl, daddl 6.5.6, 7.12.14.1,
+F.10.11
+subtraction −, fsub, fsubl, dsubl 6.5.6, 7.12.14.2,
+F.10.11
+multiplication *, fmul, fmull, dmull 6.5.5, 7.12.14.3,
+F.10.11
+division /, fdiv, fdivl, ddivl 6.5.5, 7.12.14.4,
+F.10.11
+squareRoot sqrt, fsqrt, fsqrtl, dsqrtl 7.12.7.10, F.10.4.10,
+7.12.14.6, F.10.11
+fusedMultiplyAdd fma, ffma, ffmal, dfmal 7.12.13.1, F.10.10.1,
+7.12.14.5, F.10.11
+convertFromInt cast and implicit conversion 6.3.1.4, 6.5.4
+convertToIntegerTiesToEven
+convertToIntegerTowardZero
+convertToIntegerTowardPositive
+convertToIntegerTowardNegative
+fromfp, ufromfp 7.12.9.10, F.10.6.10
+convertToIntegerTiesToAway fromfp, ufromfp, lround,
+llround
+7.12.9.10, F.10.6.10,
+7.12.9.7, F.10.6.7
+convertToIntegerExactTiesToEven
+convertToIntegerExactTowardZero
+convertToIntegerExactTowardPositive
+convertToIntegerExactTowardNegative
+convertToIntegerExactTiesToAway
+fromfpx, ufromfpx 7.12.9.11, F.10.6.11
+convertFormat - different formats cast and implicit conversions 6.3.1.5, 6.5.4
+convertFormat - same format canonicalize 7.12.11.7, F.10.8.7
+convertFromDecimalCharacter strtod, wcstod, scanf, wscanf,
+decimal floating constants
+7.24.1.5, 7.31.4.1.2,
+7.23.6.4, 7.31.2.12,
+F.5
+convertToDecimalCharacter printf, wprintf, strfromd 7.23.6.3, 7.31.2.11,
+7.24.1.3, F.5
+convertFromHexCharacter strtod, wcstod, scanf, wscanf,
+hexadecimal floating constants
+7.24.1.5, 7.31.4.1.2,
+7.23.6.4, 7.31.2.12,
+F.5
+§ F.3 IEC 60559 floating-point arithmetic 511
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+convertToHexCharacter printf, wprintf, strfromd 7.23.6.3, 7.31.2.11,
+7.24.1.3, F.5
+copy memcpy, memmove, +(x) 7.26.2.1, 7.26.2.3
+negate -(x) 6.5.3.3
+abs fabs 7.12.7.3, F.10.4.3
+copySign copysign 7.12.11.1, F.10.8.1
+compareQuietEqual == 6.5.9, F.9.3
+compareQuietNotEqual != 6.5.9, F.9.3
+compareSignalingEqual iseqsig 7.12.17.7, F.10.14.1
+compareSignalingGreater > 6.5.8, F.9.3
+compareSignalingGreaterEqual >= 6.5.8, F.9.3
+compareSignalingLess < 6.5.8, F.9.3
+compareSignalingLessEqual <= 6.5.8, F.9.3
+compareSignalingNotEqual ! iseqsig(x) 7.12.17.7, F.10.14.1
+compareSignalingNotGreater ! (x > y) 6.5.8, F.9.3
+compareSignalingLessUnordered ! (x >= y) 6.5.8, F.9.3
+compareSignalingNotLess ! (x < y) 6.5.8, F.9.3
+compareSignalingGreaterUnordered ! (x <= y) 6.5.8, F.9.3
+compareQuietGreater isgreater 7.12.17.1
+compareQuietGreaterEqual isgreaterequal 7.12.17.2
+compareQuietLess isless 7.12.17.3
+compareQuietLessEqual islessequal 7.12.17.4
+compareQuietUnordered isunordered 7.12.17.6
+compareQuietNotGreater ! isgreater(x, y) 7.12.17.1
+compareQuietLessUnordered ! isgreaterequal(x, y) 7.12.17.2
+compareQuietNotLess ! isless(x, y) 7.12.17.3
+compareQuietGreaterUnordered ! islessequal(x, y) 7.12.17.4
+compareQuietOrdered ! isunordered(x, y) 7.12.17.6
+class fpclassify, signbit,
+issignaling
+7.12.3.1, 7.12.3.7,
+7.12.3.8
+isSignMinus signbit 7.12.3.7
+isNormal isnormal 7.12.3.6
+isFinite isfinite 7.12.3.3
+isZero iszero 7.12.3.10
+isSubnormal issubnormal 7.12.3.9
+isInfinite isinf 7.12.3.4
+isNaN isnan 7.12.3.5
+isSignaling issignaling 7.12.3.8
+isCanonical iscanonical 7.12.3.2
+radix FLT_RADIX 5.2.4.2.2
+totalOrder totalorder F.10.12.1
+totalOrderMag totalordermag F.10.12.2
+lowerFlags feclearexcept 7.6.4.1
+raiseFlags fesetexcept 7.6.4.4
+testFlags fetestexcept 7.6.4.7
+testSavedFlags fetestexceptflag 7.6.4.6
+restoreFlags fesetexceptflag 7.6.4.5
+saveAllFlags fegetexceptflag 7.6.4.2
+getBinaryRoundingDirection fegetround 7.6.5.2
+setBinaryRoundingDirection fesetround 7.6.5.5
+saveModes fegetmode 7.6.5.1
+restoreModes fesetmode 7.6.5.4
+defaultModes fesetmode(FE_DFL_MODE) 7.6.5.4, 7.6
+512 IEC 60559 floating-point arithmetic § F.3
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+2 The IEC 60559 requirement that certain of its operations be provided for operands of different
+formats (of the same radix) is satisfied by C’s usual arithmetic conversions (6.3.1.8) and function-call
+argument conversions (6.5.2.2). For example, the following operations take float f and double d
+inputs and produce a long double result:
+(long double )f * d
+powl(f, d)
+3 The functions fmin and fmax have been superseded byfminimum_num and fmaximum_num. The fmin
+and fmax functions provide the minNum and maxNum operations specified in (the superseded)
+IEC 60559:2011.
+4 Whether C assignment (6.5.16) (and conversion as if by assignment) to the same format is an
+IEC 60559 convertFormat or copy operation439) is implementation-defined, even if <fenv.h> defines
+the macro FE_SNANS_ALWAYS_SIGNAL (F.2.1). If the return expression of a return statement is
+evaluated to the floating-point format of the return type, it is implementation-defined whether a
+convertFormat operation is applied to the result of the return expression.
+5 The unary + and − operators raise no floating-point exceptions, even if the operand is a signaling
+NaN.
+6 The C classification macros fpclassify, iscanonical, isfinite, isinf, isnan, isnormal,
+issignaling, issubnormal, iszero, and signbit provide the IEC 60559 operations indicated
+in the table above provided their arguments are in the format of their semantic type. Then these
+macros raise no floating-point exceptions, even if an argument is a signaling NaN.
+7 The signbit macro, providing the IEC 60559 isSignMinus operation, determines the sign of its
+argument value as the sign bit of the value’s representation. This applies to all values, including
+NaNs whose sign bit is not generally interpreted by IEC 60559.
+8 The C nearbyint functions (7.12.9.3, F.10.6.3) provide the nearbyinteger function recommended in
+the Appendix to (superseded) ANSI/IEEE 854.
+9 The C nextafter (7.12.11.3, F.10.8.3) and nexttoward (7.12.11.4, F.10.8.4) functions provide the
+nextafter function recommended in the Appendix to (superseded) IEC 60559:1989 (but with a
+minor change to better handle signed zeros).
+10 The macros (7.6) FE_DOWNWARD, FE_TONEAREST, FE_TONEARESTFROMZERO, FE_TOWARDZERO, and
+FE_UPWARD, which are used in conjunction with the fegetround and fesetround functions and the
+FENV_ROUND pragma, represent the IEC 60559 rounding-direction attributes roundTowardNegative,
+roundTiesToEven, roundTiesToAway, roundTowardZero, and roundTowardPositive, respectively,
+for binary floating-point arithmetic. Support for the roundTiesToAway attribute for binary floating-
+point arithmetic, and hence for the FE_TONEARESTFROMZERO macro, is optional.
+11 The C fegetenv (7.6.6.1), feholdexcept (7.6.6.2), fesetenv (7.6.6.3) and feupdateenv (7.6.6.4)
+functions provide a facility to manage the dynamic floating-point environment, comprising the
+IEC 60559 status flags and dynamic control modes.
+12 IEC 60559 requires operations with specified operand and result formats. Therefore, math functions
+that are bound to IEC 60559 operations (see table above) must remove any extra range and precision
+from arguments or results.
+13 IEC 60559 requires operations that round their result to formats the same as and wider than the
+operands, in addition to the operations that round their result to narrower formats (see 7.12.14).
+Operators (+, −, *, and /) whose evaluation formats are wider than the semantic type (5.2.4.2.2)
+might not support some of the IEEE 60559 operations, because getting a result in a given format
+might require a cast that could introduce an extra rounding error. The functions that round result to
+narrower type (7.12.14) provide the IEC 60559 operations that round result to same and wider (as
+well as narrower) formats, in those cases where built-in operators and casts do not. For example,
+439)Where the source and destination formats are the same, convertFormat operations differ from copy operations in
+that convertFormat operations raise the "invalid" floating-point exception on signaling NaN inputs and do not propagate
+non-canonical encodings.
+§ F.3 IEC 60559 floating-point arithmetic 513
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+ddivl(x, y) computes a correctly rounded double divide of float x by float y, regardless of
+the evaluation method.
+14 Decimal versions of the remquo library function are not provided. (The decimalremainder functions
+provide the remainder operation defined by IEC 60559.)
+15 The binding for the convertFormat operation applies to all conversions among IEC 60559 formats.
+Therefore, for implementations that conform to Annex F, conversions between decimal floating types
+and standard floating types with IEC 60559 formats are correctly rounded and raise floating-point
+exceptions as specified in IEC 60559.
+16 IEC 60559 specifies the convertFromHexCharacter and convertToHexCharacter operations only for
+binary floating-point arithmetic.
+17 The integer constant 10 provides the radix operation defined in IEC 60559 for decimal floating-point
+arithmetic.
+18 The fe_dec_getround (7.6.5.3) and fe_dec_setround (7.6.5.6) functions provide the getDeci-
+malRoundingDirection and setDecimalRoundingDirection operations defined in IEC 60559 for
+decimal floating-point arithmetic. The macros (7.6) FE_DEC_DOWNWARD, FE_DEC_TONEAREST,
+FE_DEC_TONEARESTFROMZERO, FE_DEC_TOWARDZERO, and FE_DEC_UPWARD, which are used in con-
+junction with the fe_dec_getround and fe_dec_setround functions and the FENV_DEC_ROUND
+pragma, represent the IEC 60559 rounding-direction attributes roundTowardNegative, roundTiesTo-
+Even, roundTiesToAway, roundTowardZero, and roundTowardPositive, respectively, for decimal
+floating-point arithmetic.
+19 The llquantexpdN (7.12.15.4) functions compute the (quantum) exponent q defined in IEC 60559
+for decimal numbers viewed as having integer significands.
+20 The C functions in the following table correspond to mathematical operations recommended by
+IEC 60559. However, correct rounding, which IEC 60559 specifies for its operations, is not required
+for the C functions in the table. 7.33.8 (potentially) reserves cr_ prefixed names for functions fully
+matching the IEC 60559 mathematical operations. In the table, the C functions are represented by
+the function name without a type suffix.
+IEC 60559 operation C function Clause
+exp exp 7.12.6.1, F.10.3.1
+expm1 expm1 7.12.6.6, F.10.3.6
+exp2 exp2 7.12.6.4, F.10.3.4
+exp2m1 exp2m1 7.12.6.5, F.10.3.5
+exp10 exp10 7.12.6.2, F.10.3.2
+exp10m1 exp10m1 7.12.6.3, F.10.3.3
+log log 7.12.6.11, F.10.3.11
+log2 log2 7.12.6.15, F.10.3.15
+log10 log10 7.12.6.12, F.10.3.12
+logp1 log1p, logp1 7.12.6.14, F.10.3.14
+log2p1 log2p1 7.12.6.16, F.10.3.16
+log10p1 log10p1 7.12.6.13, F.10.3.13
+hypot hypot 7.12.7.4, F.10.4.4
+rSqrt rsqrt 7.12.7.9, F.10.4.9
+compound compoundn 7.12.7.2, F.10.4.2
+rootn rootn 7.12.7.8, F.10.4.8
+pown pown 7.12.7.6, F.10.4.6
+pow pow 7.12.7.5, F.10.4.5
+powr powr 7.12.7.7, F.10.4.7
+sin sin 7.12.4.6, F.10.1.6
+cos cos 7.12.4.5, F.10.1.5
+tan tan 7.12.4.7, F.10.1.7
+sinPi sinpi 7.12.4.13, F.10.1.13
+cosPi cospi 7.12.4.12, F.10.1.12
+... continued ...
+514 IEC 60559 floating-point arithmetic § F.3
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+... continued ...
+IEC 60559 operation C function Clause
+tanPi tanpi 7.12.4.14, F.10.1.14
+asinPi asinpi 7.12.4.9, F.10.1.9
+acosPi acospi 7.12.4.8, F.10.1.8
+atanPi atanpi 7.12.4.10, F.10.1.10
+atan2Pi atan2pi 7.12.4.11, F.10.1.11
+asin asin 7.12.4.2, F.10.1.2
+acos acos 7.12.4.1, F.10.1.1
+atan atan 7.12.4.3, F.10.1.3
+atan2 atan2 7.12.4.4, F.10.1.4
+sinh sinh 7.12.5.5, F.10.2.5
+cosh cosh 7.12.5.4, F.10.2.4
+tanh tanh 7.12.5.6, F.10.2.6
+asinh asinh 7.12.5.2, F.10.2.2
+acosh acosh 7.12.5.1, F.10.2.1
+atanh atanh 7.12.5.3, F.10.2.3
+F.4 Floating to integer conversion
+1 If the integer type is bool, 6.3.1.2 applies and the conversion raises no floating-point exceptions if
+the floating-point value is not a signaling NaN. Otherwise, if the floating value is infinite or NaN
+or if the integral part of the floating value exceeds the range of the integer type, then the "invalid"
+floating-point exception is raised and the resulting value is unspecified. Otherwise, the resulting
+value is determined by 6.3.1.4. Conversion of an integral floating value that does not exceed the
+range of the integer type raises no floating-point exceptions; whether conversion of a non-integral
+floating value raises the "inexact" floating-point exception is unspecified. 440)
+F.5 Conversions between binary floating types and decimal character se-
+quences
+1 The <float.h> header defines the macro
+CR_DECIMAL_DIG
+if and only if __STDC_WANT_IEC_60559_EXT__ is defined as a macro at the point in the source file
+where <float.h> is first included. If defined, CR_DECIMAL_DIG expands to an integer constant
+expression suitable for use in conditional expression inclusion preprocessing directives whose value
+is a number such that conversions between all supported IEC 60559 binary formats and character
+sequences with at most CR_DECIMAL_DIG significant decimal digits are correctly rounded. The value
+of CR_DECIMAL_DIG shall be at least M + 3, where M is the maximum value of the T_DECIMAL_DIG
+macros for IEC 60559 binary formats. If the implementation correctly rounds for all numbers of
+significant decimal digits, then CR_DECIMAL_DIG shall have the value of the macro UINTMAX_MAX.
+2 Conversions of types with IEC 60559 binary formats to character sequences with more than
+CR_DECIMAL_DIG significant decimal digits shall correctly round to CR_DECIMAL_DIG significant
+digits and pad zeros on the right.
+3 Conversions from character sequences with more than CR_DECIMAL_DIG significant decimal digits
+to types with IEC 60559 binary formats shall correctly round to an intermediate character sequence
+with CR_DECIMAL_DIG significant decimal digits, according to the applicable rounding direction,
+and correctly round the intermediate result (having CR_DECIMAL_DIG significant decimal digits) to
+the destination type. The "inexact" floating-point exception is raised (once) if either conversion
+is inexact.441) (The second conversion may raise the "overflow" or "underflow" floating-point
+440)IEC 60559 recommends that implicit floating-to-integer conversions raise the "inexact" floating-point exception for
+non-integer in-range values. In those cases where it matters, library functions can be used to effect such conversions with or
+without raising the "inexact" floating- point exception. See fromfp, ufromfp, fromfpx, ufromfpx, rint, lrint, llrint, and
+nearbyint in <math.h>.
+441)The intermediate conversion is exact only if all input digits after the first CR_DECIMAL_DIG digits are 0.
+§ F.5 IEC 60559 floating-point arithmetic 515
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+exception.)
+4 The specification in this subclause assures conversion between IEC 60559 binary format and decimal
+character sequence follows all pertinent recommended practice. It also assures conversion from
+IEC 60559 format to decimal character sequence with at least T_DECIMAL_DIG digits and back, using
+to-nearest rounding, is the identity function, where T is the macro prefix for the format.
+5 Functions such as strtod that convert character sequences to floating types honor the rounding
+direction. Hence, if the rounding direction might be upward or downward, the implementation
+cannot convert a minus-signed sequence by negating the converted unsigned sequence.
+6 NOTE 1 IEC 60559 specifies that conversion to one-digit character strings using roundTiesToEven when both choices have
+an odd least significant digit, shall produce the value with the larger magnitude. For example, this can happen with 9.5e2
+whose nearest neighbors are 9.e2 and 1.e3, both of which have a single odd digit in the significand part.
+F.6 The return statement
+If the return expression is evaluated in a floating-point format different from the return type, the
+expression is converted as if by assignment442) to the return type of the function and the resulting
+value is returned to the caller.
+F.7 Contracted expressions
+1 A contracted expression is correctly rounded (once) and treats infinities,NaNs, signed zeros, sub-
+normals, and the rounding directions in a manner consistent with the basic arithmetic operations
+covered by IEC 60559.
+Recommended practice
+2 A contracted expression should raise floating-point exceptions in a manner generally consistent
+with the basic arithmetic operations.
+F.8 Floating-point environment
+1 The floating-point environment defined in<fenv.h> includes the IEC 60559 floating-point exception
+status flags and rounding-direction control modes. It may also include other floating-point status or
+modes that the implementation provides as extensions.443)
+2 This annex does not include support for IEC 60559’s optional alternate exception handling. The
+specification in this annex assumes IEC 60559 default exception handling: the flag is set, a default
+result is delivered, and execution continues. Implementations might provide alternate exception
+handling as an extension.
+F.8.1 Environment management
+1 IEC 60559 requires that floating-point operations implicitly raise floating-point exception status
+flags, and that rounding control modes can be set explicitly to affect result values of floating-point
+operations. These changes to the floating-point state are treated as side effects which respect
+sequence points.444)
+F.8.2 Translation
+1 During translation, constant rounding direction modes (7.6.2) are in effect where specified. Else-
+where, during translation the IEC 60559 default modes are in effect:
+— The rounding direction mode is rounding to nearest.
+— The rounding precision mode (if supported) is set so that results are not shortened.
+— Trapping or stopping (if supported) is disabled on all floating-point exceptions.
+442)Assignment removes any extra range and precision.
+443)Dynamic rounding precision and trap enablement modes are examples of such extensions.
+444)If the state for the FENV_ACCESS pragma is "off", the implementation is free to assume the dynamic floating-point control
+modes will be the default ones and the floating-point status flags will not be tested, which allows certain optimizations (see
+F.9).
+516 IEC 60559 floating-point arithmetic § F.8.2
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Recommended practice
+2 The implementation should produce a diagnostic message for each translation-time floating-point
+exception, other than "inexact"; 445) the implementation should then proceed with the translation of
+the program.
+F.8.3 Execution
+1 At program startup the dynamic floating-point environment is initialized as prescribed by IEC 60559:
+— All floating-point exception status flags are cleared.
+— The dynamic rounding direction mode is rounding to nearest.
+— The dynamic rounding precision mode (if supported) is set so that results are not shortened.
+— Trapping or stopping (if supported) is disabled on all floating-point exceptions.
+F.8.4 Constant expressions
+1 An arithmetic constant expression of floating type, other than one in an initializer for an object that
+has static or thread storage duration, is evaluated (as if) during execution; thus, it is affected by any
+operative floating-point control modes and raises floating-point exceptions as required by IEC 60559
+(provided the state for the FENV_ACCESS pragma is "on"). 446)
+2 EXAMPLE
+#include <fenv.h>
+#pragma STDC FENV _ACCESS ON
+void f(void)
+{
+float w[] = { 0.0/0.0 }; // raises an exception
+static float x = 0.0/0.0; // does not raise an exception
+float y = 0.0/0.0; // raises an exception
+double z = 0.0/0.0; // raises an exception
+/* ... */
+}
+3 For the static initialization, the division is done at translation time, raising no (execution-time)
+floating-point exceptions. On the other hand, for the three automatic initializations the invalid
+division occurs at execution time.
+F.8.5 Initialization
+1 All computation for automatic initialization is done (as if) at execution time; thus, it is affected by
+any operative modes and raises floating-point exceptions as required by IEC 60559 (provided the
+state for the FENV_ACCESS pragma is "on"). All computation for initialization of objects that have
+static or thread storage duration is done (as if) at translation time.
+2 EXAMPLE
+#include <fenv.h>
+#pragma STDC FENV _ACCESS ON
+void f(void)
+445)As floating constants are converted to appropriate internal representations at translation time, their conversion is subject
+to constant or default rounding modes and raises no execution-time floating-point exceptions (even where the state of the
+FENV_ACCESS pragma is "on"). Library functions, for example strtod, provide execution-time conversion of numeric strings.
+446)Where the state for the FENV_ACCESS pragma is "on", results of inexact expressions like 1.0/3.0 are affected by rounding
+modes set at execution time, and expressions such as0.0/0.0 and 1.0/0.0 generate execution-time floating-point exceptions.
+The programmer can achieve the efficiency of translation-time evaluation through static initialization, such as
+const static double one_third = 1.0/3.0;
+§ F.8.5 IEC 60559 floating-point arithmetic 517
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+{
+float u[] = { 1.1e75 }; // raises exceptions
+static float v = 1.1e75; // does not raise exceptions
+float w = 1.1e75; // raises exceptions
+double x = 1.1e75; // may raise exceptions
+float y = 1.1e75f; // may raise exceptions
+long double z = 1.1e75; // does not raise exceptions
+/* ... */
+}
+3 The static initialization of v raises no (execution-time) floating-point exceptions because its computa-
+tion is done at translation time. The automatic initialization of u and w require an execution-time
+conversion to float of the wider value 1.1e75, which raises floating-point exceptions. The au-
+tomatic initializations of x and y entail execution-time conversion; however, in some expression
+evaluation methods, the conversions is not to a narrower format, in which case no floating-point
+exception is raised.447) The automatic initialization of z entails execution-time conversion, but not to
+a narrower format, so no floating-point exception is raised. Note that the conversions of the floating
+constants 1.1e75 and 1.1e75f to their internal representations occur at translation time in all cases.
+F.8.6 Changing the environment
+1 Operations defined in 6.5 and functions and macros defined for the standard libraries change
+floating-point status flags and control modes just as indicated by their specifications (including
+conformance to IEC 60559). They do not change flags or modes (so as to be detectable by the user) in
+any other cases.
+2 If the floating-point exceptions represented by the argument to the feraiseexcept function in
+<fenv.h> include both "overflow" and "inexect", then "overflow" is raised before "inexact". Simi-
+larly, if the represented exceptions include both "underflow" and "inexact", then "underflow" is
+raised before "inexact".
+F.9 Optimization
+1 This section identifies code transformations that might subvert IEC 60559-specified behavior, and
+others that do not.
+F.9.1 Global transformations
+1 Floating-point arithmetic operations and external function calls may entail side effects which
+optimization shall honor, at least where the state of the FENV_ACCESS pragma is "on". The flags
+and modes in the floating-point environment may be regarded as global variables; floating-point
+operations (+, *, etc.) implicitly read the modes and write the flags.
+2 Concern about side effects may inhibit code motion and removal of seemingly useless code. For
+example, in
+#include <fenv.h>
+#pragma STDC FENV _ACCESS ON
+void f(double x)
+{
+/* ... */
+for (i = 0; i < n; i++) x + 1;
+/* ... */
+}
+x+1 might raise floating-point exceptions, so cannot be removed. And since the loop body might not
+447)Use of float_t and double_t variables increases the likelihood of translation-time computation. For example, the
+automatic initialization
+double_t x = 1.1e75;
+could be done at translation time, regardless of the expression evaluation method.
+518 IEC 60559 floating-point arithmetic § F.9.1
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+execute (maybe 0 ≥ n), x+1 cannot be moved out of the loop. (Of course these optimizations are
+valid if the implementation can rule out the nettlesome cases.)
+3 This specification does not require support for trap handlers that maintain information about
+the order or count of floating-point exceptions. Therefore, between function calls, floating-point
+exceptions need not be precise: the actual order and number of occurrences of floating-point
+exceptions (> 1) may vary from what the source code expresses. Thus, the preceding loop could be
+treated as
+if (0 < n) x + 1;
+F.9.2 Expression transformations
+1 Valid expression transformations must preserve numerical values.
+2 The equivalences noted below apply to expressions of standard floating types.
+x/2 ↔ x × 0.5 Although similar transformations involving inexact constants generally do not
+yield equivalent expressions, if the constants are exact then such transforma-
+tions can be made on IEC 60559 machines and others that round perfectly.
+1 × x and x/1 → x The expressions 1 × x, x/1, and x may be regarded as equivalent (on IEC 60559
+machines, among others).448)
+x/x → 1.0 The expressions x/x and 1.0 are not equivalent if x can be zero, infinite, or NaN.
+x − y ↔ x + (−y) The expressions x − y, x + (−y), and (−y) + x are equivalent (on IEC 60559
+machines, among others).
+x − y ↔ −(y − x) The expressions x − y and −(y − x) are not equivalent because 1 − 1 is +0 but
+−(1 − 1) is −0 (in the default rounding direction).449)
+x − x → 0.0 The expressions x − x and 0.0 are not equivalent if x is a NaN or infinite.
+0 × x → 0.0 The expressions 0 × x and 0.0 are not equivalent if x is a NaN, infinite, or −0.
+x + 0 → x The expressions x + 0 and x are not equivalent if x is −0, because (−0) + (+0)
+yields +0 (in the default rounding direction), not −0.
+x − 0 → x (+0) − (+0) yields −0 when rounding is downward (toward −∞), but +0
+otherwise, and (−0)−(+0) always yields −0; so, if the state of theFENV_ACCESS
+pragma is "off", promising default rounding, then the implementation can
+replace x − 0 by x, even if x might be zero.
+−x ↔ 0 − x The expressions −x and 0−x are not equivalent if x is +0, because −(+0) yields
+−0, but 0 − (+0) yields +0 (unless rounding is downward).
+3 For expressions of decimal floating types, transformations must preserve quantum exponents, as
+well as numerical values (5.2.4.2.3).
+4 EXAMPLE 1. × x → x is valid for decimal floating-point expressions x, but 1.0 × x → x is not:
+1. × 12.34 = (+1 , 1, 0) × (+1, 1234, −2) yields (+1, 1234, −2) = 12 .34
+1.0 × 12.34 = (+1 , 10, −1) × (+1, 1234, −2) yields (+1, 12340, −3) = 12 .340
+In the second case, the factor 12.34 and the result 12.340 have different quantum exponents, demon-
+strating that 1.0 × x and x are not equivalent expressions.
+448)Implementations might have non-required features that invalidate these and other transformations that remove arithmetic
+operators. Examples include strict support for signaling NaNs (an optional feature) and alternate exception handling (not
+included in this specification).
+449)IEC 60559 prescribes a signed zero to preserve mathematical identities across certain discontinuities. Examples include:
+1/(1/±∞) is ±∞
+and
+conj(csqrt(z)) is csqrt(conj(z)),
+for complex z.
+§ F.9.2 IEC 60559 floating-point arithmetic 519
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+F.9.3 Relational operators
+1 x ̸= x → false The expression x ̸= x is true if x is a NaN.
+x = x → true The expression x = x is false if x is a NaN.
+x < y → isless(x, y) (and similarly for ≤, >, ≥) Though equal, these expressions are not equiv-
+alent because of side effects when x or y is a NaN and the state of the
+FENV_ACCESS pragma is "on". This transformation, which would be de-
+sirable if extra code were required to cause the "invalid" floating-point
+exception for unordered cases, could be performed provided the state of the
+FENV_ACCESS pragma is "off".
+The sense of relational operators shall be maintained. This includes handling unordered cases as
+expressed by the source code.
+2 EXAMPLE
+// calls g and raises "invalid" if a and b are unordered
+if (a < b)
+f();
+else
+g();
+is not equivalent to
+// calls f and raises "invalid" if a and b are unordered
+if (a >= b)
+g();
+else
+f();
+nor to
+// calls f without raising "invalid" if a and b are unordered
+if (isgreaterequal(a,b))
+g();
+else
+f();
+nor, unless the state of the FENV_ACCESS pragma is "off", to
+// calls g without raising "invalid" if a and b are unordered
+if (isless(a,b))
+f();
+else
+g();
+but is equivalent to
+if (!(a < b))
+g();
+else
+f();
+F.9.4 Constant arithmetic
+1 The implementation shall honor floating-point exceptions raised by execution-time constant arith-
+metic wherever the state of the FENV_ACCESS pragma is "on". (See F.8.4 and F.8.5.) An operation
+on constants that raises no floating-point exception can be folded during translation, except, if the
+state of the FENV_ACCESS pragma is "on", a further check is required to assure that changing the
+520 IEC 60559 floating-point arithmetic § F.9.4
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+rounding direction to downward does not alter the sign of the result,450) and implementations that
+support dynamic rounding precision modes shall assure further that the result of the operation
+raises no floating-point exception when converted to the semantic type of the operation.
+F.10 Mathematics <math.h> and <tgmath.h>
+1 This subclause contains specifications of <math.h> and <tgmath.h> facilities that are particularly
+suited for IEC 60559 implementations.
+2 The Standard C macro HUGE_VAL and its float and long double analogs, HUGE_VALF and
+HUGE_VALL, expand to expressions whose values are positive infinities.
+3 For each single-argument function f in <math.h> whose mathematical counterpart is symmetric
+(even), f(-x) is f(x) for all rounding modes and for all x in the (valid) domain of the function. For
+each single-argument function f in <math.h> whose mathematical counterpart is antisymmetric
+(odd), f(-x) is -f(x) for the IEC 60559 rounding modes roundTiesToEven, roundTiesToAway, and
+roundTowardZero, and for all x in the (valid) domain of the function. The atan2 and atan2pi
+functions are odd in their first argument.
+4 Special cases for functions in <math.h> are covered directly or indirectly by IEC 60559. The functions
+that IEC 60559 specifies directly are identified in F.3. The other functions in <math.h> treat infinities,
+NaNs, signed zeros, subnormals, and (provided the state of the FENV_ACCESS pragma is "on") the
+floating-point status flags in a manner consistent with IEC 60559 operations.
+5 The expression math_errhandling & MATH_ERREXCEPT shall evaluate to a nonzero value.
+6 The functions bound to operations in IEC 60559 (F.3) are fully specified by IEC 60559, including
+rounding behaviors and floating-point exceptions.
+7 The "invalid" and "divide-by-zero" floating-point exceptions are raised as specified in subsequent
+subclauses of this annex.
+8 The "overflow" floating-point exception is raised whenever an infinity — or, because of rounding di-
+rection, a maximal-magnitude finite number — is returned in lieu of a finite value whose magnitude
+is too large.
+9 The "underflow" floating-point exception is raised whenever a computed result is tiny 451) and the
+returned result is inexact.
+10 Whether or when library functions not listed in the "Operation binding" table in F.3 raise the
+"inexact" floating-point exception is unspecified, unless stated otherwise.
+11 Whether or when library functions not listed in the "Operation binding" table in F.3 raise a spurious
+"underflow" floating-point exception is not specified by this annex. 452)
+12 As implied by F.8.6, library functions do not raise spurious "invalid", "overflow", or "divide-by-zero"
+floating-point exceptions (detectable by the user).
+13 Whether the functions not listed in the "Operation binding" table in F.3 honor the rounding direction
+mode is implementation-defined, unless explicitly specified otherwise.
+14 Functions with a NaN argument return a NaN result and raise no floating-point exception, except
+where explicitly stated otherwise.
+15 The specifications in the following subclauses append to the definitions in <math.h>. For families
+of functions, the specifications apply to all the functions even though only the principal function
+is shown. Unless otherwise specified, where the symbol " ±" occurs in both an argument and the
+result, the result has the same sign as the argument.
+450)0-0 yields -0 instead of +0 just when the rounding direction is downward.
+451)Tiny generally indicates having a magnitude in the subnormal range. See IEC 60559 for details about detecting tininess.
+452)It is intended that spurious "underflow" and "inexact" floating-point exceptions are raised only if avoiding them would
+be too costly. 7.12.1 specifies that if math_errhandling & MATH_ERREXCEPT is nonzero, then an "underflow" floating-point
+exception shall not be raised unless an underflow range error occurs.
+§ F.10 IEC 60559 floating-point arithmetic 521
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Recommended practice
+16 IEC 60559 specifies correct rounding for the operations in the F.3 table of operations recommended
+by IEC 60559, and thereby preserves useful mathematical properties such as symmetry, monotonicity,
+and periodicity. The corresponding functions with (potentially) reservedcr_-prefixed names (7.33.8)
+do the same. The C functions in the table, however, are not required to be correctly rounded, but
+implementations should still preserve as many of these useful mathematical properties as possible.
+17 If a function with one or more NaN arguments returns a NaN result, the result should be the same
+as one of the NaN arguments (after possible type conversion), except perhaps for the sign.
+F.10.1 Trigonometric functions
+F.10.1.1 The acos functions
+1 — acos(1) returns +0.
+— acos(x) returns a NaN and raises the "invalid" floating-point exception for |x| > 1.
+F.10.1.2 The asin functions
+1 — asin(±0) returns ±0.
+— asin(x) returns a NaN and raises the "invalid" floating-point exception for |x| > 1.
+F.10.1.3 The atan functions
+1 — atan(±0) returns ±0.
+— atan(±∞) returns ± π
+2 .
+F.10.1.4 The atan2 functions
+1 — atan2(±0, −0) returns ±π.453)
+— atan2(±0, +0) returns ±0.
+— atan2(±0, x) returns ±π for x < 0.
+— atan2(±0, x) returns ±0 for x > 0.
+— atan2(y, ±0) returns − π
+2 for y < 0.
+— atan2(y, ±0) returns π
+2 for y > 0.
+— atan2(±y, −∞) returns ±π for finite y > 0.
+— atan2(±y, +∞) returns ±0 for finite y > 0.
+— atan2(±∞, x) returns ± π
+2 for finite x.
+— atan2(±∞, −∞) returns ± 3π
+4 .
+— atan2(±∞, +∞) returns ± π
+4 .
+F.10.1.5 The cos functions
+1 — cos(±0) returns 1.
+— cos(±∞) returns a NaN and raises the "invalid" floating-point exception.
+F.10.1.6 The sin functions
+1 — sin(±0) returns ±0.
+— sin(±∞) returns a NaN and raises the "invalid" floating-point exception.
+453)atan2(0, 0) does not raise the "invalid" floating-point exception, nor does atan2(y, 0) raise the "divide-by-zero" floating-
+point exception.
+522 IEC 60559 floating-point arithmetic § F.10.1.6
+
+===== PAGE 15 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+F.10.1.7 The tan functions
+1 — tan(±0) returns ±0.
+— tan(±∞) returns a NaN and raises the "invalid" floating-point exception.
+F.10.1.8 The acospi functions
+1 — acospi(+1) returns +0.
+— acospi(x) returns a NaN and raises the "invalid" floating-point exception for |x| > 1.
+F.10.1.9 The asinpi functions
+1 — asinpi(±0) returns ±0.
+— asinpi(x) returns a NaN and raises the "invalid" floating-point exception for |x| > 1.
+F.10.1.10 The atanpi functions
+1 — atanpi(±0) returns ±0.
+— atanpi(±∞) returns ± 1
+2.
+F.10.1.11 The atan2pi functions
+1 — atan2pi(±0, −0) returns ±1.454)
+— atan2pi(±0, +0) returns ±0.
+— atan2pi(±0, x) returns ±1 for x < 0.
+— atan2pi(±0, x) returns ±0 for x > 0.
+— atan2pi(y, ±0) returns − 1
+2 for y < 0.
+— atan2pi(y, ±0) returns + 1
+2 for y > 0.
+— atan2pi(±y, −∞) returns ±1 for finite y > 0.
+— atan2pi(±y, +∞) returns ±0 for finite y > 0.
+— atan2pi(±∞, x) returns ± 1
+2 for finite x.
+— atan2pi(±∞, −∞) returns ± 3
+4.
+— atan2pi(±∞, +∞) returns ± 1
+4.
+F.10.1.12 The cospi functions
+1 — cospi(±0) returns 1.
+— cospi(n + 1
+2) returns +0, for integers n.
+— cospi(±∞) returns a NaN and raises the "invalid" floating-point exception.
+F.10.1.13 The sinpi functions
+1 — sinpi(±0) returns ±0.
+— sinpi(±n) returns ±0, for positive integers n.
+— sinpi(±∞) returns a NaN and raises the "invalid" floating-point exception.
+454)atan2pi(0, 0) does not raise the "invalid" floating-point exception, nor does atan2pi(y, 0) raise the "divide-by-zero"
+floating-point exception.
+§ F.10.1.13 IEC 60559 floating-point arithmetic 523
+

@@ -1,0 +1,789 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+double sinh (double x);
+float sinhf (float x);
+long double sinhl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 sinhd32 (_Decimal32 x);
+_Decimal64 sinhd64 (_Decimal64 x);
+_Decimal128 sinhd128 (_Decimal128 x);
+#endif
+Description
+2 The sinh functions compute the hyperbolic sine of x. A range error occurs if the magnitude of finite
+x is too large or if nonzero x is too close to zero.
+Returns
+3 The sinh functions return sinh x.
+7.12.5.6 The tanh functions
+Synopsis
+1 #include <math.h>
+double tanh (double x);
+float tanhf (float x);
+long double tanhl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 tanhd32 (_Decimal32 x);
+_Decimal64 tanhd64 (_Decimal64 x);
+_Decimal128 tanhd128 (_Decimal128 x);
+#endif
+Description
+2 The tanh functions compute the hyperbolic tangent of x. A range error occurs if nonzero x is too
+close to zero.
+Returns
+3 The tanh functions return tanh x.
+7.12.6 Exponential and logarithmic functions
+7.12.6.1 The exp functions
+Synopsis
+1 #include <math.h>
+double exp (double x);
+float expf (float x);
+long double expl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 expd32 (_Decimal32 x);
+_Decimal64 expd64 (_Decimal64 x);
+_Decimal128 expd128 (_Decimal128 x);
+#endif
+Description
+2 The exp functions compute the base-e exponential of x. A range error occurs if the magnitude of
+finite x is too large.
+Returns
+3 The exp functions return ex.
+7.12.6.2 The exp10 functions
+250 Library § 7.12.6.2
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Synopsis
+1 #include <math.h>
+double exp10 (double x);
+float exp10f (float x);
+long double exp10l (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 exp10d32 (_Decimal32 x);
+_Decimal64 exp10d64 (_Decimal64 x);
+_Decimal128 exp10d128 (_Decimal128 x);
+#endif
+Description
+2 The exp10 functions compute the base-10 exponential of x. A range error occurs if the magnitude of
+finite x is too large.
+Returns
+3 The exp10 functions return 10x.
+7.12.6.3 The exp10m1 functions
+Synopsis
+1 #include <math.h>
+double exp10m1 (double x);
+float exp10m1f (float x);
+long double exp10m1l (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 exp10m1d32 (_Decimal32 x);
+_Decimal64 exp10m1d64 (_Decimal64 x);
+_Decimal128 exp10m1d128 (_Decimal128 x);
+#endif
+Description
+2 The exp10m1 functions compute the base-10 exponential of the argument, minus 1. A range error
+occurs if positive finite x is too large or if nonzero x is too close to zero.
+Returns
+3 The exp10m1 functions return 10x − 1.
+7.12.6.4 The exp2 functions
+Synopsis
+1 #include <math.h>
+double exp2 (double x);
+float exp2f (float x);
+long double exp2l (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 exp2d32 (_Decimal32 x);
+_Decimal64 exp2d64 (_Decimal64 x);
+_Decimal128 exp2d128 (_Decimal128 x);
+#endif
+Description
+2 The exp2 functions compute the base-2 exponential of x. A range error occurs if the magnitude of
+finite x is too large.
+Returns
+3 The exp2 functions return 2x.
+§ 7.12.6.4 Library 251
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.12.6.5 The exp2m1 functions
+Synopsis
+1 #include <math.h>
+double exp2m1 (double x);
+float exp2m1f (float x);
+long double exp2m1l (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 exp2m1d32 (_Decimal32 x);
+_Decimal64 exp2m1d64 (_Decimal64 x);
+_Decimal128 exp2m1d128 (_Decimal128 x);
+#endif
+Description
+2 The exp2m1 functions compute the base-2 exponential of the argument, minus 1. A range error
+occurs if positive finite x is too large or if nonzero x is too close to zero.
+Returns
+3 The exp2m1 functions return 2x − 1.
+7.12.6.6 The expm1 functions
+Synopsis
+1 #include <math.h>
+double expm1 (double x);
+float expm1f (float x);
+long double expm1l (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 expm1d32 (_Decimal32 x);
+_Decimal64 expm1d64 (_Decimal64 x);
+_Decimal128 expm1d128 (_Decimal128 x);
+#endif
+Description
+2 The expm1 functions compute the base-e exponential of the argument, minus 1. A range error occurs
+if positive finite x is too large or if nonzero x is too close to zero. 290)
+Returns
+3 The expm1 functions return ex − 1.
+7.12.6.7 The frexp functions
+Synopsis
+1 #include <math.h>
+double frexp (double value, int *p);
+float frexpf (float value, int *p);
+long double frexpl (long double value, int *p);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 frexpd32 (_Decimal32 value, int *p);
+_Decimal64 frexpd64 (_Decimal64 value, int *p);
+_Decimal128 frexpd128 (_Decimal128 value, int *p);
+#endif
+Description
+2 The frexp functions break a floating-point number into a normalized fraction and an integer
+exponent. They store the integer in the int object pointed to by p. If the type of the function is a
+290)For small magnitude x, expm1(x) is expected to be more accurate than exp(x)-1.
+252 Library § 7.12.6.7
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+standard floating type, the exponent is an integral power of 2. If the type of the function is a decimal
+floating type, the exponent is an integral power of 10.
+Returns
+3 If value is not a floating-point number or if the integral power is outside the range ofint, the results
+are unspecified. Otherwise, the frexp functions return the value x, such that x has a magnitude
+in the interval [ 1
+2 , 1) or zero, and value equals x × 2*p , when the type of the function is a standard
+floating type; or x has a magnitude in the interval [1/10, 1) or zero, and value equals x × 10*p , when
+the type of the function is a decimal floating type. If value is zero, both parts of the result are zero.
+7.12.6.8 The ilogb functions
+Synopsis
+1 #include <math.h>
+int ilogb (double x);
+int ilogbf (float x);
+int ilogbl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+int ilogbd32 (_Decimal32 x);
+int ilogbd64 (_Decimal64 x);
+int ilogbd128 (_Decimal128 x);
+#endif
+Description
+2 The ilogb functions extract the exponent of x as a signed int value. If x is zero they compute the
+value FP_ILOGB0; if x is infinite they compute the value INT_MAX; if x is a NaN they compute the
+value FP_ILOGBNAN; otherwise, they are equivalent to calling the corresponding logb function and
+converting the returned value to type int. A domain error or range error may occur if x is zero,
+infinite, or NaN. If the correct value is outside the range of the return type, the numeric result is
+unspecified and a domain error or range error may occur.
+Returns
+3 The ilogb functions return the exponent of x as a signed int value.
+Forward references: the logb functions (7.12.6.17).
+7.12.6.9 The ldexp functions
+Synopsis
+1 #include <math.h>
+double ldexp (double x, int p);
+float ldexpf (float x, int p);
+long double ldexpl (long double x, int p);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 ldexpd32 (_Decimal32 x, int p);
+_Decimal64 ldexpd64 (_Decimal64 x, int p);
+_Decimal128 ldexpd128 (_Decimal128 x, int p);
+#endif
+Description
+2 The ldexp functions multiply a floating-point number by an integral power of 2 when the type of
+the function is a standard floating type, or by an integral power of 10 when the type of the function
+is a decimal floating type. A range error occurs for some finite x, depending on p.
+Returns
+3 The ldexp functions return x × 2p when the type of the function is a standard floating type, or return
+x × 10p when the type of the function is a decimal floating type.
+7.12.6.10 The llogb functions
+§ 7.12.6.10 Library 253
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Synopsis
+1 #include <math.h>
+long int llogb (double x);
+long int llogbf (float x);
+long int llogbl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+long int llogbd32 (_Decimal32 x);
+long int llogbd64 (_Decimal64 x);
+long int llogbd128 (_Decimal128 x);
+#endif
+Description
+2 The llogb functions extract the exponent of x as a signed long int value. If x is zero they compute
+the value FP_LLOGB0; if x is infinite they compute the value LONG_MAX; if x is a NaN they compute
+the value FP_LLOGBNAN; otherwise, they are equivalent to calling the corresponding logb function
+and converting the returned value to type long int. A domain error or range error may occur if x is
+zero, infinite, or NaN. If the correct value is outside the range of the return type, the numeric result
+is unspecified.
+Returns
+3 The llogb functions return the exponent of x as a signed long int value.
+Forward references: the logb functions (7.12.6.17).
+7.12.6.11 The log functions
+Synopsis
+1 #include <math.h>
+double log (double x);
+float logf (float x);
+long double logl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 logd32 (_Decimal32 x);
+_Decimal64 logd64 (_Decimal64 x);
+_Decimal128 logd128 (_Decimal128 x);
+#endif
+Description
+2 The log functions compute the base- e (natural) logarithm of x. A domain error occurs if the
+argument is less than zero. A pole error may occur if the argument is zero.
+Returns
+3 The log functions return loge x.
+7.12.6.12 The log10 functions
+Synopsis
+1 #include <math.h>
+double log10 (double x);
+float log10f (float x);
+long double log10l (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 log10d32 (_Decimal32 x);
+_Decimal64 log10d64 (_Decimal64 x);
+_Decimal128 log10d128 (_Decimal128 x);
+#endif
+254 Library § 7.12.6.12
+
+===== PAGE 6 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The log10 functions compute the base-10 (common) logarithm of x. A domain error occurs if the
+argument is less than zero. A pole error may occur if the argument is zero.
+Returns
+3 The log10 functions return log10 x.
+7.12.6.13 The log10p1 functions
+Synopsis
+1 #include <math.h>
+double log10p1 (double x);
+float log10p1f (float x);
+long double log10p1l (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 log10p1d32 (_Decimal32 x);
+_Decimal64 log10p1d64 (_Decimal64 x);
+_Decimal128 log10p1d128 (_Decimal128 x);
+#endif
+Description
+2 The log10p1 functions compute the base-10 logarithm of 1 plus the argument. A domain error
+occurs if the argument is less than −1. A pole error may occur if the argument equals −1. A range
+error occurs if nonzero x is too close to zero.
+Returns
+3 The log10p1 functions return log10(1 + x).
+7.12.6.14 The log1p and logp1 functions
+Synopsis
+1 #include <math.h>
+double log1p (double x);
+float log1pf (float x);
+long double log1pl (long double x);
+double logp1 (double x);
+float logp1f (float x);
+long double logp1l (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 log1pd32 (_Decimal32 x);
+_Decimal64 log1pd64 (_Decimal64 x);
+_Decimal128 log1pd128 (_Decimal128 x);
+_Decimal32 logp1d32 (_Decimal32 x);
+_Decimal64 logp1d64 (_Decimal64 x);
+_Decimal128 logp1d128 (_Decimal128 x);
+#endif
+Description
+2 The log1p functions are equivalent to the logp1 functions.291) These functions compute the base-e
+(natural) logarithm of 1 plus the argument.292) A domain error occurs if the argument is less than
+−1. A pole error may occur if the argument equals −1. A range error occurs if nonzero x is too close
+to zero.
+Returns
+3 The log1p and logp1 functions return loge(1 + x).
+291)The logp1 functions are preferred for name consistency with the log10p1 and log2p1 functions.
+292)For small magnitude x, logp1(x) is expected to be more accurate than log(1 + x) .
+§ 7.12.6.14 Library 255
+
+===== PAGE 7 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.12.6.15 The log2 functions
+Synopsis
+1 #include <math.h>
+double log2 (double x);
+float log2f (float x);
+long double log2l (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 log2d32 (_Decimal32 x);
+_Decimal64 log2d64 (_Decimal64 x);
+_Decimal128 log2d128 (_Decimal128 x);
+#endif
+Description
+2 The log2 functions compute the base-2 logarithm of x. A domain error occurs if the argument is less
+than zero. A pole error may occur if the argument is zero.
+Returns
+3 The log2 functions return log2 x.
+7.12.6.16 The log2p1 functions
+Synopsis
+1 #include <math.h>
+double log2p1 (double x);
+float log2p1f (float x);
+long double log2p1l (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 log2p1d32 (_Decimal32 x);
+_Decimal64 log2p1d64 (_Decimal64 x);
+_Decimal128 log2p1d128 (_Decimal128 x);
+#endif
+Description
+2 The log2p1 functions compute the base-2 logarithm of 1 plus the argument. A domain error occurs
+if the argument is less than −1. A pole error may occur if the argument equals −1. A range error
+occurs if nonzero x is too close to zero.
+Returns
+3 The log2p1 functions return log2(1+x).
+7.12.6.17 The logb functions
+Synopsis
+1 #include <math.h>
+double logb (double x);
+float logbf (float x);
+long double logbl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 logbd32 (_Decimal32 x);
+_Decimal64 logbd64 (_Decimal64 x);
+_Decimal128 logbd128 (_Decimal128 x);
+#endif
+Description
+2 The logb functions extract the exponent of x, as a signed integer value in floating-point format. If x
+is subnormal it is treated as though it were normalized; thus, for positive finite x,
+1 ≤ x × b−logb(x) < b
+256 Library § 7.12.6.17
+
+===== PAGE 8 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+where b = FLT_RADIX if the type of the function is a standard floating type, or b = 10 if the type of
+the function is a decimal floating type. A domain error or pole error may occur if the argument is
+zero.
+Returns
+3 The logb functions return the signed exponent of x.
+7.12.6.18 The modf functions
+Synopsis
+1 #include <math.h>
+double modf (double value, double *iptr);
+float modff (float value, float *iptr);
+long double modfl (long double value, long double *iptr);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 modfd32 (_Decimal32 x, _Decimal32 *iptr);
+_Decimal64 modfd64 (_Decimal64 x, _Decimal64 *iptr);
+_Decimal128 modfd128 (_Decimal128 x, _Decimal128 *iptr);
+#endif
+Description
+2 The modf functions break the argument value into integral and fractional parts, each of which has
+the same type and sign as the argument. They store the integral part (in floating-point format) in the
+object pointed to by iptr.
+Returns
+3 The modf functions return the signed fractional part of value.
+7.12.6.19 The scalbn and scalbln functions
+Synopsis
+1 #include <math.h>
+double scalbn (double x, int n);
+float scalbnf (float x, int n);
+long double scalbnl (long double x, int n);
+double scalbln (double x, long int n);
+float scalblnf (float x, long int n);
+long double scalblnl (long double x, long int n);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 scalbnd32 (_Decimal32 x, int n);
+_Decimal64 scalbnd64 (_Decimal64 x, int n);
+_Decimal128 scalbnd128 (_Decimal128 x, int n);
+_Decimal32 scalblnd32 (_Decimal32 x, long int n);
+_Decimal64 scalblnd64 (_Decimal64 x, long int n);
+_Decimal128 scalblnd128 (_Decimal128 x, long int n);
+#endif
+Description
+2 The scalbn and scalbln functions compute x × bn, where b = FLT_RADIX if the type of the function
+is a standard floating type, or b = 10 if the type of the function is a decimal floating type. A range
+error occurs for some finite x, depending on n.
+Returns
+3 The scalbn and scalbln functions return x × bn.
+7.12.7 Power and absolute-value functions
+7.12.7.1 The cbrt functions
+Synopsis
+1
+§ 7.12.7.1 Library 257
+
+===== PAGE 9 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+#include <math.h>
+double cbrt (double x);
+float cbrtf (float x);
+long double cbrtl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 cbrtd32 (_Decimal32 x);
+_Decimal64 cbrtd64 (_Decimal64 x);
+_Decimal128 cbrtd128 (_Decimal128 x);
+#endif
+Description
+2 The cbrt functions compute the real cube root of x.
+Returns
+3 The cbrt functions return x
+1
+3 .
+7.12.7.2 The compoundn functions
+Synopsis
+1 #include <stdint.h>
+#include <math.h>
+double compoundn (double x, long long int n);
+float compoundnf (float x, long long int n);
+long double compoundnl (long double x, long long int n);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 compoundnd32 (_Decimal32 x, long long int n);
+_Decimal64 compoundnd64 (_Decimal64 x, long long int n);
+_Decimal128 compoundnd128 (_Decimal128 x, long long int n);
+#endif
+Description
+2 The compoundn functions compute 1 plus x, raised to the power n. A domain error occurs if x < −1.
+Depending on n, a range error occurs if either positive finite x is too large or if x is too near but not
+equal to -1. A pole error may occur if x equals −1 and n < 0.
+Returns
+3 The compoundn functions return (1 + x)n.
+7.12.7.3 The fabs functions
+Synopsis
+1 #include <math.h>
+double fabs (double x);
+float fabsf (float x);
+long double fabsl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 fabsd32 (_Decimal32 x);
+_Decimal64 fabsd64 (_Decimal64 x);
+_Decimal128 fabsd128 (_Decimal128 x);
+#endif
+Description
+2 The fabs functions compute the absolute value of x.
+Returns
+3 The fabs functions return |x|.
+7.12.7.4 The hypot functions
+258 Library § 7.12.7.4
+
+===== PAGE 10 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Synopsis
+1 #include <math.h>
+double hypot (double x, double y);
+float hypotf (float x, float y);
+long double hypotl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 hypotd32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 hypotd64 (_Decimal64 x, _Decimal64 y);
+_Decimal128 hypotd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The hypot functions compute the square root of the sum of the squares of x and y, without undue
+overflow or underflow. A range error occurs for some finite arguments.
+3
+Returns
+4 The hypot functions return
+p
+x2 + y2.
+7.12.7.5 The pow functions
+Synopsis
+1 #include <math.h>
+double pow (double x, double y);
+float powf (float x, float y);
+long double powl (long double x, long double y);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 powd32 (_Decimal32 x, _Decimal32 y);
+_Decimal64 powd64 (_Decimal64 x, _Decimal64 y);
+_Decimal128 powd128 (_Decimal128 x, _Decimal128 y);
+#endif
+Description
+2 The pow functions compute x raised to the power y. A domain error occurs if x is finite and less than
+zero and y is finite and not an integer value. A domain error may occur if x is zero and y is zero.
+Depending on y, a range error occurs if either the magnitude of nonzero finite x is too large or too
+near zero. A domain error or pole error may occur if x is zero and y is less than zero.
+Returns
+3 The pow functions return xy.
+7.12.7.6 The pown functions
+Synopsis
+1 #include <stdint.h>
+#include <math.h>
+double pown (double x, long long int n);
+float pownf (float x, long long int n);
+long double pownl (long double x, long long int n);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 pownd32 (_Decimal32 x, long long int n);
+_Decimal64 pownd64 (_Decimal64 x, long long int n);
+_Decimal128 pownd128 (_Decimal128 x, long long int n);
+#endif
+§ 7.12.7.6 Library 259
+
+===== PAGE 11 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The pown functions compute x raised to the nth power. A pole error may occur if x equals 0 and
+n < 0. Depending on n, a range error occurs if either the magnitude of nonzero finite x is too large
+or too near zero.
+Returns
+3 The pown functions return xn.
+7.12.7.7 The powr functions
+Synopsis
+1 #include <math.h>
+double powr (double y, double x);
+float powrf (float y, float x);
+long double powrl (long double y, long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 powrd32 (_Decimal32 y, _Decimal32 x);
+_Decimal64 powrd64 (_Decimal64 y, _Decimal64 x);
+_Decimal128 powrd128 (_Decimal128 y, _Decimal128 x);
+#endif
+Description
+2 The powr functions compute x raised to the power y as ey loge x.293) A domain error occurs if x < 0
+or if x and y are both zero. Depending on y, a range error occurs if either positive nonzero finite x is
+too large or too near zero. A pole error may occur if x equals zero and finite y < 0.
+Returns
+3 The powr functions return ey loge x.
+7.12.7.8 The rootn functions
+Synopsis
+1 #include <stdint.h>
+#include <math.h>
+double rootn (double x, long long int n);
+float rootnf (float x, long long int n);
+long double rootnl (long double x, long long int n);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 rootnd32 (_Decimal32 x, long long int n);
+_Decimal64 rootnd64 (_Decimal64 x, long long int n);
+_Decimal128 rootnd128 (_Decimal128 x, long long int n);
+#endif
+Description
+2 The rootn functions compute the principal nth root of x. A domain error occurs if n is 0 or if x < 0
+and n is even. If n is −1, a range error occurs if either the magnitude of nonzero finite x is too large
+or too near zero. A pole error may occur if x equals zero and n < 0.
+Returns
+3 The rootn functions return x
+1
+n .
+7.12.7.9 The rsqrt functions
+Synopsis
+1 #include <math.h>
+double rsqrt (double x);
+293)Restricting the domain to that of the formula ey loge x is intended to better meet expectations for a continuous power
+function and to allow implementations with fewer tests for special cases.
+260 Library § 7.12.7.9
+
+===== PAGE 12 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+float rsqrtf (float x);
+long double rsqrtl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 rsqrtd32 (_Decimal32 x);
+_Decimal64 rsqrtd64 (_Decimal64 x);
+_Decimal128 rsqrtd128 (_Decimal128 x);
+#endif
+Description
+2 The rsqrt functions compute the reciprocal of the nonnegative square root of the argument. A
+domain error occurs if the argument is less than zero. A pole error may occur if the argument equals
+zero.
+Returns
+3 The rsqrt functions return 1√
+x .
+7.12.7.10 The sqrt functions
+Synopsis
+1 #include <math.h>
+double sqrt (double x);
+float sqrtf (float x);
+long double sqrtl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 sqrtd32 (_Decimal32 x);
+_Decimal64 sqrtd64 (_Decimal64 x);
+_Decimal128 sqrtd128 (_Decimal128 x);
+#endif
+Description
+2 The sqrt functions compute the nonnegative square root ofx. A domain error occurs if the argument
+is less than zero.
+Returns
+3 The sqrt functions return √
+x.
+7.12.8 Error and gamma functions
+7.12.8.1 The erf functions
+Synopsis
+1 #include <math.h>
+double erf (double x);
+float erff (float x);
+long double erfl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 erfd32 (_Decimal32 x);
+_Decimal64 erfd64 (_Decimal64 x);
+_Decimal128 erfd128 (_Decimal128 x);
+#endif
+Description
+2 The erf functions compute the error function of x. A range error occurs if nonzero x is too close to
+zero.
+Returns
+3 The erf functions return erf x = 2√π
+xR
+0
+e−t2
+dt.
+§ 7.12.8.1 Library 261
+
+===== PAGE 13 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.12.8.2 The erfc functions
+Synopsis
+1 #include <math.h>
+double erfc (double x);
+float erfcf (float x);
+long double erfcl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 erfcd32 (_Decimal32 x);
+_Decimal64 erfcd64 (_Decimal64 x);
+_Decimal128 erfcd128 (_Decimal128 x);
+#endif
+Description
+2 The erfc functions compute the complementary error function of x. A range error occurs if positive
+finite x is too large.
+Returns
+3 The erfc functions return erfc x = 1 − erf x = 2√π
+∞R
+x
+e−t2
+dt.
+7.12.8.3 The lgamma functions
+Synopsis
+1 #include <math.h>
+double lgamma (double x);
+float lgammaf (float x);
+long double lgammal (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 lgammad32 (_Decimal32 x);
+_Decimal64 lgammad64 (_Decimal64 x);
+_Decimal128 lgammad128 (_Decimal128 x);
+#endif
+Description
+2 The lgamma functions compute the natural logarithm of the absolute value of gamma of x. A range
+error occurs if positive finite x is too large. A pole error may occur if x is a negative integer or zero.
+Returns
+3 The lgamma functions return loge |Γ(x)|.
+7.12.8.4 The tgamma functions
+Synopsis
+1 #include <math.h>
+double tgamma (double x);
+float tgammaf (float x);
+long double tgammal (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 tgammad32 (_Decimal32 x);
+_Decimal64 tgammad64 (_Decimal64 x);
+_Decimal128 tgammad128 (_Decimal128 x);
+#endif
+Description
+2 The tgamma functions compute the gamma function of x. A domain error or pole error may occur if
+x is a negative integer or zero. A range error occurs for some finite x less than zero, if positive finite
+x is too large, or nonzero x is too close to zero.
+262 Library § 7.12.8.4
+
+===== PAGE 14 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Returns
+3 The tgamma functions return Γ(x).
+7.12.9 Nearest integer functions
+7.12.9.1 The ceil functions
+Synopsis
+1 #include <math.h>
+double ceil (double x);
+float ceilf (float x);
+long double ceill (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 ceild32 (_Decimal32 x);
+_Decimal64 ceild64 (_Decimal64 x);
+_Decimal128 ceild128 (_Decimal128 x);
+#endif
+Description
+2 The ceil functions compute the smallest integer value not less than x.
+Returns
+3 The ceil functions return ⌈x⌉, expressed as a floating-point number.
+7.12.9.2 The floor functions
+Synopsis
+1 #include <math.h>
+double floor (double x);
+float floorf (float x);
+long double floorl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 floord32 (_Decimal32 x);
+_Decimal64 floord64 (_Decimal64 x);
+_Decimal128 floord128 (_Decimal128 x);
+#endif
+Description
+2 The floor functions compute the largest integer value not greater than x.
+Returns
+3 The floor functions return ⌊x⌋, expressed as a floating-point number.
+7.12.9.3 The nearbyint functions
+Synopsis
+1 #include <math.h>
+double nearbyint (double x);
+float nearbyintf (float x);
+long double nearbyintl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 nearbyintd32 (_Decimal32 x);
+_Decimal64 nearbyintd64 (_Decimal64 x);
+_Decimal128 nearbyintd128 (_Decimal128 x);
+#endif
+Description
+2 The nearbyint functions round their argument to an integer value in floating-point format, using
+the current rounding direction and without raising the "inexact" floating-point exception.
+§ 7.12.9.3 Library 263
+
+===== PAGE 15 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+3 The nearbyint functions return the rounded integer value.
+7.12.9.4 The rint functions
+Synopsis
+1 #include <math.h>
+double rint (double x);
+float rintf (float x);
+long double rintl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 rintd32 (_Decimal32 x);
+_Decimal64 rintd64 (_Decimal64 x);
+_Decimal128 rintd128 (_Decimal128 x);
+#endif
+Description
+2 The rint functions differ from the nearbyint functions (7.12.9.3) only in that the rint functions
+may raise the "inexact" floating-point exception if the result differs in value from the argument.
+Returns
+3 The rint functions return the rounded integer value.
+7.12.9.5 The lrint and llrint functions
+Synopsis
+1 #include <math.h>
+long int lrint (double x);
+long int lrintf (float x);
+long int lrintl (long double x);
+long long int llrint (double x);
+long long int llrintf (float x);
+long long int llrintl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+long int lrintd32 (_Decimal32 x);
+long int lrintd64 (_Decimal64 x);
+long int lrintd128 (_Decimal128 x);
+long long int llrintd32 (_Decimal32 x);
+long long int llrintd64 (_Decimal64 x);
+long long int llrintd128 (_Decimal128 x);
+#endif
+Description
+2 The lrint and llrint functions round their argument to the nearest integer value, rounding
+according to the current rounding direction. If the rounded value is outside the range of the return
+type, the numeric result is unspecified and a domain error or range error may occur.
+Returns
+3 The lrint and llrint functions return the rounded integer value.
+7.12.9.6 The round functions
+Synopsis
+1 #include <math.h>
+double round (double x);
+float roundf (float x);
+long double roundl (long double x);
+#ifdef __STDC_IEC_60559_DFP__
+_Decimal32 roundd32 (_Decimal32 x);
+264 Library § 7.12.9.6
+

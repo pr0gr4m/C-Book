@@ -1,0 +1,1178 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+(10) Signals for which the equivalent of signal(sig, SIG_IGN); is executed at program startup
+(7.14.1.1).
+(11) The set of environment names and the method for altering the environment list used by the
+getenv function (7.24.4.6).
+(12) The manner of execution of the string by the system function (7.24.4.8).
+J.3.3 Identifiers
+1 (1) Which additional multibyte characters may appear in identifiers and their correspondence to
+universal character names (6.4.2).
+(2) The number of significant initial characters in an identifier (5.2.4.1, 6.4.2).
+J.3.4 Characters
+1 (1) The number of bits in a byte (3.6).
+(2) The values of the members of the execution character set (5.2.1).
+(3) The unique value of the member of the execution character set produced for each of the
+standard alphabetic escape sequences (5.2.2).
+(4) The value of a char object into which has been stored any character other than a member of
+the basic execution character set (6.2.5).
+(5) Which of signed char or unsigned char has the same range, representation, and behavior
+as "plain" char (6.2.5, 6.3.1.1).
+(6) The literal encoding, which maps of the characters of the execution character set to the values
+in a character constant or string literal (6.2.9, 6.4.4.4).
+(7) The wide literal encoding, of the characters of the execution character set to the values in a
+wchar_t character constant or wchar_t string literal (6.2.9, 6.4.4.4).
+(8) The mapping of members of the source character set (in character constants and string literals)
+to members of the execution character set (6.4.4.4, 5.1.1.2).
+(9) The value of an integer character constant containing more than one character or containing a
+character or escape sequence that does not map to a single-byte execution character (6.4.4.4).
+(10) The value of a wide character constant containing more than one multibyte character or a
+single multibyte character that maps to multiple members of the extended execution character
+set, or containing a multibyte character or escape sequence not represented in the extended
+execution character set (6.4.4.4).
+(11) The current locale used to convert a wide character constant consisting of a single multibyte
+character that maps to a member of the extended execution character set into a corresponding
+wide character code (6.4.4.4).
+(12) The current locale used to convert a wide string literal into corresponding wide character
+codes (6.4.5).
+(13) The value of a string literal containing a multibyte character or escape sequence not represented
+in the execution character set (6.4.5).
+(14) The encoding of any of wchar_t, char16_t, and char32_t where the corresponding stan-
+dard encoding macro (__STDC_ISO_10646__, __STDC_UTF_16__, or __STDC_UTF_32__) is not
+defined (6.10.9.2).
+§ J.3.4 Portability issues 597
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+J.3.5 Integers
+1 (1) Any extended integer types that exist in the implementation (6.2.5).
+(2) The rank of any extended integer type relative to another extended integer type with the same
+precision (6.3.1.1).
+(3) The result of, or the signal raised by, converting an integer to a signed integer type when the
+value cannot be represented in an object of that type (6.3.1.3).
+(4) The results of some bitwise operations on signed integers (6.5).
+J.3.6 Floating-point
+1 (1) The accuracy of the floating-point operations and of the library functions in <math.h> and
+<complex.h> that return floating-point results (5.2.4.2.2).
+(2) The accuracy of the conversions between floating-point internal representations and string
+representations performed by the library functions in<stdio.h>, <stdlib.h>, and <wchar.h>
+(5.2.4.2.2).
+(3) The rounding behaviors characterized by non-standard values of FLT_ROUNDS (5.2.4.2.2).
+(4) The evaluation methods characterized by non-standard negative values of FLT_EVAL_METHOD
+(5.2.4.2.2).
+(5) The evaluation methods characterized by non-standard negative values of DEC_EVAL_METHOD
+(5.2.4.2.3).
+(6) If decimal floating types are supported (6.2.5).
+(7) The direction of rounding when an integer is converted to a floating-point number that cannot
+exactly represent the original value (6.3.1.4).
+(8) The direction of rounding when a floating-point number is converted to a narrower floating-
+point number (6.3.1.5).
+(9) How the nearest representable value or the larger or smaller representable value immediately
+adjacent to the nearest representable value is chosen for certain floating constants (6.4.4.2).
+(10) Whether and how floating expressions are contracted when not disallowed by the
+FP_CONTRACT pragma (6.5).
+(11) The default state for the FENV_ACCESS pragma (7.6.1).
+(12) Additional floating-point exceptions, rounding modes, environments, and classifications, and
+their macro names (7.6, 7.12).
+(13) The default state for the FP_CONTRACT pragma (7.12.2).
+J.3.7 Arrays and pointers
+1 (1) The result of converting a pointer to an integer or vice versa (6.3.2.3).
+(2) The size of the result of subtracting two pointers to elements of the same array (6.5.6).
+J.3.8 Hints
+1 (1) The extent to which suggestions made by using the register storage-class specifier are
+effective (6.7.1).
+(2) The extent to which suggestions made by using the inline function specifier are effective
+(6.7.4).
+598 Portability issues § J.3.8
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+J.3.9 Structures, unions, enumerations, and bit-fields
+1 (1) Whether a "plain" int bit-field is treated as a signed int bit-field or as an unsigned int
+bit-field (6.7.2, 6.7.2.1).
+(2) Allowable bit-field types other than bool, signed int , unsigned int , and bit-precise integer
+types (6.7.2.1).
+(3) Whether atomic types are permitted for bit-fields (6.7.2.1).
+(4) Whether a bit-field can straddle a storage-unit boundary (6.7.2.1).
+(5) The order of allocation of bit-fields within a unit (6.7.2.1).
+(6) The alignment of non-bit-field members of structures (6.7.2.1). This should present no problem
+unless binary data written by one implementation is read by another.
+(7) The integer type compatible with each enumerated type without fixed underlying type (6.7.2.2).
+J.3.10 Qualifiers
+1 (1) What constitutes an access to an object that has volatile-qualified type (6.7.3).
+J.3.11 Preprocessing directives
+1 (1) The locations within #pragma directives where header name preprocessing tokens are recog-
+nized (6.4, 6.4.7).
+(2) How sequences in both forms of header names are mapped to headers or external source file
+names (6.4.7).
+(3) Whether the value of a character constant in a constant expression that controls conditional
+inclusion matches the value of the same character constant in the execution character set
+(6.10.1).
+(4) Whether the value of a single-character character constant in a constant expression that controls
+conditional inclusion may have a negative value (6.10.1).
+(5) The places that are searched for an included < > delimited header, and how the places are
+specified or the header is identified (6.10.2).
+(6) How the named source file is searched for in an included " " delimited header (6.10.2).
+(7) The method by which preprocessing tokens (possibly resulting from macro expansion) in a
+#include directive are combined into a header name (6.10.2).
+(8) The nesting limit for #include processing (6.10.2).
+(9) Whether the # operator inserts a \ character before the \ character that begins a universal
+character name in a character constant or string literal (6.10.4.2).
+(10) The behavior on each recognized non- STDC #pragma directive (6.10.7).
+(11) The definitions for __DATE__ and __TIME__ when respectively, the date and time of translation
+are not available (6.10.9.1).
+J.3.12 Library functions
+1 (1) Any library facilities available to a freestanding program, other than the minimal set required
+by Clause 4 (5.1.2.1).
+(2) The format of the diagnostic printed by the assert macro (7.2.1.1).
+(3) The representation of the floating-point status flags stored by the fegetexceptflag function
+(7.6.4.2).
+§ J.3.12 Portability issues 599
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+(4) Whether the feraiseexcept function raises the "inexact" floating-point exception in addition
+to the "overflow" or "underflow" floating-point exception (7.6.4.3).
+(5) Strings other than "C" and "" that may be passed as the second argument to the setlocale
+function (7.11.1.1).
+(6) The types defined for float_t and double_t when the value of the FLT_EVAL_METHOD macro
+is less than 0 (7.12).
+(7) The types defined for _Decimal32_t and _Decimal64_t when the value of the
+DEC_EVAL_METHOD macro is less than 0 (7.12).
+(8) Domain errors for the mathematics functions, other than those required by this document
+(7.12.1).
+(9) The values returned by the mathematics functions on domain errors or pole errors (7.12.1).
+(10) The values returned by the mathematics functions on underflow range errors, whether errno
+is set to the value of the macro ERANGE when the integer expression math_errhandling &
+MATH_ERRNO is nonzero, and whether the "underflow" floating-point exception is raised when
+the integer expression math_errhandling & MATH_ERREXCEPT is nonzero. (7.12.1).
+(11) Whether a domain error occurs or zero is returned when an fmod function has a second
+argument of zero (7.12.10.1).
+(12) Whether a domain error occurs or zero is returned when a remainder function has a second
+argument of zero (7.12.10.2).
+(13) The base-2 logarithm of the modulus used by the remquo functions in reducing the quotient
+(7.12.10.3).
+(14) The byte order of decimal floating type encodings (7.12.16).
+(15) Whether a domain error occurs or zero is returned when a remquo function has a second
+argument of zero (7.12.10.3).
+(16) Whether the equivalent of signal(sig, SIG_DFL); is executed prior to the call of a signal
+handler, and, if not, the blocking of signals that is performed (7.14.1.1).
+(17) The value of __STDC_ENDIAN_NATIVE__ if the execution environment is not big-endian or
+little-endian (7.18.2)
+(18) The null pointer constant to which the macro NULL expands (7.21).
+(19) Whether the last line of a text stream requires a terminating new-line character (7.23.2).
+(20) Whether space characters that are written out to a text stream immediately before a new-line
+character appear when read in (7.23.2).
+(21) The number of null characters that may be appended to data written to a binary stream (7.23.2).
+(22) Whether the file position indicator of an append-mode stream is initially positioned at the
+beginning or end of the file (7.23.3).
+(23) Whether a write on a text stream causes the associated file to be truncated beyond that point
+(7.23.3).
+(24) The characteristics of file buffering (7.23.3).
+(25) Whether a zero-length file actually exists (7.23.3).
+(26) The rules for composing valid file names (7.23.3).
+(27) Whether the same file can be simultaneously open multiple times (7.23.3).
+600 Portability issues § J.3.12
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+(28) The nature and choice of encodings used for multibyte characters in files (7.23.3).
+(29) The effect of the remove function on an open file (7.23.4.1).
+(30) The effect if a file with the new name exists prior to a call to the rename function (7.23.4.2).
+(31) Whether an open temporary file is removed upon abnormal program termination (7.23.4.3).
+(32) Which changes of mode are permitted (if any), and under what circumstances (7.23.5.4).
+(33) The style used to print an infinity or NaN, and the meaning of any n-char or n-wchar sequence
+printed for a NaN (7.23.6.1, 7.31.2.1).
+(34) The output for %p conversion in the fprintf or fwprintf function (7.23.6.1, 7.31.2.1).
+(35) The interpretation of a − character that is neither the first nor the last character, nor the second
+where a ^ character is the first, in the scanlist for %[ conversion in the fscanf or fwscanf
+function (7.23.6.2, 7.31.2.1).
+(36) The set of sequences matched by a %p conversion and the interpretation of the corresponding
+input item in the fscanf or fwscanf function (7.23.6.2, 7.31.2.2).
+(37) The value to which the macro errno is set by the fgetpos, fsetpos, or ftell functions on
+failure (7.23.9.1, 7.23.9.3, 7.23.9.4).
+(38) The meaning of any n-char or n-wchar sequence in a string representing a NaN that is
+converted by the strtod, strtof, strtold, wcstod, wcstof, or wcstold function (7.24.1.5,
+7.31.4.1.2).
+(39) Whether the strtod, strtof, strtold, wcstod, wcstof, or wcstold function sets errno to
+ERANGE when underflow occurs (7.24.1.5, 7.31.4.1.2).
+(40) The meaning of any d-char or d-wchar sequence in a string representing a NaN that is con-
+verted by the strtod32, strtod64, strtod128, wcstod32, wcstod64, or wcstod128 function
+(7.24.1.6, 7.31.4.1.3).
+(41) Whether the strtod32, strtod64, strtod128, wcstod32, wcstod64, or wcstod128 function
+sets errno to ERANGE when underflow occurs (7.24.1.6, 7.31.4.1.3).
+(42) Whether the calloc, malloc, realloc, and aligned_alloc functions return a null pointer or
+a pointer to an allocated object when the size requested is zero (7.24.3).
+(43) Whether open streams with unwritten buffered data are flushed, )open streams are closed, or
+temporary files are removed when the abort or _Exit function is called (7.24.4.1, 7.24.4.5).
+(44) The termination status returned to the host environment by the abort, exit, _Exit, or
+quick_exit function (7.24.4.1, 7.24.4.4, 7.24.4.5, 7.24.4.7).
+(45) The value returned by the system function when its argument is not a null pointer (7.24.4.8).
+(46) Whether the internal state of multibyte/wide character conversion functions has thread-storage
+duration, and its initial value in newly created threads (7.24.7).
+(47) The range and precision of times representable in clock_t and time_t (7.29).
+(48) The local time zone and Daylight Saving Time (7.29.1).
+(49) Whether TIME_MONOTONIC or TIME_ACTIVE are supported time bases (7.29.1).
+(50) Whether TIME_THREAD_ACTIVE is a supported time bases (7.29.1, 7.28.1).
+(51) The era for the clock function (7.29.2.1).
+(52) The TIME_UTC epoch (7.29.2.6).
+§ J.3.12 Portability issues 601
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+(53) The replacement string for the %Z specifier to the strftime, and wcsftime functions in the
+"C" locale (7.29.3.5, 7.31.5.1).
+(54) Whether internal mbstate_t objects have thread storage duration (7.30.1, 7.31.6.3, 7.31.6.4).
+(55) Whether the functions in <math.h> honor the rounding direction mode in an IEC 60559
+conformant implementation, unless explicitly specified otherwise (F.10).
+J.3.13 Architecture
+1 (1) The values or expressions assigned to the macros specified in the headers <float.h>,
+<limits.h>, and <stdint.h> (5.2.4.2, 7.22).
+(2) The result of attempting to indirectly access an object with automatic or thread storage duration
+from a thread other than the one with which it is associated (6.2.4).
+(3) The number, order, and encoding of bytes in any object (when not explicitly specified in this
+document) (6.2.6.1).
+(4) Whether any extended alignments are supported and the contexts in which they are supported
+(6.2.8).
+(5) Valid alignment values other than those returned by an alignof expression for fundamental
+types, if any (6.2.8).
+(6) The value of the result of the sizeof and alignof operators (6.5.3.4).
+J.4 Locale-specific behavior
+1 The following characteristics of a hosted environment are locale-specific and are required to be
+documented by the implementation:
+(1) Additional members of the source and execution character sets beyond the basic character set
+(5.2.1).
+(2) The presence, meaning, and representation of additional multibyte characters in the execution
+character set beyond the basic character set (5.2.1.1).
+(3) The shift states used for the encoding of multibyte characters (5.2.1.1).
+(4) The direction of writing of successive printing characters (5.2.2).
+(5) The decimal-point character (7.1.1).
+(6) The set of printing characters (7.4, 7.32.2).
+(7) The set of control characters (7.4, 7.32.2).
+(8) The sets of characters tested for by the isalpha, isblank, islower, ispunct, isspace
+, isupper, iswalpha, iswblank, iswlower, iswpunct, iswspace, or iswupper functions
+(7.4.1.2, 7.4.1.3, 7.4.1.7, 7.4.1.9, 7.4.1.10, 7.4.1.11, 7.32.2.1.2, 7.32.2.1.3, 7.32.2.1.7, 7.32.2.1.9,
+7.32.2.1.10, 7.32.2.1.11).
+(9) The native environment (7.11.1.1).
+(10) Additional subject sequences accepted by the numeric conversion functions (7.24.1, 7.31.4.1).
+(11) The collation sequence of the execution character set (7.26.4.3, 7.31.4.4.2).
+(12) The contents of the error message strings set up by the strerror function (7.26.6.3).
+(13) The formats for time and date (7.29.3.5, 7.31.5.1).
+(14) Character mappings that are supported by the towctrans function (7.32.1).
+(15) Character classifications that are supported by the iswctype function (7.32.1).
+602 Portability issues § J.4
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+J.5 Common extensions
+1 The following extensions are widely used in many systems, but are not portable to all implemen-
+tations. The inclusion of any extension that may cause a strictly conforming program to become
+invalid renders an implementation nonconforming. Examples of such extensions are new keywords,
+extra library functions declared in standard headers, or predefined macros with names that do not
+begin with an underscore.
+J.5.1 Environment arguments
+1 In a hosted environment, the main function receives a third argument, char *envp[], that points to
+a null-terminated array of pointers tochar, each of which points to a string that provides information
+about the environment for this execution of the program (5.1.2.2.1).
+J.5.2 Specialized identifiers
+1 Characters other than the underscore _, letters, and digits, that are not part of the basic source
+character set (such as the dollar sign $, or characters in national character sets) may appear in an
+identifier (6.4.2).
+J.5.3 Lengths and cases of identifiers
+1 All characters in identifiers (with or without external linkage) are significant (6.4.2).
+J.5.4 Scopes of identifiers
+1 A function identifier, or the identifier of an object the declaration of which contains the keyword
+extern, has file scope (6.2.1).
+J.5.5 Writable string literals
+1 String literals are modifiable (in which case, identical string literals should denote distinct objects)
+(6.4.5).
+J.5.6 Other arithmetic types
+1 Additional arithmetic types, such as__int128 or double double , and their appropriate conversions
+are defined (6.2.5, 6.3.1). Additional floating types may have more range or precision than long
+double, may be used for evaluating expressions of other floating types, and may be used to define
+float_t or double_t. Additional floating types may also have less range or precision than float.
+J.5.7 Function pointer casts
+1 A pointer to an object or to void may be cast to a pointer to a function, allowing data to be invoked
+as a function (6.5.4).
+2 A pointer to a function may be cast to a pointer to an object or to void, allowing a function to be
+inspected or modified (for example, by a debugger) (6.5.4).
+J.5.8 Extended bit-field types
+1 A bit-field may be declared with a type other thanbool, unsigned int , signed int , or a bit-precise
+integer type, with an appropriate maximum width (6.7.2.1).
+J.5.9 The fortran keyword
+1 The fortran function specifier may be used in a function declaration to indicate that calls suitable
+for FORTRAN should be generated, or that a different representation for the external name is to be
+generated (6.7.4).
+J.5.10 The asm keyword
+1 The asm keyword may be used to insert assembly language directly into the translator output (6.8).
+The most common implementation is via a statement of the form:
+asm ( character-string-literal);
+§ J.5.10 Portability issues 603
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+J.5.11 Type inference
+1 A declaration for which a type is inferred (6.7.9) may additionally accept pointer declarators, function
+declarators, and may have more than one declarator.
+J.5.12 Multiple external definitions
+1 There may be more than one external definition for the identifier of an object, with or without the
+explicit use of the keyword extern; if the definitions disagree, or more than one is initialized, the
+behavior is undefined (6.9.2).
+J.5.13 Predefined macro names
+1 Macro names that do not begin with an underscore, describing the translation and execution
+environments, are defined by the implementation before translation begins (6.10.9).
+J.5.14 Floating-point status flags
+1 If any floating-point status flags are set on normal termination after all calls to functions registered
+by the atexit function have been made (see 7.24.4.4), the implementation writes some diagnostics
+indicating the fact to the stderr stream, if it is still open,
+J.5.15 Extra arguments for signal handlers
+1 Handlers for specific signals are called with extra arguments in addition to the signal number
+(7.14.1.1).
+J.5.16 Additional stream types and file-opening modes
+1 Additional mappings from files to streams are supported (7.23.2).
+2 Additional file-opening modes may be specified by characters appended to the mode argument of
+the fopen function (7.23.5.3).
+J.5.17 Defined file position indicator
+1 The file position indicator is decremented by each successful call to the ungetc or ungetwc function
+for a text stream, except if its value was zero before a call (7.23.7.10, 7.31.3.10).
+J.5.18 Math error reporting
+1 Functions declared in <complex.h> and <math.h> raise SIGFPE to report errors instead of, or in
+addition to, setting errno or raising floating-point exceptions (7.3, 7.12).
+J.6 Reserved identifiers and keywords
+1 A lot of identifier preprocessing tokens are used for specific purposes in regular clauses or appendices
+from translation phase 3 onwards. Using any of these for a purpose different from their description
+in this document, even if the use is in a context where they are normatively permitted, may have an
+impact on the portability of code and should thus be avoided.
+J.6.1 Rule based identifiers
+1 The following 40 regular expressions characterize identifiers that are systematically reserved by
+some clause this document.
+atomic_[a-z][a-zA-Z0-9_]*
+ATOMIC_[A-Z][a-zA-Z0-9_]*
+_[a-zA-Z_][a-zA-Z0-9_]*
+cnd_[a-z][a-zA-Z0-9_]*
+cr_[a-z][a-zA-Z0-9_]*
+DBL_[A-Z][a-zA-Z0-9_]*
+DEC128_[A-Z][a-zA-Z0-9_]*
+DEC32_[A-Z][a-zA-Z0-9_]*
+DEC64_[A-Z][a-zA-Z0-9_]*
+DEC_[A-Z][a-zA-Z0-9_]*
+E[0-9A-Z][a-zA-Z0-9_]*
+FE_[A-Z][a-zA-Z0-9_]*
+FLT_[A-Z][a-zA-Z0-9_]*
+FP_[A-Z][a-zA-Z0-9_]*
+INT[a-zA-Z0-9_]*_C
+INT[a-zA-Z0-9_]*_MAX
+INT[a-zA-Z0-9_]*_MIN
+int[a-zA-Z0-9_]*_t
+INT[a-zA-Z0-9_]*_WIDTH
+is[a-z][a-zA-Z0-9_]*
+604 Portability issues § J.6.1
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+LC_[A-Z][a-zA-Z0-9_]*
+LDBL_[A-Z][a-zA-Z0-9_]*
+MATH_[A-Z][a-zA-Z0-9_]*
+mem[a-z][a-zA-Z0-9_]*
+mtx_[a-z][a-zA-Z0-9_]*
+PRI[a-zX][a-zA-Z0-9_]*
+SCN[a-zX][a-zA-Z0-9_]*
+SIG[A-Z][a-zA-Z0-9_]*
+SIG_[A-Z][a-zA-Z0-9_]*
+stdc_[a-zA-Z0-9_]*
+str[a-z][a-zA-Z0-9_]*
+thrd_[a-z][a-zA-Z0-9_]*
+TIME_[A-Z][a-zA-Z0-9_]*
+to[a-z][a-zA-Z0-9_]*
+tss_[a-z][a-zA-Z0-9_]*
+UINT[a-zA-Z0-9_]*_C
+UINT[a-zA-Z0-9_]*_MAX
+uint[a-zA-Z0-9_]*_t
+UINT[a-zA-Z0-9_]*_WIDTH
+wcs[a-z][a-zA-Z0-9_]*
+2 The following 794 identifiers or keywords match these patterns and have particular semantics
+provided by this document.
+_Alignas
+__alignas_is_defined
+_Alignof
+__alignof_is_defined
+_Atomic
+atomic_bool
+ATOMIC_BOOL_LOCK_FREE
+atomic_char
+atomic_char16_t
+ATOMIC_CHAR16_T_LOCK_FREE
+atomic_char32_t
+ATOMIC_CHAR32_T_LOCK_FREE
+atomic_char8_t
+ATOMIC_CHAR8_T_LOCK_FREE
+ATOMIC_CHAR_LOCK_FREE
+atomic_compare_exchange_strong
+atomic_compare_exchange_strong_explicit
+atomic_compare_exchange_weak
+atomic_compare_exchange_weak_explicit
+atomic_exchange
+atomic_exchange_explicit
+atomic_fetch_
+atomic_fetch_add
+atomic_fetch_add_explicit
+atomic_fetch_and
+atomic_fetch_and_explicit
+atomic_fetch_or
+atomic_fetch_or_explicit
+atomic_fetch_sub
+atomic_fetch_sub_explicit
+atomic_fetch_xor
+atomic_fetch_xor_explicit
+atomic_flag
+atomic_flag_clear
+atomic_flag_clear_explicit
+ATOMIC_FLAG_INIT
+atomic_flag_test_and_set
+atomic_flag_test_and_set_explicit
+atomic_init
+atomic_int
+atomic_int_fast16_t
+atomic_int_fast32_t
+atomic_int_fast64_t
+atomic_int_fast8_t
+atomic_int_least16_t
+atomic_int_least32_t
+atomic_int_least64_t
+atomic_int_least8_t
+ATOMIC_INT_LOCK_FREE
+atomic_intmax_t
+atomic_intptr_t
+atomic_is_lock_free
+atomic_llong
+ATOMIC_LLONG_LOCK_FREE
+atomic_load
+atomic_load_explicit
+atomic_long
+ATOMIC_LONG_LOCK_FREE
+ATOMIC_POINTER_LOCK_FREE
+atomic_ptrdiff_t
+atomic_schar
+atomic_short
+ATOMIC_SHORT_LOCK_FREE
+atomic_signal_fence
+atomic_size_t
+atomic_store
+atomic_store_explicit
+atomic_thread_fence
+atomic_uchar
+atomic_uint
+atomic_uint_fast16_t
+atomic_uint_fast32_t
+atomic_uint_fast64_t
+atomic_uint_fast8_t
+atomic_uint_least16_t
+atomic_uint_least32_t
+atomic_uint_least64_t
+atomic_uint_least8_t
+atomic_uintmax_t
+atomic_uintptr_t
+atomic_ullong
+atomic_ulong
+atomic_ushort
+ATOMIC_VAR_INIT
+§ J.6.1 Portability issues 605
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+atomic_wchar_t
+ATOMIC_WCHAR_T_LOCK_FREE
+_BitInt
+_Bool
+__bool_true_false_are_defined
+cnd_broadcast
+cnd_destroy
+cnd_init
+cnd_signal
+cnd_t
+cnd_timedwait
+cnd_wait
+_Complex
+_Complex_I
+__cplusplus
+__DATE__
+DBL_DECIMAL_DIG
+DBL_DIG
+DBL_EPSILON
+DBL_HAS_SUBNORM
+DBL_IS_IEC_60559
+DBL_MANT_DIG
+DBL_MAX
+DBL_MAX_10_EXP
+DBL_MAX_EXP
+DBL_MIN
+DBL_MIN_10_EXP
+DBL_MIN_EXP
+DBL_NORM_MAX
+DBL_SNAN
+DBL_TRUE_MIN
+DEC128_EPSILON
+DEC128_MANT_DIG
+DEC128_MAX
+DEC128_MAX_EXP
+DEC128_MIN
+DEC128_MIN_EXP
+DEC128_SNAN
+DEC128_TRUE_MIN
+DEC32_EPSILON
+DEC32_MANT_DIG
+DEC32_MAX
+DEC32_MAX_EXP
+DEC32_MIN
+DEC32_MIN_EXP
+DEC32_SNAN
+DEC32_TRUE_MIN
+DEC64_EPSILON
+DEC64_MANT_DIG
+DEC64_MAX
+DEC64_MAX_EXP
+DEC64_MIN
+DEC64_MIN_EXP
+DEC64_SNAN
+DEC64_TRUE_MIN
+DEC_EVAL_METHOD
+_Decimal
+_Decimal128
+_Decimal128x
+_Decimal32
+_Decimal32_t
+_Decimal64
+_Decimal64_t
+_Decimal64x
+_DECIMAL_DIG
+DEC_INFINITY
+DEC_NAN
+__deprecated__
+_DIG
+EDOM
+EILSEQ
+EOF
+EOL
+_EPSILON
+ERANGE
+_Exit
+EXIT_FAILURE
+EXIT_SUCCESS
+_EXT__
+__fallthrough__
+FE_ALL_EXCEPT
+FE_DEC_DOWNWARD
+FE_DEC_DYNAMIC
+FE_DEC_TONEAREST
+FE_DEC_TONEARESTFROMZERO
+FE_DEC_TOWARDZERO
+FE_DEC_UPWARD
+FE_DFL_ENV
+FE_DFL_MODE
+FE_DIVBYZERO
+FE_DOWNWARD
+FE_DYNAMIC
+FE_INEXACT
+FE_INVALID
+FE_OVERFLOW
+FE_SNANS_ALWAYS_SIGNAL
+FE_TONEAREST
+FE_TONEARESTFROMZERO
+FE_TOWARDZERO
+FE_UNDERFLOW
+FE_UPWARD
+__FILE__
+_Float
+_Float128
+_Float128_t
+_Float128x
+_Float16
+_Float16_t
+_Float32
+_Float32_t
+_Float32x
+_Float64
+606 Portability issues § J.6.1
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+_Float64_t
+_Float64x
+FLT_DECIMAL_DIG
+FLT_DIG
+FLT_EPSILON
+FLT_EVAL_METHOD
+FLT_HAS_SUBNORM
+FLT_IS_IEC_60559
+FLT_MANT_DIG
+FLT_MAX
+FLT_MAX_10_EXP
+FLT_MAX_EXP
+FLT_MIN
+FLT_MIN_10_EXP
+FLT_MIN_EXP
+FLT_NORM_MAX
+FLT_RADIX
+FLT_ROUNDS
+FLT_SNAN
+FLT_TRUE_MIN
+FP_CONTRACT
+FP_FAST_D
+FP_FAST_D32ADDD128
+FP_FAST_D32ADDD64
+FP_FAST_D32DIVD128
+FP_FAST_D32DIVD64
+FP_FAST_D32FMAD128
+FP_FAST_D32FMAD64
+FP_FAST_D32MULD128
+FP_FAST_D32MULD64
+FP_FAST_D32SQRTD128
+FP_FAST_D32SQRTD64
+FP_FAST_D32SUBD128
+FP_FAST_D32SUBD64
+FP_FAST_D64ADDD128
+FP_FAST_D64DIVD128
+FP_FAST_D64FMAD128
+FP_FAST_D64MULD128
+FP_FAST_D64SQRTD128
+FP_FAST_D64SUBD128
+FP_FAST_DADDL
+FP_FAST_DDIVL
+FP_FAST_DFMAL
+FP_FAST_DMULL
+FP_FAST_DSQRTL
+FP_FAST_DSUBL
+FP_FAST_F
+FP_FAST_FADD
+FP_FAST_FADDL
+FP_FAST_FDIV
+FP_FAST_FDIVL
+FP_FAST_FFMA
+FP_FAST_FFMAL
+FP_FAST_FMA
+FP_FAST_FMAD
+FP_FAST_FMAD128
+FP_FAST_FMAD32
+FP_FAST_FMAD64
+FP_FAST_FMAF
+FP_FAST_FMAL
+FP_FAST_FMUL
+FP_FAST_FMULL
+FP_FAST_FSQRT
+FP_FAST_FSQRTL
+FP_FAST_FSUB
+FP_FAST_FSUBL
+FP_ILOGB0
+FP_ILOGBNAN
+FP_INFINITE
+FP_INT_DOWNWARD
+FP_INT_TONEAREST
+FP_INT_TONEARESTFROMZERO
+FP_INT_TOWARDZERO
+FP_INT_UPWARD
+FP_LLOGB0
+FP_LLOGBNAN
+FP_NAN
+FP_NORMAL
+FP_SUBNORMAL
+FP_ZERO
+__func__
+_Generic
+__has_c_attribute
+__has_embed
+__has_include
+__if_empty__
+_Imaginary
+_Imaginary_I
+INT16_C
+INT16_MAX
+INT16_MIN
+int16_t
+INT16_WIDTH
+INT32_C
+INT32_MAX
+INT32_MIN
+int32_t
+INT32_WIDTH
+INT64_C
+INT64_MAX
+INT64_MIN
+int64_t
+INT64_WIDTH
+INT8_C
+INT8_MAX
+INT8_MIN
+int8_t
+INT8_WIDTH
+int_fast16_t
+int_fast32_t
+int_fast64_t
+int_fast8_t
+§ J.6.1 Portability issues 607
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+int_least16_t
+int_least32_t
+int_least64_t
+int_least8_t
+INT_MAX
+INTMAX_C
+INTMAX_MAX
+INTMAX_MIN
+intmax_t
+INTMAX_WIDTH
+INT_MIN
+INTPTR_MAX
+INTPTR_MIN
+intptr_t
+INTPTR_WIDTH
+INT_WIDTH
+_IOFBF
+_IOLBF
+_IONBF
+isalnum
+isalpha
+isblank
+iscanonical
+iscntrl
+isdigit
+iseqsig
+isfinite
+isgraph
+isgreater
+isgreaterequal
+isinf
+isless
+islessequal
+islessgreater
+islower
+isnan
+isnormal
+isprint
+ispunct
+issignaling
+isspace
+issubnormal
+isunordered
+isupper
+iswalnum
+iswalpha
+iswblank
+iswcntrl
+iswctype
+iswdigit
+iswgraph
+iswlower
+iswprint
+iswpunct
+iswspace
+iswupper
+iswxdigit
+isxdigit
+iszero
+LC_ALL
+LC_COLLATE
+LC_CTYPE
+LC_MONETARY
+LC_NUMERIC
+LC_TIME
+LDBL_DECIMAL_DIG
+LDBL_DIG
+LDBL_EPSILON
+LDBL_HAS_SUBNORM
+LDBL_IS_IEC_60559
+LDBL_MANT_DIG
+LDBL_MAX
+LDBL_MAX_10_EXP
+LDBL_MAX_EXP
+LDBL_MIN
+LDBL_MIN_10_EXP
+LDBL_MIN_EXP
+LDBL_NORM_MAX
+LDBL_SNAN
+LDBL_TRUE_MIN
+__limit__
+__LINE__
+_MANT_DIG
+MATH_ERREXCEPT
+MATH_ERRNO
+_MAX_10_EXP
+_MAX_EXP
+__maybe_unused__
+memalignment
+memccpy
+memchr
+memcmp
+memcpy
+memcpy_s
+memmove
+memmove_s
+memory_order
+memory_order_acq_rel
+memory_order_acquire
+memory_order_consume
+memory_order_relaxed
+memory_order_release
+memory_order_seq_cst
+memset
+memset_explicit
+memset_s
+_MIN_10_EXP
+_MIN_EXP
+mtx_destroy
+mtx_init
+mtx_lock
+mtx_plain
+608 Portability issues § J.6.1
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+mtx_recursive
+mtx_t
+mtx_timed
+mtx_timedlock
+mtx_trylock
+mtx_unlock
+__nodiscard__
+___Noreturn__
+__noreturn__
+_Noreturn
+__pp_param__
+_Pragma
+__prefix__
+PRId32
+PRId64
+PRIdFAST32
+PRIdFAST64
+PRIdLEAST32
+PRIdLEAST64
+PRIdMAX
+PRIdPTR
+PRIi32
+PRIi64
+PRIiFAST32
+PRIiFAST64
+PRIiLEAST32
+PRIiLEAST64
+PRIiMAX
+PRIiPTR
+_PRINTF_NAN_LEN_MAX
+PRIo32
+PRIo64
+PRIoFAST32
+PRIoFAST64
+PRIoLEAST32
+PRIoLEAST64
+PRIoMAX
+PRIoPTR
+PRIu32
+PRIu64
+PRIuFAST32
+PRIuFAST64
+PRIuLEAST32
+PRIuLEAST64
+PRIuMAX
+PRIuPTR
+PRIX32
+PRIX64
+PRIXFAST32
+PRIXFAST64
+PRIXLEAST32
+PRIXLEAST64
+PRIXMAX
+PRIXPTR
+__reproducible__
+SCNdMAX
+SCNdPTR
+SCNiMAX
+SCNiPTR
+SCNoMAX
+SCNoPTR
+SCNuMAX
+SCNuPTR
+SCNxMAX
+SCNxPTR
+SIGABRT
+SIG_ATOMIC_MAX
+SIG_ATOMIC_MIN
+SIG_ATOMIC_WIDTH
+SIG_DFL
+SIG_ERR
+SIGFPE
+SIG_IGN
+SIGILL
+SIGINT
+SIGSEGV
+SIGTERM
+_SNAN
+_Static_assert
+__STDC__
+__STDC_ANALYZABLE__
+stdc_bit_ceil
+stdc_bit_ceiluc
+stdc_bit_ceilui
+stdc_bit_ceilul
+stdc_bit_ceilull
+stdc_bit_ceilus
+stdc_bit_floor
+stdc_bit_flooruc
+stdc_bit_floorui
+stdc_bit_floorul
+stdc_bit_floorull
+stdc_bit_floorus
+stdc_bit_width
+stdc_bit_widthuc
+stdc_bit_widthui
+stdc_bit_widthul
+stdc_bit_widthull
+stdc_bit_widthus
+stdc_count_ones
+stdc_count_onesuc
+stdc_count_onesui
+stdc_count_onesul
+stdc_count_onesull
+stdc_count_onesus
+stdc_count_zeros
+stdc_count_zerosuc
+stdc_count_zerosui
+stdc_count_zerosul
+stdc_count_zerosull
+stdc_count_zerosus
+__STDC_ENDIAN_BIG__
+§ J.6.1 Portability issues 609
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+__STDC_ENDIAN_LITTLE__
+__STDC_ENDIAN_NATIVE__
+stdc_first_leading_one
+stdc_first_leading_oneuc
+stdc_first_leading_oneui
+stdc_first_leading_oneul
+stdc_first_leading_oneull
+stdc_first_leading_oneus
+stdc_first_leading_zero
+stdc_first_leading_zerouc
+stdc_first_leading_zeroui
+stdc_first_leading_zeroul
+stdc_first_leading_zeroull
+stdc_first_leading_zerous
+stdc_first_trailing_one
+stdc_first_trailing_oneuc
+stdc_first_trailing_oneui
+stdc_first_trailing_oneul
+stdc_first_trailing_oneull
+stdc_first_trailing_oneus
+stdc_first_trailing_zero
+stdc_first_trailing_zerouc
+stdc_first_trailing_zeroui
+stdc_first_trailing_zeroul
+stdc_first_trailing_zeroull
+stdc_first_trailing_zerous
+stdc_has_single_bit
+stdc_has_single_bituc
+stdc_has_single_bitui
+stdc_has_single_bitul
+stdc_has_single_bitull
+stdc_has_single_bitus
+__STDC_HOSTED__
+__STDC_IEC_559__
+__STDC_IEC_559_COMPLEX__
+__STDC_IEC_60559_BFP__
+__STDC_IEC_60559_COMPLEX__
+__STDC_IEC_60559_DFP__
+__STDC_IEC_60559_TYPES__
+__STDC_ISO_10646__
+stdc_leading_ones
+stdc_leading_onesuc
+stdc_leading_onesui
+stdc_leading_onesul
+stdc_leading_onesull
+stdc_leading_onesus
+stdc_leading_zeros
+stdc_leading_zerosuc
+stdc_leading_zerosui
+stdc_leading_zerosul
+stdc_leading_zerosull
+stdc_leading_zerosus
+__STDC_LIB_EXT1__
+__STDC_MB_MIGHT_NEQ_WC__
+__STDC_NO_ATOMICS__
+__STDC_NO_COMPLEX__
+__STDC_NO_THREADS__
+__STDC_NO_VLA__
+stdc_trailing_ones
+stdc_trailing_onesuc
+stdc_trailing_onesui
+stdc_trailing_onesul
+stdc_trailing_onesull
+stdc_trailing_onesus
+stdc_trailing_zeros
+stdc_trailing_zerosuc
+stdc_trailing_zerosui
+stdc_trailing_zerosul
+stdc_trailing_zerosull
+stdc_trailing_zerosus
+__STDC_UTF_16__
+__STDC_UTF_32__
+__STDC_VERSION__
+__STDC_VERSION_FENV_H__
+__STDC_VERSION_MATH_H__
+__STDC_VERSION_STDINT_H__
+__STDC_VERSION_STDLIB_H__
+__STDC_VERSION_TGMATH_H__
+__STDC_VERSION_TIME_H__
+__STDC_WANT_IEC_60559_
+__STDC_WANT_IEC_60559_EXT__
+__STDC_WANT_IEC_60559_TYPES_EXT__
+__STDC_WANT_LIB_EXT1__
+strcat
+strcat_s
+strchr
+strcmp
+strcoll
+strcpy
+strcpy_s
+strcspn
+strdup
+strerror
+strerrorlen_s
+strerror_s
+strfromd
+strfromd128
+strfromd32
+strfromd64
+strfromencbind
+strfromencdecd
+strfromencf
+strfromencf128
+strfromf
+strfroml
+strftime
+strlen
+strncat
+strncat_s
+strncmp
+strncpy
+strncpy_s
+610 Portability issues § J.6.1
+
+===== PAGE 15 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+strndup
+strnlen_s
+strpbrk
+strrchr
+strspn
+strstr
+strto
+strtod
+strtod128
+strtod32
+strtod64
+strtoencbind
+strtoencdecd
+strtoencf
+strtof
+strtoimax
+strtok
+strtok_s
+strtol
+strtold
+strtoll
+strtoul
+strtoull
+strtoumax
+struct
+strxfrm
+__suffix__
+thrd_busy
+thrd_create
+thrd_current
+thrd_detach
+thrd_equal
+thrd_error
+thrd_exit
+thrd_join
+thrd_nomem
+thrd_sleep
+thrd_start_t
+thrd_success
+thrd_t
+thrd_timedout
+thrd_yield
+_Thread_local
+__TIME__
+TIME_ACTIVE
+TIME_MONOTONIC
+TIME_THREAD_ACTIVE
+TIME_UTC
+tolower
+totalorder
+totalorderd
+totalorderd128
+totalorderd32
+totalorderd64
+totalorderf
+totalorderl
+totalordermag
+totalordermagd
+totalordermagd128
+totalordermagd32
+totalordermagd64
+totalordermagf
+totalordermagl
+toupper
+towctrans
+towlower
+towupper
+_TRUE_MIN
+tss_create
+tss_delete
+tss_dtor_t
+tss_get
+tss_set
+tss_t
+UINT16_C
+UINT16_MAX
+uint16_t
+UINT16_WIDTH
+UINT32_C
+UINT32_MAX
+uint32_t
+UINT32_WIDTH
+UINT64_C
+UINT64_MAX
+uint64_t
+UINT64_WIDTH
+UINT8_C
+UINT8_MAX
+uint8_t
+UINT8_WIDTH
+uint_fast16_t
+uint_fast32_t
+uint_fast64_t
+uint_fast8_t
+uint_least16_t
+uint_least32_t
+uint_least64_t
+uint_least8_t
+UINT_MAX
+UINTMAX_C
+UINTMAX_MAX
+uintmax_t
+UINTMAX_WIDTH
+UINTPTR_MAX
+uintptr_t
+UINTPTR_WIDTH
+UINT_WIDTH
+__unsequenced__
+__VA_ARGS__
+__VA_OPT__
+wcscat
+wcscat_s
+§ J.6.1 Portability issues 611
+

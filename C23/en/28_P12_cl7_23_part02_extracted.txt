@@ -1,0 +1,717 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+int day, hour, min;
+fprintf(stdout, "%s, %s %d, %.2d:%.2d\n",
+weekday, month, day, hour, min);
+fprintf(stdout, "pi = %.5f\n", 4 * atan(1.0));
+18 EXAMPLE 2 In this example, multibyte characters do not have a state-dependent encoding, and
+the members of the extended character set that consist of more than one byte each consist of exactly
+two bytes, the first of which is denoted here by a □ and the second by an uppercase letter.
+19 Given the following wide string with length seven,
+static wchar _t wstr[] = L" □X□Yabc□Z□W";
+the seven calls
+fprintf(stdout, "|1234567890123|\n");
+fprintf(stdout, "|%13ls|\n", wstr);
+fprintf(stdout, "|%-13.9ls|\n", wstr);
+fprintf(stdout, "|%13.10ls|\n", wstr);
+fprintf(stdout, "|%13.11ls|\n", wstr);
+fprintf(stdout, "|%13.15ls|\n", &wstr[2]);
+fprintf(stdout, "|%13lc|\n", ( wint_t) wstr[5]);
+will print the following seven lines:
+|1234567890123|
+| □X□Yabc□Z□W|
+|□X□Yabc□Z |
+| □X□Yabc□Z|
+| □X□Yabc□Z□W|
+| abc □Z□W|
+| □Z|
+20 EXAMPLE 3 Following are representations of _Decimal64 arguments as triples (s, c, q) and the
+corresponding character sequences fprintf produces with "%Da":
+(+1, 123, 0) 123
+(−1, 123, 0) -123
+(+1, 123, −2) 1.23
+(+1, 123, 1) 1.23e+3
+(−1, 123, 1) -1.23e+3
+(+1, 123, −8) 0.00000123
+(+1, 123, −9) 1.23e-7
+(+1, 120, −8) 0.00000120
+(+1, 120, −9) 1.20e-7
+(+1, 1234567890123456, 0) 1234567890123456
+(+1, 1234567890123456, 1) 1.234567890123456e+16
+(+1, 1234567890123456, −1) 123456789012345.6
+(+1, 1234567890123456, −21) 0.000001234567890123456
+(+1, 1234567890123456, −22) 1.234567890123456e-7
+(+1, 0, 0) 0
+(−1, 0, 0) -0
+(+1, 0, −6) 0.000000
+(+1, 0, −7) 0e-7
+(+1, 0, 2) 0e+2
+(+1, 5, −6) 0.000005
+(+1, 50, −7) 0.0000050
+(+1, 5, −7) 5e-7
+§ 7.23.6.1 Library 337
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+To illustrate the effects of a precision specification, the sequence:
+_Decimal32 x = 6543.00DF; // (+1, 654300, -2)
+fprintf(stdout, "%Ha\n", x);
+fprintf(stdout, "%.6Ha\n", x);
+fprintf(stdout, "%.5Ha\n", x);
+fprintf(stdout, "%.4Ha\n", x);
+fprintf(stdout, "%.3Ha\n", x);
+fprintf(stdout, "%.2Ha\n", x);
+fprintf(stdout, "%.1Ha\n", x);
+fprintf(stdout, "%.0Ha\n", x);
+assuming default rounding, results in:
+6543.00
+6543.00
+6543.0
+6543
+6.54e+3
+6.5e+3
+7e+3
+6543.00
+To illustrate the effects of the exponent range, the sequence:
+_Decimal32 x = 9543210e87DF; // (+1, 9543210, 87)
+_Decimal32 y = 9500000e90DF; // (+1, 9500000, 90)
+fprintf(stdout, "%.6Ha\n", x);
+fprintf(stdout, "%.5Ha\n", x);
+fprintf(stdout, "%.4Ha\n", x);
+fprintf(stdout, "%.3Ha\n", x);
+fprintf(stdout, "%.2Ha\n", x);
+fprintf(stdout, "%.1Ha\n", x);
+fprintf(stdout, "%.1Ha\n", y);
+assuming default rounding, results in:
+9.54321e+93
+9.5432e+93
+9.543e+93
+9.54e+93
+9.5e+93
+1e+94
+1e+97
+To further illustrate the effects of the exponent range, the sequence:
+_Decimal32 x = 9512345e90DF; // (+1, 9512345, 90)
+_Decimal32 y = 9512345e86DF; // (+1, 9512345, 86)
+fprintf(stdout, "%.3Ha\n", x);
+fprintf(stdout, "%.2Ha\n", x);
+fprintf(stdout, "%.1Ha\n", x);
+fprintf(stdout, "%.2Ha\n", y);
+assuming default rounding, results in:
+9.51e+96
+9.5e+96
+1e+97
+9.5e+92
+Forward references: conversion state (7.31.6), the wcrtomb function (7.31.6.3.3).
+338 Library § 7.23.6.1
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.23.6.2 The fscanf function
+Synopsis
+1 #include <stdio.h>
+int fscanf (FILE * restrict stream, const char * restrict format, ...);
+Description
+2 The fscanf function reads input from the stream pointed to by stream, under control of the string
+pointed to by format that specifies the admissible input sequences and how they are to be converted
+for assignment, using subsequent arguments as pointers to the objects to receive the converted
+input. If there are insufficient arguments for the format, the behavior is undefined. If the format
+is exhausted while arguments remain, the excess arguments are evaluated (as always) but are
+otherwise ignored.
+3 The format shall be a multibyte character sequence, beginning and ending in its initial shift state.The
+format is composed of zero or more directives: one or more white-space characters, an ordinary
+multibyte character (neither % nor a white-space character), or a conversion specification. Each
+conversion specification is introduced by the character %. After the %, the following appear in
+sequence:
+— An optional assignment-suppressing character *.
+— An optional decimal integer greater than zero that specifies the maximum field width (in
+characters).
+— An optional length modifier that specifies the size of the receiving object.
+— A conversion specifier character that specifies the type of conversion to be applied.
+4 The fscanf function executes each directive of the format in turn. When all directives have been
+executed, or if a directive fails (as detailed below), the function returns. Failures are described as
+input failures (due to the occurrence of an encoding error or the unavailability of input characters),
+or matching failures (due to inappropriate input).
+5 A directive composed of white-space character(s) is executed by reading input up to the first non-
+white-space character (which remains unread), or until no more characters can be read. The directive
+never fails.
+6 A directive that is an ordinary multibyte character is executed by reading the next characters of the
+stream. If any of those characters differ from the ones composing the directive,the directive fails and
+the differing and subsequent characters remain unread. Similarly, if end-of-file, an encoding error,
+or a read error prevents a character from being read, the directive fails.
+7 A directive that is a conversion specification defines a set of matching input sequences, as described
+below for each specifier. A conversion specification is executed in the following steps:
+8 Input white-space characters are skipped, unless the specification includes a [, c, or n specifier.346)
+9 An input item is read from the stream, unless the specification includes an n specifier. An input
+item is defined as the longest sequence of input characters which does not exceed any specified
+field width and which is, or is a prefix of, a matching input sequence.347) The first character, if any,
+after the input item remains unread. If the length of the input item is zero, the execution of the
+directive fails; this condition is a matching failure unless end-of-file, an encoding error, or a read
+error prevented input from the stream, in which case it is an input failure.
+10 Except in the case of a % specifier, the input item (or, in the case of a %n directive, the count of input
+characters) is converted to a type appropriate to the conversion specifier. If the input item is not a
+matching sequence, the execution of the directive fails: this condition is a matching failure. Unless
+346)These white-space characters are not counted against a specified field width.
+347)fscanf pushes back at most one input character onto the input stream. Therefore, some sequences that are acceptable to
+strtod, strtol, etc., are unacceptable to fscanf.
+§ 7.23.6.2 Library 339
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+assignment suppression was indicated by a *, the result of the conversion is placed in the object
+pointed to by the first argument following the format argument that has not already received a
+conversion result. If this object does not have an appropriate type, or if the result of the conversion
+cannot be represented in the object, the behavior is undefined.
+11 The length modifiers and their meanings are:
+hh Specifies that a followingb, d, i, o, u, x, X, or n conversion specifier applies to an argument
+with type pointer to signed char or unsigned char .
+h Specifies that a followingb, d, i, o, u, x, X, or n conversion specifier applies to an argument
+with type pointer to short int or unsigned short int .
+l (ell) Specifies that a following d, i, o, u, x, X, or n conversion specifier applies to an argument
+with type pointer to long int or unsigned long int ; that a following a, A, e, E, f, F,
+g, or G conversion specifier applies to an argument with type pointer to double; or that
+a following c, s, or [ conversion specifier applies to an argument with type pointer to
+wchar_t.
+ll (ell-ell) Specifies that a followingb, d, i, o, u, x, X, or n conversion specifier applies to an argument
+with type pointer to long long int or unsigned long long int .
+j Specifies that a followingb, d, i, o, u, x, X, or n conversion specifier applies to an argument
+with type pointer to intmax_t or uintmax_t.
+z Specifies that a followingb, d, i, o, u, x, X, or n conversion specifier applies to an argument
+with type pointer to size_t or the corresponding signed integer type.
+t Specifies that a followingb, d, i, o, u, x, X, or n conversion specifier applies to an argument
+with type pointer to ptrdiff_t or the corresponding unsigned integer type.
+wN Specifies that a following b, d, i, o, u, x, or X, or n conversion specifier applies to an
+argument which is a pointer to an integer with a specific width where N is a positive
+decimal integer with no leading zeros. All minimum-width integer types (7.22.1.2) and
+exact-width integer types (7.22.1.1) defined in the header <stdint.h> shall be supported.
+Other supported values of N are implementation-defined.
+wfN Specifies that a following b, d, i, o, u, x, or X, or n conversion specifier applies to an
+argument which is a pointer to a fastest minimum-width integer with a specific width
+where N is a positive decimal integer with no leading zeros. All fastest minimum-width
+integer types (7.22.1.3) defined in the header <stdint.h> shall be supported. Other
+supported values of N are implementation-defined.
+L Specifies that a followinga, A, e, E, f, F, g, or G conversion specifier applies to an argument
+with type pointer to long double .
+H Specifies that a followinga, A, e, E, f, F, g, or G conversion specifier applies to an argument
+with type pointer to _Decimal32.
+D Specifies that a followinga, A, e, E, f, F, g, or G conversion specifier applies to an argument
+with type pointer to _Decimal64.
+DD Specifies that a followinga, A, e, E, f, F, g, or G conversion specifier applies to an argument
+with type pointer to _Decimal128.
+If a length modifier appears with any conversion specifier other than as specified above, the behavior
+is undefined.
+12 In the following, the type of the corresponding argument for a conversion specifier shall be a pointer
+to a type determined by the length modifiers, if any, or specified by the conversion specifier. The
+conversion specifiers and their meanings are:
+340 Library § 7.23.6.2
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+d Matches an optionally signed decimal integer, whose format is the same as expected for
+the subject sequence of the strtol function with the value 10 for the base argument.
+Unless a length modifier is specified, the corresponding argument shall be a pointer to
+int.
+b Matches an optionally signed binary integer, whose format is the same as expected for
+the subject sequence of the strtol function with the value 2 for the base argument.
+Unless a length modifier is specified, the corresponding argument shall be a pointer to
+unsigned int .
+i Matches an optionally signed integer, whose format is the same as expected for the subject
+sequence of the strtol function with the value 0 for the base argument. Unless a length
+modifier is specified, the corresponding argument shall be a pointer to int.
+o Matches an optionally signed octal integer, whose format is the same as expected for
+the subject sequence of the strtoul function with the value 8 for the base argument.
+Unless a length modifier is specified, the corresponding argument shall be a pointer to
+unsigned int .
+u Matches an optionally signed decimal integer, whose format is the same as expected for
+the subject sequence of the strtoul function with the value 10 for the base argument.
+Unless a length modifier is specified, the corresponding argument shall be a pointer to
+unsigned int .
+x Matches an optionally signed hexadecimal integer, whose format is the same as expected
+for the subject sequence of the strtoul function with the value 16 for the base argument.
+Unless a length modifier is specified, the corresponding argument shall be a pointer to
+unsigned int .
+a,e,f,g Matches an optionally signed floating-point number, infinity, or NaN, whose format is
+the same as expected for the subject sequence of the strtod function. Unless a length
+modifier is specified, the corresponding argument shall be a pointer to float.
+c Matches a sequence of characters of exactly the number specified by the field width (1 if
+no field width is present in the directive).
+348)
+If no l length modifier is present, the corresponding argument shall be a pointer to char,
+signed char , unsigned char , or void that points to storage large enough to accept the
+sequence. No null character is added.
+If an l length modifier is present, the input shall be a sequence of multibyte characters that
+begins in the initial shift state. Each multibyte character in the sequence is converted to a
+wide character as if by a call to the mbrtowc function, with the conversion state described
+by an mbstate_t object initialized to zero before the first multibyte character is converted.
+The corresponding argument shall be a pointer to storage of wchar_t large enough to
+accept the resulting sequence of wide characters.No null wide character is added.
+s Matches a sequence of non-white-space characters.348)
+If no l length modifier is present, the corresponding argument shall be a pointer to char,
+signed char , unsigned char , or void that points to storage large enough to accept the
+sequence and a terminating null character, which will be added automatically.
+If an l length modifier is present, the input shall be a sequence of multibyte characters
+that begins in the initial shift state. Each multibyte character is converted to a wide
+character as if by a call to the mbrtowc function, with the conversion state described by an
+mbstate_t object initialized to zero before the first multibyte character is converted. The
+corresponding argument shall be a pointer to storage of wchar_t large enough to accept
+the sequence and the terminating null wide character, which will be added automatically.
+348)No special provisions are made for multibyte characters in the matching rules used by thec, s, and [ conversion specifiers
+— the extent of the input field is determined on a byte-by-byte basis. The resulting field is nevertheless a sequence of multibyte
+characters that begins in the initial shift state.
+§ 7.23.6.2 Library 341
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+[ Matches a nonempty sequence of characters from a set of expected characters (the
+scanset).348)
+If no l length modifier is present, the corresponding argument shall be a pointer to char,
+signed char , unsigned char , or void that points to storage large enough to accept the
+sequence and a terminating null character, which will be added automatically.
+If an l length modifier is present, the input shall be a sequence of multibyte characters
+that begins in the initial shift state. Each multibyte character is converted to a wide
+character as if by a call to the mbrtowc function, with the conversion state described by
+an mbstate_t object initialized to zero before the first multibyte character is converted.
+The corresponding argument shall be a pointer that points to storage of wchar_t large
+enough to accept the sequence and the terminating null wide character, which will be
+added automatically.
+The conversion specifier includes all subsequent characters in the format string, up to
+and including the matching right bracket (]). The characters between the brackets (the
+scanlist) compose the scanset, unless the character after the left bracket is a circumflex (^),
+in which case the scanset contains all characters that do not appear in the scanlist between
+the circumflex and the right bracket. If the conversion specifier begins with [] or [^], the
+right bracket character is in the scanlist and the next following right bracket character is
+the matching right bracket that ends the specification; otherwise the first following right
+bracket character is the one that ends the specification. If a - character is in the scanlist
+and is not the first, nor the second where the first character is a ^, nor the last character,
+the behavior is implementation-defined.
+p Matches an implementation-defined set of sequences, which should be the same as the
+set of sequences that may be produced by the %p conversion of the fprintf function.
+The corresponding argument shall be a pointer to a pointer of void. The input item is
+converted to a pointer value in an implementation-defined manner. If the input item is a
+value converted earlier during the same program execution, the pointer that results shall
+compare equal to that value; otherwise the behavior of the %p conversion is undefined.
+n No input is consumed. The corresponding argument shall be a pointer of a signed integer
+type. The number of characters read from the input stream so far by this call to the fscanf
+function is stored into the integer object pointed to by the argument. Execution of a %n
+directive does not increment the assignment count returned at the completion of execution
+of the fscanf function. No argument is converted, but one is consumed. If the conversion
+specification includes an assignment-suppressing character or a field width, the behavior
+is undefined.
+% Matches a single% character; no conversion or assignment occurs. The complete conversion
+specification shall be %%.
+13 If a conversion specification is invalid, the behavior is undefined.349)
+14 The conversion specifiers A, E, F, G, and X are also valid and behave the same as, respectively, a, e, f,
+g, and x.
+15 Trailing white-space characters (including new-line characters) are left unread unless matched by a
+directive. The success of literal matches and suppressed assignments is not directly determinable
+other than via the %n directive.
+Returns
+16 The fscanf function returns the value of the macro EOF if an input failure occurs before the first
+conversion (if any) has completed. Otherwise, the function returns the number of input items
+assigned, which can be fewer than provided for, or even zero, in the event of an early matching
+failure or if the implementation does not support a specific width length modifier.
+17 EXAMPLE 1 The call:
+349)See "future library directions" (7.33.15).
+342 Library § 7.23.6.2
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+#include <stdio.h>
+/* ... */
+int n, i; float x; char name[50];
+n = fscanf(stdin, "%d%f%s", &i, &x, name);
+with the input line:
+25 54.32E-1 thompson
+will assign to n the value 3, to i the value 25, to x the value 5.432, and to name the sequence
+thompson\0.
+18 EXAMPLE 2 The call:
+#include <stdio.h>
+/* ... */
+int i; float x; char name[50];
+fscanf(stdin, "%2d%f% *d %[0123456789]", &i, &x, name);
+with input:
+56789 0123 56a72
+will assign to i the value 56 and to x the value 789.0, will skip 0123, and will assign to name the
+sequence 56\0. The next character read from the input stream will be a.
+19 EXAMPLE 3 To accept repeatedly from stdin a quantity, a unit of measure, and an item name:
+#include <stdio.h>
+/* ... */
+int count; float quant; char units[21], item[21];
+do {
+count = fscanf(stdin, "%f%20s of %20s", &quant, units, item);
+fscanf(stdin,"%*[^\n]");
+} while (!feof(stdin) && ! ferror(stdin));
+20 If the stdin stream contains the following lines:
+2 quarts of oil
+-12.8degrees Celsius
+lots of luck
+10.0LBS of
+dirt
+100ergs of energy
+the execution of the above example will be analogous to the following assignments:
+quant = 2; strcpy(units, "quarts"); strcpy(item, "oil");
+count = 3;
+quant = -12.8; strcpy(units, "degrees");
+count = 2; // "C" fails to match "o"
+count = 0; // "l" fails to match "%f"
+quant = 10.0; strcpy(units, "LBS"); strcpy(item, "dirt");
+count = 3;
+count = 0; // "100e" fails to match "%f"
+count = EOF;
+21 EXAMPLE 4 In:
+§ 7.23.6.2 Library 343
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+#include <stdio.h>
+/* ... */
+int d1, d2, n1, n2, i;
+i = sscanf("123", "%d%n%n%d", &d1, &n1, &n2, &d2);
+the value 123 is assigned to d1 and the value 3 to n1. Because %n can never get an input failure, the
+value of 3 is also assigned to n2. The value of d2 is not affected. The value 1 is assigned to i.
+22 EXAMPLE 5 The call:
+#include <stdio.h>
+/* ... */
+int n, i;
+n = sscanf("foo %bar 42", "foo%%bar%d", &i);
+will assign to n the value 1 and to i the value 42 because input white-space characters are skipped
+for both the % and d conversion specifiers.
+23 EXAMPLE 6 In these examples, multibyte characters do have a state-dependent encoding, and the
+members of the extended character set that consist of more than one byte each consist of exactly two
+bytes, the first of which is denoted here by a □ and the second by an uppercase letter, but are only
+recognized as such when in the alternate shift state. The shift sequences are denoted by ↑ and ↓, in
+which the first causes entry into the alternate shift state.
+24 After the call:
+#include <stdio.h>
+/* ... */
+char str[50];
+fscanf(stdin, "a%s", str);
+with the input line:
+a↑□X□Y↓ bc
+str will contain ↑□X□Y↓\\0 assuming that none of the bytes of the shift sequences (or of the multibyte
+characters, in the more general case) appears to be a single-byte white-space character.
+25 In contrast, after the call:
+#include <stdio.h>
+#include <stddef.h>
+/* ... */
+wchar_t wstr[50];
+fscanf(stdin, "a%ls", wstr);
+with the same input line, wstr will contain the two wide characters that correspond to □X and □Y
+and a terminating null wide character.
+26 However, the call:
+#include <stdio.h>
+#include <stddef.h>
+/* ... */
+wchar_t wstr[50];
+fscanf(stdin, "a ↑□X↓%ls", wstr);
+with the same input line will return zero due to a matching failure against the ↓ sequence in the
+format string.
+344 Library § 7.23.6.2
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+27 Assuming that the first byte of the multibyte character□X is the same as the first byte of the multibyte
+character □Y, after the call:
+#include <stdio.h>
+#include <stddef.h>
+/* ... */
+wchar_t wstr[50];
+fscanf(stdin, "a ↑□Y↓%ls", wstr);
+with the same input line, zero will again be returned, butstdin will be left with a partially consumed
+multibyte character.
+Forward references: the strtod, strtof, and strtold functions (7.24.1.5), the strtol, strtoll
+, strtoul, and strtoull functions (7.24.1.7), conversion state (7.31.6), the wcrtomb function
+(7.31.6.3.3).
+7.23.6.3 The printf function
+Synopsis
+1 #include <stdio.h>
+int printf (const char * restrict format, ...);
+Description
+2 The printf function is equivalent to fprintf with the argument stdout interposed before the
+arguments to printf.
+Returns
+3 The printf function returns the number of characters transmitted, or a negative value if an output
+or encoding error occurred.
+7.23.6.4 The scanf function
+Synopsis
+1 #include <stdio.h>
+int scanf (const char * restrict format, ...);
+Description
+2 The scanf function is equivalent to fscanf with the argument stdin interposed before the argu-
+ments to scanf.
+Returns
+3 The scanf function returns the value of the macro EOF if an input failure occurs before the first
+conversion (if any) has completed. Otherwise, the scanf function returns the number of input items
+assigned, which can be fewer than provided for, or even zero, in the event of an early matching
+failure.
+7.23.6.5 The snprintf function
+Synopsis
+1 #include <stdio.h>
+int snprintf (char * restrict s, size_t n, const char * restrict format, ...);
+Description
+2 The snprintf function is equivalent to fprintf, except that the output is written into an array
+(specified by argument s) rather than to a stream. If n is zero, nothing is written, and s may be a
+null pointer. Otherwise, output characters beyond the n-1st are discarded rather than being written
+to the array, and a null character is written at the end of the characters actually written into the array.
+If copying takes place between objects that overlap, the behavior is undefined.
+§ 7.23.6.5 Library 345
+
+===== PAGE 10 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Returns
+3 The snprintf function returns the number of characters that would have been written had n been
+sufficiently large, not counting the terminating null character, or a negative value if an encoding
+error occurred. Thus, the null-terminated output has been completely written if and only if the
+returned value is both nonnegative and less than n.
+7.23.6.6 The sprintf function
+Synopsis
+1 #include <stdio.h>
+int sprintf (char * restrict s, const char * restrict format, ...);
+Description
+2 The sprintf function is equivalent to fprintf, except that the output is written into an array
+(specified by the argument s) rather than to a stream. A null character is written at the end of the
+characters written; it is not counted as part of the returned value. If copying takes place between
+objects that overlap, the behavior is undefined.
+Returns
+3 The sprintf function returns the number of characters written in the array, not counting the
+terminating null character, or a negative value if an encoding error occurred.
+7.23.6.7 The sscanf function
+Synopsis
+1 #include <stdio.h>
+int sscanf (const char * restrict s, const char * restrict format, ...);
+Description
+2 The sscanf function is equivalent to fscanf, except that input is obtained from a string (specified
+by the argument s) rather than from a stream. Reaching the end of the string is equivalent to
+encountering end-of-file for the fscanf function. If copying takes place between objects that overlap,
+the behavior is undefined.
+Returns
+3 The sscanf function returns the value of the macro EOF if an input failure occurs before the first
+conversion (if any) has completed. Otherwise, the sscanf function returns the number of input
+items assigned, which can be fewer than provided for, or even zero, in the event of an early matching
+failure.
+7.23.6.8 The vfprintf function
+Synopsis
+1 #include <stdarg.h>
+#include <stdio.h>
+int vfprintf (FILE * restrict stream, const char * restrict format, va_list arg);
+Description
+2 The vfprintf function is equivalent to fprintf, with the variable argument list replaced by arg,
+which shall have been initialized by the va_start macro (and possibly subsequent va_arg calls).
+The vfprintf function does not invoke the va_end macro350).
+Returns
+3 The vfprintf function returns the number of characters transmitted, or a negative value if an
+output or encoding error occurred.
+350)As the functions vfprintf, vfscanf, vprintf, vscanf, vsnprintf, vsprintf, and vsscanf invoke the va_arg macro,
+arg after the return has an indeterminate representation.
+346 Library § 7.23.6.8
+
+===== PAGE 11 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+4 EXAMPLE The following shows the use of the vfprintf function in a general error-reporting
+routine.
+#include <stdarg.h>
+#include <stdio.h>
+void error (char *function_name, char *format, ...)
+{
+va_list args;
+va_start(args, format);
+// print out name of function causing error
+fprintf(stderr, "ERROR in %s: ", function _name);
+// print out remainder of message
+vfprintf(stderr, format, args);
+va_end(args);
+}
+7.23.6.9 The vfscanf function
+Synopsis
+1 #include <stdarg.h>
+#include <stdio.h>
+int vfscanf (FILE * restrict stream, const char * restrict format, va_list arg);
+Description
+2 The vfscanf function is equivalent to fscanf, with the variable argument list replaced by arg,
+which shall have been initialized by the va_start macro (and possibly subsequent va_arg calls).
+The vfscanf function does not invoke the va_end macro.350)
+Returns
+3 The vfscanf function returns the value of the macro EOF if an input failure occurs before the first
+conversion (if any) has completed. Otherwise, the vfscanf function returns the number of input
+items assigned, which can be fewer than provided for, or even zero, in the event of an early matching
+failure.
+7.23.6.10 The vprintf function
+Synopsis
+1 #include <stdarg.h>
+#include <stdio.h>
+int vprintf (const char * restrict format, va_list arg);
+Description
+2 The vprintf function is equivalent to printf, with the variable argument list replaced by arg,
+which shall have been initialized by the va_start macro (and possibly subsequent va_arg calls).
+The vprintf function does not invoke the va_end macro.350)
+Returns
+3 The vprintf function returns the number of characters transmitted, or a negative value if an output
+or encoding error occurred.
+7.23.6.11 The vscanf function
+Synopsis
+1 #include <stdarg.h>
+#include <stdio.h>
+int vscanf (const char * restrict format, va_list arg);
+§ 7.23.6.11 Library 347
+
+===== PAGE 12 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The vscanf function is equivalent to scanf, with the variable argument list replaced by arg, which
+shall have been initialized by the va_start macro (and possibly subsequent va_arg calls). The
+vscanf function does not invoke the va_end macro.350)
+Returns
+3 The vscanf function returns the value of the macro EOF if an input failure occurs before the first
+conversion (if any) has completed. Otherwise, the vscanf function returns the number of input
+items assigned, which can be fewer than provided for, or even zero, in the event of an early matching
+failure.
+7.23.6.12 The vsnprintf function
+Synopsis
+1 #include <stdarg.h>
+#include <stdio.h>
+int vsnprintf (char * restrict s, size_t n, const char * restrict format, va_list
+arg);
+Description
+2 The vsnprintf function is equivalent to snprintf, with the variable argument list replaced by arg,
+which shall have been initialized by the va_start macro (and possibly subsequent va_arg calls).
+The vsnprintf function does not invoke the va_end macro.350) If copying takes place between
+objects that overlap, the behavior is undefined.
+Returns
+3 The vsnprintf function returns the number of characters that would have been written had n been
+sufficiently large, not counting the terminating null character, or a negative value if an encoding
+error occurred. Thus, the null-terminated output has been completely written if and only if the
+returned value is both nonnegative and less than n.
+7.23.6.13 The vsprintf function
+Synopsis
+1 #include <stdarg.h>
+#include <stdio.h>
+int vsprintf (char * restrict s, const char * restrict format, va_list arg);
+Description
+2 The vsprintf function is equivalent to sprintf, with the variable argument list replaced by arg,
+which shall have been initialized by the va_start macro (and possibly subsequent va_arg calls).
+The vsprintf function does not invoke the va_end macro.350) If copying takes place between objects
+that overlap, the behavior is undefined.
+Returns
+3 The vsprintf function returns the number of characters written in the array, not counting the
+terminating null character, or a negative value if an encoding error occurred.
+7.23.6.14 The vsscanf function
+Synopsis
+1 #include <stdarg.h>
+#include <stdio.h>
+int vsscanf (const char * restrict s, const char * restrict format, va_list arg);
+348 Library § 7.23.6.14
+
+===== PAGE 13 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The vsscanf function is equivalent to sscanf, with the variable argument list replaced by arg,
+which shall have been initialized by the va_start macro (and possibly subsequent va_arg calls).
+The vsscanf function does not invoke the va_end macro.350)
+Returns
+3 The vsscanf function returns the value of the macro EOF if an input failure occurs before the first
+conversion (if any) has completed. Otherwise, the vsscanf function returns the number of input
+items assigned, which can be fewer than provided for, or even zero, in the event of an early matching
+failure.
+7.23.7 Character input/output functions
+7.23.7.1 The fgetc function
+Synopsis
+1 #include <stdio.h>
+int fgetc (FILE *stream);
+Description
+2 If the end-of-file indicator for the input stream pointed to by stream is not set and a next character
+is present, the fgetc function obtains that character as an unsigned char converted to an int and
+advances the associated file position indicator for the stream (if defined).
+Returns
+3 If the end-of-file indicator for the stream is set, or if the stream is at end-of-file, the end-of-file
+indicator for the stream is set and the fgetc function returns EOF. Otherwise, the fgetc function
+returns the next character from the input stream pointed to by stream. If a read error occurs, the
+error indicator for the stream is set and the fgetc function returns EOF.351)
+7.23.7.2 The fgets function
+Synopsis
+1 #include <stdio.h>
+char *fgets(char * restrict s, int n, FILE * restrict stream);
+Description
+2 The fgets function reads at most one less than the number of characters specified by n from the
+stream pointed to by stream into the array pointed to by s. No additional characters are read after a
+new-line character (which is retained) or after end-of-file. A null character is written immediately
+after the last character read into the array.
+Returns
+3 The fgets function returns s if successful. If end-of-file is encountered and no characters have been
+read into the array, the contents of the array remain unchanged and a null pointer is returned. If a
+read error occurs during the operation, the members of the array have unspecified values and a null
+pointer is returned.
+7.23.7.3 The fputc function
+Synopsis
+1 #include <stdio.h>
+int fputc (int c, FILE *stream);
+351)An end-of-file and a read error can be distinguished by use of the feof and ferror functions.
+§ 7.23.7.3 Library 349
+
+===== PAGE 14 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Description
+2 The fputc function writes the character specified by c (converted to an unsigned char ) to the
+output stream pointed to bystream, at the position indicated by the associated file position indicator
+for the stream (if defined), and advances the indicator appropriately. If the file cannot support
+positioning requests, or if the stream was opened with append mode, the character is appended to
+the output stream.
+Returns
+3 The fputc function returns the character written. If a write error occurs, the error indicator for the
+stream is set and fputc returns EOF.
+7.23.7.4 The fputs function
+Synopsis
+1 #include <stdio.h>
+int fputs (const char * restrict s, FILE * restrict stream);
+Description
+2 The fputs function writes the string pointed to by s to the stream pointed to by stream. The
+terminating null character is not written.
+Returns
+3 The fputs function returns EOF if a write error occurs; otherwise it returns a nonnegative value.
+7.23.7.5 The getc function
+Synopsis
+1 #include <stdio.h>
+int getc (FILE *stream);
+Description
+2 The getc function is equivalent to fgetc, except that if it is implemented as a macro, it may evaluate
+stream more than once, so the argument should never be an expression with side effects.
+Returns
+3 The getc function returns the next character from the input stream pointed to by stream. If the
+stream is at end-of-file, the end-of-file indicator for the stream is set and getc returns EOF. If a read
+error occurs, the error indicator for the stream is set and getc returns EOF.
+7.23.7.6 The getchar function
+Synopsis
+1 #include <stdio.h>
+int getchar (void);
+Description
+2 The getchar function is equivalent to getc with the argument stdin.
+Returns
+3 The getchar function returns the next character from the input stream pointed to by stdin. If the
+stream is at end-of-file, the end-of-file indicator for the stream is set and getchar returns EOF. If a
+read error occurs, the error indicator for the stream is set and getchar returns EOF.
+7.23.7.7 The putc function
+Synopsis
+1 #include <stdio.h>
+int putc (int c, FILE *stream);
+350 Library § 7.23.7.7
+
+===== PAGE 15 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Description
+2 The putc function is equivalent to fputc, except that if it is implemented as a macro, it may evaluate
+stream more than once, so that argument should never be an expression with side effects.
+Returns
+3 The putc function returns the character written. If a write error occurs, the error indicator for the
+stream is set and putc returns EOF.
+7.23.7.8 The putchar function
+Synopsis
+1 #include <stdio.h>
+int putchar (int c);
+Description
+2 The putchar function is equivalent to putc with the second argument stdout.
+Returns
+3 The putchar function returns the character written. If a write error occurs, the error indicator for
+the stream is set and putchar returns EOF.
+§ 7.23.7.8 Library 351
+

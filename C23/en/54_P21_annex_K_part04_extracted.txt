@@ -1,0 +1,182 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+10 EXAMPLE
+#define __STDC_WANT_LIB_EXT1__ 1
+#include <wchar.h>
+static wchar _t str1[] = L"?a???b,,,#c";
+static wchar _t str2[] = L"\t \t";
+wchar_t *t, *ptr1, *ptr2;
+rsize_t max1 = wcslen(str1)+1;
+rsize_t max2 = wcslen(str2)+1;
+t = wcstok_s(str1, &max1, "?", &ptr1); // t points to the token "a"
+t = wcstok_s(NULL, &max1, ",", &ptr1); // t points to the token "??b"
+t = wcstok_s(str2, &max2, " \t", &ptr2); // t is a null pointer
+t = wcstok_s(NULL, &max1, "#,", &ptr1); // t points to the token "c"
+t = wcstok_s(NULL, &max1, "?", &ptr1); // t is a null pointer
+K.3.9.2.4 Miscellaneous functions
+K.3.9.2.4.1 The wcsnlen_s function
+Synopsis
+1 #define __STDC_WANT_LIB_EXT1__ 1
+#include <wchar.h>
+size_t wcsnlen _s(const wchar _t *s, size_t maxsize);
+Description
+2 The wcsnlen_s function computes the length of the wide string pointed to by s.
+Returns
+3 If s is a null pointer,539) then the wcsnlen_s function returns zero.
+4 Otherwise, the wcsnlen_s function returns the number of wide characters that precede the termi-
+nating null wide character. If there is no null wide character in the first maxsize wide characters of
+s then wcsnlen_s returns maxsize. At most the first maxsize wide characters of s shall be accessed
+by wcsnlen_s.
+K.3.9.3 Extended multibyte/wide character conversion utilities
+K.3.9.3.1 Restartable multibyte/wide character conversion functions
+1 Unlike wcrtomb, wcrtomb_s does not permit the ps parameter (the pointer to the conversion state)
+to be a null pointer.
+K.3.9.3.1.1 The wcrtomb_s function
+Synopsis
+1 #include <wchar.h>
+errno_t wcrtomb _s(size_t * restrict retval, char * restrict s, rsize_t smax,
+wchar_t wc, mbstate_t * restrict ps);
+Runtime-constraints
+2 Neither retval nor ps shall be a null pointer. If s is not a null pointer, then smax shall not equal
+zero and shall not be greater than RSIZE_MAX. If s is not a null pointer, then smax shall be not be less
+than the number of bytes to be stored in the array pointed to by s. If s is a null pointer, then smax
+shall equal zero.
+3 If there is a runtime-constraint violation, thenwcrtomb_s does the following. If s is not a null pointer
+and smax is greater than zero and not greater than RSIZE_MAX, then wcrtomb_s sets s[0] to the null
+539)Note that the wcsnlen_s function has no runtime-constraints. This lack of runtime-constraints along with the values
+returned for a null pointer or an unterminated wide string argument make wcsnlen_s useful in algorithms that gracefully
+handle such exceptional data.
+666 Bounds-checking interfaces § K.3.9.3.1
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+character. If retval is not a null pointer, then wcrtomb_s sets *retval to (size_t)(-1).
+Description
+4 If s is a null pointer, the wcrtomb_s function is equivalent to the call
+wcrtomb_s(&retval, buf, sizeof buf, L’\0’, ps)
+where retval and buf are internal variables of the appropriate types, and the size of buf is greater
+than MB_CUR_MAX.
+5 If s is not a null pointer, thewcrtomb_s function determines the number of bytes needed to represent
+the multibyte character that corresponds to the wide character given by wc (including any shift
+sequences), and stores the multibyte character representation in the array whose first element is
+pointed to by s. At most MB_CUR_MAX bytes are stored. If wc is a null wide character, a null byte is
+stored, preceded by any shift sequence needed to restore the initial shift state; the resulting state
+described is the initial conversion state.
+6 If wc does not correspond to a valid multibyte character, an encoding error occurs: the wcrtomb_s
+function stores the value (size_t)(-1) into *retval and the conversion state is unspecified.
+Otherwise, the wcrtomb_s function stores into *retval the number of bytes (including any shift
+sequences) stored in the array pointed to by s.
+Returns
+7 The wcrtomb_s function returns zero if no runtime-constraint violation and no encoding error
+occurred. Otherwise, a nonzero value is returned.
+K.3.9.3.2 Restartable multibyte/wide string conversion functions
+1 Unlike mbsrtowcs and wcsrtombs, mbsrtowcs_s and wcsrtombs_s do not permit the ps parameter
+(the pointer to the conversion state) to be a null pointer.
+K.3.9.3.2.1 The mbsrtowcs_s function
+Synopsis
+1 #include <wchar.h>
+errno_t mbsrtowcs _s(size_t * restrict retval, wchar_t * restrict dst,
+rsize_t dstmax, const char ** restrict src, rsize_t len,
+mbstate_t * restrict ps);
+Runtime-constraints
+2 None of retval, src, *src, or ps shall be null pointers. If dst is not a null pointer, then neither
+len nor dstmax shall be greater than RSIZE_MAX/sizeof(wchar_t). If dst is a null pointer, then
+dstmax shall equal zero. If dst is not a null pointer, then dstmax shall not equal zero. If dst is not a
+null pointer and len is not less than dstmax, then a null character shall occur within the first dstmax
+multibyte characters of the array pointed to by *src.
+3 If there is a runtime-constraint violation, then mbsrtowcs_s does the following. If retval is not
+a null pointer, then mbsrtowcs_s sets *retval to (size_t)(-1). If dst is not a null pointer and
+dstmax is greater than zero and not greater than RSIZE_MAX/sizeof(wchar_t), then mbsrtowcs_s
+sets dst[0] to the null wide character.
+Description
+4 The mbsrtowcs_s function converts a sequence of multibyte characters that begins in the conversion
+state described by the object pointed to by ps, from the array indirectly pointed to by src into a
+sequence of corresponding wide characters. If dst is not a null pointer, the converted characters are
+stored into the array pointed to by dst. Conversion continues up to and including a terminating null
+character, which is also stored. Conversion stops earlier in two cases: when a sequence of bytes is
+encountered that does not form a valid multibyte character, or (ifdst is not a null pointer) when len
+wide characters have been stored into the array pointed to by dst.540) If dst is not a null pointer
+540)Thus, the value of len is ignored if dst is a null pointer.
+§ K.3.9.3.2 Bounds-checking interfaces 667
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+and no null wide character was stored into the array pointed to by dst, then dst[len] is set to the
+null wide character. Each conversion takes place as if by a call to the mbrtowc function.
+5 If dst is not a null pointer, the pointer object pointed to by src is assigned either a null pointer (if
+conversion stopped due to reaching a terminating null character) or the address just past the last
+multibyte character converted (if any). If conversion stopped due to reaching a terminating null
+character and if dst is not a null pointer, the resulting state described is the initial conversion state.
+6 Regardless of whether dst is or is not a null pointer, if the input conversion encounters a sequence
+of bytes that do not form a valid multibyte character, an encoding error occurs: the mbsrtowcs_s
+function stores the value (size_t)(-1) into *retval and the conversion state is unspecified.
+Otherwise, the mbsrtowcs_s function stores into *retval the number of multibyte characters
+successfully converted, not including the terminating null character (if any).
+7 All elements following the terminating null wide character (if any) written by mbsrtowcs_s in the
+array of dstmax wide characters pointed to by dst take unspecified values when mbsrtowcs_s
+returns.541)
+8 If copying takes place between objects that overlap, the objects take on unspecified values.
+Returns
+9 The mbsrtowcs_s function returns zero if no runtime-constraint violation and no encoding error
+occurred. Otherwise, a nonzero value is returned.
+K.3.9.3.2.2 The wcsrtombs_s function
+Synopsis
+1 #include <wchar.h>
+errno_t wcsrtombs _s(size_t * restrict retval, char * restrict dst,
+rsize_t dstmax, const wchar _t ** restrict src, rsize_t len,
+mbstate_t * restrict ps);
+Runtime-constraints
+2 None of retval, src, *src, or ps shall be null pointers. If dst is not a null pointer, then neither len
+shall be greater than RSIZE_MAX/sizeof(wchar_t) nor dstmax shall be greater than RSIZE_MAX. If
+dst is a null pointer, then dstmax shall equal zero. If dst is not a null pointer, then dstmax shall not
+equal zero. If dst is not a null pointer and len is not less than dstmax, then the conversion shall
+have been stopped (see below) because a terminating null wide character was reached or because an
+encoding error occurred.
+3 If there is a runtime-constraint violation, then wcsrtombs_s does the following. If retval is not
+a null pointer, then wcsrtombs_s sets *retval to (size_t)(-1). If dst is not a null pointer and
+dstmax is greater than zero and not greater than RSIZE_MAX, then wcsrtombs_s sets dst[0] to the
+null character.
+Description
+4 The wcsrtombs_s function converts a sequence of wide characters from the array indirectly pointed
+to by src into a sequence of corresponding multibyte characters that begins in the conversion state
+described by the object pointed to byps. If dst is not a null pointer, the converted characters are then
+stored into the array pointed to by dst. Conversion continues up to and including a terminating
+null wide character, which is also stored. Conversion stops earlier in two cases:
+— when a wide character is reached that does not correspond to a valid multibyte character;
+— (if dst is not a null pointer) when the next multibyte character would exceed the limit of n
+total bytes to be stored into the array pointed to by dst. If the wide character being converted
+is the null wide character, then n is the lesser of len or dstmax. Otherwise, n is the lesser of
+len or dstmax-1.
+541)This allows an implementation to attempt converting the multibyte string before discovering a terminating null character
+did not occur where required.
+668 Bounds-checking interfaces § K.3.9.3.2
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+If the conversion stops without converting a null wide character and dst is not a null pointer, then
+a null character is stored into the array pointed to by dst immediately following any multibyte
+characters already stored. Each conversion takes place as if by a call to the wcrtomb function.542)
+5 If dst is not a null pointer, the pointer object pointed to by src is assigned either a null pointer (if
+conversion stopped due to reaching a terminating null wide character) or the address just past the
+last wide character converted (if any). If conversion stopped due to reaching a terminating null wide
+character, the resulting state described is the initial conversion state.
+6 Regardless of whether dst is or is not a null pointer, if the input conversion encounters a wide
+character that does not correspond to a valid multibyte character, an encoding error occurs: the
+wcsrtombs_s function stores the value (size_t)(-1) into *retval and the conversion state is
+unspecified. Otherwise, the wcsrtombs_s function stores into *retval the number of bytes in the
+resulting multibyte character sequence, not including the terminating null character (if any).
+7 All elements following the terminating null character (if any) written by wcsrtombs_s in the array
+of dstmax elements pointed to by dst take unspecified values when wcsrtombs_s returns.543)
+8 If copying takes place between objects that overlap, the objects take on unspecified values.
+Returns
+9 The wcsrtombs_s function returns zero if no runtime-constraint violation and no encoding error
+occurred. Otherwise, a nonzero value is returned.
+542)If conversion stops because a terminating null wide character has been reached, the bytes stored include those necessary
+to reach the initial shift state immediately before the null byte. However, if the conversion stops before a terminating null
+wide character has been reached, the result will be null terminated, but might not end in the initial shift state.
+543)When len is not less than dstmax, the implementation might fill the array before discovering a runtime-constraint
+violation.
+§ K.3.9.3.2 Bounds-checking interfaces 669
+

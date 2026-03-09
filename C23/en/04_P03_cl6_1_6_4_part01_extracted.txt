@@ -1,0 +1,775 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6. Language
+6.1 Notation
+1 In the syntax notation used in this clause, syntactic categories (nonterminals) are indicated by italic
+type, and literal words and character set members (terminals) by bold type. A colon (:) following
+a nonterminal introduces its definition. Alternative definitions are listed on separate lines, except
+when prefaced by the words "one of". An optional symbol is indicated by the subscript "opt", so
+that
+{ expressionopt }
+indicates an optional expression enclosed in braces.
+2 When syntactic categories are referred to in the main text, they are not italicized and words are
+separated by spaces instead of hyphens.
+3 A summary of the language syntax is given in Annex A.
+6.2 Concepts
+6.2.1 Scopes of identifiers
+1 An identifier can denote:
+— a standard attribute, an attribute prefix, or an attribute name;
+— an object; a function;
+— a tag or a member of a structure, union, or enumeration;
+— a typedef name;
+— a label name;
+— a macro name;
+— or, a macro parameter.
+The same identifier can denote different entities at different points in the program. A member
+of an enumeration is called an enumeration constant. Macro names and macro parameters are not
+considered further here, because prior to the semantic phase of program translation any occurrences
+of macro names in the source file are replaced by the preprocessing token sequences that constitute
+their macro definitions.
+2 For each different entity that an identifier designates, the identifier is visible (i.e., can be used) only
+within a region of program text called its scope. Different entities designated by the same identifier
+either have different scopes, or are in different name spaces. There are four kinds of scopes: function,
+file, block, and function prototype. (A function prototype is a declaration of a function.)
+3 A label name is the only kind of identifier that has function scope. It can be used (in a goto statement)
+anywhere in the function in which it appears, and is declared implicitly by its syntactic appearance
+(followed by a : and a statement).
+4 Every other identifier has scope determined by the placement of its declaration (in a declarator or
+type specifier). If the declarator or type specifier that declares the identifier appears outside of any
+block or list of parameters, the identifier has file scope, which terminates at the end of the translation
+unit. If the declarator or type specifier that declares the identifier appears inside a block or within the
+list of parameter declarations in a function definition, the identifier has block scope, which terminates
+at the end of the associated block. If the declarator or type specifier that declares the identifier
+appears within the list of parameter declarations in a function prototype (not part of a function
+definition), the identifier has function prototype scope, which terminates at the end of the function
+34 Language § 6.2.1
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+declarator. If an identifier designates two different entities in the same name space, the scopes might
+overlap. If so, the scope of one entity (the inner scope) will end strictly before the scope of the other
+entity (the outer scope). Within the inner scope, the identifier designates the entity declared in the
+inner scope; the entity declared in the outer scope is hidden (and not visible) within the inner scope.
+5 Unless explicitly stated otherwise, where this document uses the term "identifier" to refer to some
+entity (as opposed to the syntactic construct), it refers to the entity in the relevant name space whose
+declaration is visible at the point the identifier occurs.
+6 Two identifiers have the same scope if and only if their scopes terminate at the same point.
+7 Structure, union, and enumeration tags have scope that begins just after the appearance of the tag
+in a type specifier that declares the tag. Each enumeration constant has scope that begins just after
+the appearance of its defining enumerator in an enumerator list. An ordinary identifier that has an
+underspecified definition has scope that starts when the definition is completed; if the same ordinary
+identifier declares another entity with a scope that encloses the current block, that declaration is
+hidden as soon as the inner declarator is completed.31) Any other identifier has scope that begins
+just after the completion of its declarator.
+8 As a special case, a type name (which is not a declaration of an identifier) is considered to have
+a scope that begins just after the place within the type name where the omitted identifier would
+appear were it not omitted.
+Forward references: declarations (6.7), function calls (6.5.2.2), function definitions (6.9.1), identifiers
+(6.4.2), macro replacement (6.10.4), name spaces of identifiers (6.2.3), source file inclusion (6.10.2),
+statements and blocks (6.8).
+6.2.2 Linkages of identifiers
+1 An identifier declared in different scopes or in the same scope more than once can be made to refer
+to the same object or function by a process calledlinkage32). There are three kinds of linkage: external,
+internal, and none.
+2 In the set of translation units and libraries that constitutes an entire program, each declaration of a
+particular identifier with external linkage denotes the same object or function. Within one translation
+unit, each declaration of an identifier with internal linkage denotes the same object or function. Each
+declaration of an identifier with no linkage denotes a unique entity.
+3 If the declaration of a file scope identifier for:
+— an object contains any of the storage-class specifiers static or constexpr;
+— or, a function contains the storage-class specifier static,
+then the identifier has internal linkage.33)
+4 For an identifier declared with the storage-class specifier extern in a scope in which a prior dec-
+laration of that identifier is visible34), if the prior declaration specifies internal or external linkage,
+the linkage of the identifier at the later declaration is the same as the linkage specified at the prior
+declaration. If no prior declaration is visible, or if the prior declaration specifies no linkage, then the
+identifier has external linkage.
+5 If the declaration of an identifier for a function has no storage-class specifier, its linkage is determined
+exactly as if it were declared with the storage-class specifierextern. If the declaration of an identifier
+for an object has file scope and no storage-class specifier or only the specifier auto, its linkage is
+external.
+6 The following identifiers have no linkage: an identifier declared to be anything other than an object
+or a function; an identifier declared to be a function parameter; a block scope identifier for an object
+declared without the storage-class specifier extern.
+31)That means, that the outer declaration is not visible for the initializer.
+32)There is no linkage between different identifiers.
+33)A function declaration can contain the storage-class specifier static only if it is at file scope; see 6.7.1.
+34)As specified in 6.2.1, the later declaration might hide the prior declaration.
+§ 6.2.2 Language 35
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7 If, within a translation unit, the same identifier appears with both internal and external linkage, the
+behavior is undefined.
+Forward references: declarations (6.7), expressions (6.5), external definitions (6.9), statements (6.8).
+6.2.3 Name spaces of identifiers
+1 If more than one declaration of a particular identifier is visible at any point in a translation unit, the
+syntactic context disambiguates uses that refer to different entities. Thus, there are separate name
+spaces for various categories of identifiers, as follows:
+— label names (disambiguated by the syntax of the label declaration and use);
+— the tags of structures, unions, and enumerations (disambiguated by following any 35) of the
+keywords struct, union, or enum);
+— the members of structures or unions; each structure or union has a separate name space for its
+members (disambiguated by the type of the expression used to access the member via the . or
+-> operator);
+— standard attributes and attribute prefixes (disambiguated by the syntax of the attribute specifier
+and name of the attribute token) (6.7.12);
+— the trailing identifier in an attribute prefixed token; each attribute prefix has a separate name
+space for the implementation-defined attributes that it introduces (disambiguated by the
+attribute prefix and the trailing identifier token);
+— all other identifiers, called ordinary identifiers (declared in ordinary declarators or as enumera-
+tion constants).
+Forward references: enumeration specifiers (6.7.2.2), labeled statements (6.8.1), structure and union
+specifiers (6.7.2.1), structure and union members (6.5.2.3), tags (6.7.2.3), the goto statement (6.8.6.1).
+6.2.4 Storage durations of objects
+1 An object has a storage duration that determines its lifetime. There are four storage durations: static,
+thread, automatic, and allocated. Allocated storage is described in 7.24.3.
+2 The lifetime of an object is the portion of program execution during which storage is guaranteed
+to be reserved for it. An object exists, has a constant address. 36), and retains its last-stored value
+throughout its lifetime37) If an object is referred to outside of its lifetime, the behavior is undefined.
+If a pointer value is used in an evaluation after the object the pointer points to (or just past) reaches
+the end of its lifetime, the behavior is undefined. The representation of a pointer object becomes
+indeterminate when the object the pointer points to (or just past) reaches the end of its lifetime.
+3 An object whose identifier is declared without the storage-class specifier thread_local, and either
+with external or internal linkage or with the storage-class specifier static, has static storage duration.
+Its lifetime is the entire execution of the program and its stored value is initialized only once, prior
+to program startup.
+4 An object whose identifier is declared with the storage-class specifier thread_local has thread
+storage duration. Its lifetime is the entire execution of the thread for which it is created, and its
+stored value is initialized when the thread is started. There is a distinct object per thread, and use of
+the declared name in an expression refers to the object associated with the thread evaluating the
+expression. The result of attempting to indirectly access an object with thread storage duration from
+a thread other than the one with which the object is associated is implementation-defined.
+5 An object whose identifier is declared with no linkage and without the storage-class specifierstatic
+has automatic storage duration, as do some compound literals. The result of attempting to indirectly
+35)There is only one name space for tags even though three are possible.
+36)The term "constant address" means that two pointers to the object constructed at possibly different times will compare
+equal. The address can be different during two different executions of the same program.
+37)In the case of a volatile object, the last store need not be explicit in the program.
+36 Language § 6.2.4
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+access an object with automatic storage duration from a thread other than the one with which the
+object is associated is implementation-defined.
+6 For such an object that does not have a variable length array type, its lifetime extends from entry
+into the block with which it is associated until execution of that block ends in any way. (Entering
+an enclosed block or calling a function suspends, but does not end, execution of the current block.)
+If the block is entered recursively, a new instance of the object is created each time. The initial
+representation of the object is indeterminate. If an initialization is specified for the object, it is
+performed each time the declaration or compound literal is reached in the execution of the block;
+otherwise, the representation of the object becomes indeterminate each time the declaration is
+reached.
+7 For such an object that does have a variable length array type, its lifetime extends from the declaration
+of the object until execution of the program leaves the scope of the declaration. 38) If the scope is
+entered recursively, a new instance of the object is created each time. The initial representation of
+the object is indeterminate.
+8 A non-lvalue expression with structure or union type, where the structure or union contains a
+member with array type (including, recursively, members of all contained structures and unions)
+refers to an object with automatic storage duration and temporary lifetime.39) Its lifetime begins
+when the expression is evaluated and its initial value is the value of the expression. Its lifetime ends
+when the evaluation of the containing full expression ends. Any attempt to modify an object with
+temporary lifetime results in undefined behavior. An object with temporary lifetime behaves as if it
+were declared with the type of its value for the purposes of effective type. Such an object need not
+have a unique address.
+Forward references: array declarators (6.7.6.2), compound literals (6.5.2.5), declarators (6.7.6),
+function calls (6.5.2.2), initialization (6.7.10), statements (6.8), effective type (6.5).
+6.2.5 Types
+1 The meaning of a value stored in an object or returned by a function is determined by the type of the
+expression used to access it. (An identifier declared to be an object is the simplest such expression;
+the type is specified in the declaration of the identifier.) Types are partitioned into object types (types
+that describe objects) and function types (types that describe functions). At various points within a
+translation unit an object type may be incomplete40) (lacking sufficient information to determine the
+size of objects of that type) or complete (having sufficient information)41).
+2 An object declared as type bool is large enough to store the values false and true.
+3 An object declared as type char is large enough to store any member of the basic execution char-
+acter set. If a member of the basic execution character set is stored in a char object, its value is
+guaranteed to be nonnegative. If any other character is stored in a char object, the resulting value is
+implementation-defined but shall be within the range of values that can be represented in that type.
+4 There are five standard signed integer types, designated as signed char , short int , int, long int ,
+and long long int . (These and other types may be designated in several additional ways, as
+described in 6.7.2.)
+5 A bit-precise signed integer typeis designated as_BitInt(N) where N is an integer constant expression
+that specifies the number of bits that are used to represent the type, including the sign bit. Each
+value of N designates a distinct type.42).
+6 There may also be implementation-defined extended signed integer types 43). The standard signed
+38)Leaving the innermost block containing the declaration, or jumping to a point in that block or an embedded block prior
+to the declaration, leaves the scope of the declaration.
+39)The address of such an object is taken implicitly when an array member is accessed.
+40)An incomplete type can only be used when the size of an object of that type is not needed. It is not needed, for example,
+when a typedef name is declared to be a specifier for a structure or union, or when a pointer to or a function returning a
+structure or union is being declared. The specification has to be complete before such a function is called or defined.
+41)A type can be incomplete or complete throughout an entire translation unit, or it can change states at different points
+within a translation unit.
+42)Thus, _BitInt(3) is not the same type as _BitInt(4).
+43)Implementation-defined keywords have the form of an identifier reserved for any use as described in 7.1.3.
+§ 6.2.5 Language 37
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+integer types, bit-precise signed integer types, and extended signed integer types are collectively
+called signed integer types 44).
+7 An object declared as type signed char occupies the same amount of storage as a "plain" char
+object. A "plain" int object has the natural size suggested by the architecture of the execution
+environment (large enough to contain any value in the range INT_MIN to INT_MAX as defined in the
+header <limits.h>).
+8 For each of the signed integer types, there is a corresponding (but different) unsigned integer type
+(designated with the keyword unsigned) that uses the same amount of storage (including sign
+information) and has the same alignment requirements. The type bool and the unsigned integer
+types that correspond to the standard signed integer types are the standard unsigned integer types.
+The unsigned integer types that correspond to the extended signed integer types are the extended
+unsigned integer types. In addition to the unsigned integer types that correspond to the bit-precise
+signed integer types there is the type unsigned _BitInt(1), which uses one bit to represent the
+type. Collectively, unsigned _BitInt(1) and the unsigned integer types that correspond to the bit-
+precise signed integer types are the bit-precise unsigned integer types. The standard unsigned integer
+types, bit-precise unsigned integer types, and extended unsigned integer types are collectively called
+unsigned integer types.45)
+9 The standard signed integer types and standard unsigned integer types are collectively called the
+standard integer types; the bit-precise signed integer types and bit-precise unsigned integer types
+are collectively called the bit-precise integer types; the extended signed integer types and extended
+unsigned integer types are collectively called the extended integer types.
+10 For any two integer types with the same signedness and different integer conversion rank (see
+6.3.1.1), the range of values of the type with smaller integer conversion rank is a subrange of the
+values of the other type.
+11 The range of nonnegative values of a signed integer type is a subrange of the corresponding unsigned
+integer type, and the representation of the same value in each type is the same. 46) The range of
+representable values for the unsigned type is 0 to 2N − 1 (inclusive). A computation involving
+unsigned operands can never produce an overflow, because arithmetic for the unsigned type is
+performed modulo 2N .
+12 There are three standard floating types, designated as float, double, and long double . 47) The set
+of values of the type float is a subset of the set of values of the type double; the set of values of the
+type double is a subset of the set of values of the type long double .
+13 There are three decimal floating types, designated as _Decimal32, _Decimal64, and _Decimal128.
+Respectively, they have the IEC 60559 formats: decimal32 48), decimal64, and decimal128. Deci-
+mal floating types are real floating types. (Decimal floating types are a conditional feature that
+implementations need not support; see 6.10.9.3.)
+14 The standard floating types and the decimal floating types are collectively called the real floating
+types.
+15 There are three complex types, designated as float _Complex, double _Complex, and long double
+_Complex.49) (Complex types are a conditional feature that implementations need not support; see
+6.10.9.3.) The real floating and complex types are collectively called the floating types.
+16 For each floating type there is a corresponding real type, which is always a real floating type. For real
+floating types, it is the same type. For complex types, it is the type given by deleting the keyword
+44)Any statement in this document about signed integer types also applies to the bit-precise signed integer types and the
+extended signed integer types, unless otherwise noted.
+45)Any statement in this document about unsigned integer types also applies to the bit-precise unsigned integer types and
+the extended unsigned integer types, unless otherwise specified.
+46)The same representation and alignment requirements are meant to imply interchangeability as arguments to functions,
+return values from functions, and members of unions.
+47)See "future language directions" (6.11.1).
+48)IEC 60559 specifies decimal32 as a data-interchange format that does not require arithmetic support; however,
+_Decimal32 is a fully supported arithmetic type.
+49)A specification for imaginary types is in Annex G.
+38 Language § 6.2.5
+
+===== PAGE 6 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+_Complex from the type name.
+17 Each complex type has the same representation and alignment requirements as an array type
+containing exactly two elements of the corresponding real type; the first element is equal to the real
+part, and the second element to the imaginary part, of the complex number.
+18 The type char, the signed and unsigned integer types, and the floating types are collectively called
+the basic types. The basic types are complete object types. Even if the implementation defines two or
+more basic types to have the same representation, they are nevertheless different types.
+19 NOTE 1 An implementation can define new keywords that provide alternative ways to designate a basic (or any other) type;
+this does not violate the requirement that all basic types be different. Implementation-defined keywords have the form of an
+identifier reserved for any use as described in 7.1.3.
+20 The three types char, signed char , and unsigned char are collectively called the character types.
+The implementation shall define char to have the same range, representation, and behavior as either
+signed char or unsigned char .50)
+21 An enumeration comprises a set of named integer constant values. Each distinct enumeration
+constitutes a different enumerated type.
+22 The type char, the signed and unsigned integer types, and the enumerated types are collectively
+called integer types. The integer and real floating types are collectively called real types.
+23 Integer and floating types are collectively called arithmetic types. Each arithmetic type belongs to
+one type domain: the real type domain comprises the real types, the complex type domain comprises the
+complex types.
+24 The void type comprises an empty set of values; it is an incomplete object type that cannot be
+completed.
+25 Any number of derived types can be constructed from the object and function types, as follows:
+— An array type describes a contiguously allocated nonempty set of objects with a particular
+member object type, called the element type. The element type shall be complete whenever the
+array type is specified. Array types are characterized by their element type and by the number
+of elements in the array. An array type is said to be derived from its element type, and if its
+element type is T, the array type is sometimes called "array of T". The construction of an array
+type from an element type is called "array type derivation".
+— A structure type describes a sequentially allocated nonempty set of member objects (and, in
+certain circumstances, an incomplete array), each of which has an optionally specified name
+and possibly distinct type.
+— A union type describes an overlapping nonempty set of member objects, each of which has an
+optionally specified name and possibly distinct type.
+— A function type describes a function with specified return type. A function type is characterized
+by its return type and the number and types of its parameters. A function type is said to
+be derived from its return type, and if its return type is T, the function type is sometimes
+called "function returning T". The construction of a function type from a return type is called
+"function type derivation".
+— A pointer type may be derived from a function type or an object type, called thereferenced type. A
+pointer type describes an object whose value provides a reference to an entity of the referenced
+type. A pointer type derived from the referenced type T is sometimes called "pointer to T".
+The construction of a pointer type from a referenced type is called "pointer type derivation".
+A pointer type is a complete object type.
+— An atomic type describes the type designated by the construct _Atomic(type-name). (Atomic
+types are a conditional feature that implementations need not support; see 6.10.9.3.)
+50)CHAR_MIN, defined in <limits.h>, will have one of the values 0 or SCHAR_MIN, and this can be used to distinguish the
+two options. Irrespective of the choice made, char is a separate type from the other two and is not compatible with either.
+§ 6.2.5 Language 39
+
+===== PAGE 7 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+These methods of constructing derived types can be applied recursively.
+26 Arithmetic types, pointer types, and the nullptr_t type are collectively called scalar types. Array
+and structure types are collectively called aggregate types51).
+27 An array type of unknown size is an incomplete type. It is completed, for an identifier of that type,
+by specifying the size in a later declaration (with internal or external linkage). A structure or union
+type of unknown content (as described in 6.7.2.3) is an incomplete type. It is completed, for all
+declarations of that type, by declaring the same structure or union tag with its defining content later
+in the same scope.
+28 A complete type shall have a size that is less than or equal to SIZE_MAX. A type has known constant
+size if it is complete and is not a variable length array type.
+29 Array, function, and pointer types are collectively called derived declarator types. A declarator type
+derivation from a type T is the construction of a derived declarator type from T by the application of
+an array-type, a function-type, or a pointer-type derivation to T.
+30 A type is characterized by its type category, which is either the outermost derivation of a derived
+type (as noted above in the construction of derived types), or the type itself if the type consists of no
+derived types.
+31 Any type so far mentioned is an unqualified type. Each unqualified type has several qualified versions
+of its type52), corresponding to the combinations of one, two, or all three of theconst, volatile, and
+restrict qualifiers. The qualified or unqualified versions of a type are distinct types that belong to
+the same type category and have the same representation and alignment requirements.53) An array
+and its element type are always considered to be identically qualified.54) Any other derived type is
+not qualified by the qualifiers (if any) of the type from which it is derived.
+32 Further, there is the _Atomic qualifier. The presence of the _Atomic qualifier designates an atomic
+type. The size, representation, and alignment of an atomic type need not be the same as those of
+the corresponding unqualified type. Therefore, this document explicitly uses the phrase "atomic,
+qualified, or unqualified type" whenever the atomic version of a type is permitted along with the
+other qualified versions of a type. The phrase "qualified or unqualified type", without specific
+mention of atomic, does not include the atomic types.
+33 A pointer to void shall have the same representation and alignment requirements as a pointer to a
+character type.53) Similarly, pointers to qualified or unqualified versions of compatible types shall
+have the same representation and alignment requirements. All pointers to structure types shall have
+the same representation and alignment requirements as each other. All pointers to union types shall
+have the same representation and alignment requirements as each other. Pointers to other types
+need not have the same representation or alignment requirements.
+34 EXAMPLE 1 The type designated as " float *" has type "pointer to float". Its type category
+is pointer, not a floating type. The const-qualified version of this type is designated as " float
+* const" whereas the type designated as " const float *" is not a qualified type — its type is
+"pointer to const-qualified float" and is a pointer to a qualified type.
+35 EXAMPLE 2 The type designated as " struct tag ( *[5])(float)" has type "array of pointer to
+function returning struct tag". The array has length five and the function has a single parameter
+of type float. Its type category is array.
+Forward references: compatible type and composite type (6.2.7), declarations (6.7).
+51)Note that aggregate type does not include union type because an object with union type can only contain one member at
+a time.
+52)See 6.7.3 regarding qualified array and function types.
+53)The same representation and alignment requirements are meant to imply interchangeability as arguments to functions,
+return values from functions, and members of unions.
+54)This does not apply to the _Atomic qualifier. Note that qualifiers do not have any direct effect on the array type itself,
+but affect conversion rules for pointer types that reference an array type.
+40 Language § 6.2.5
+
+===== PAGE 8 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+6.2.6 Representations of types
+6.2.6.1 General
+1 The representations of all types are unspecified except as stated in this subclause.
+2 Except for bit-fields, objects are composed of contiguous sequences of one or more bytes, the number,
+order, and encoding of which are either explicitly specified or implementation-defined.
+3 Values stored in unsigned bit-fields and objects of type unsigned char shall be represented using a
+pure binary notation.
+4 NOTE 1 A positional representation for integers that uses the binary digits 0 and 1, in which the values represented by
+successive bits are additive, begin with 1, and are multiplied by successive integral powers of 2, except perhaps the bit with
+the highest position. (Adapted from the American National Dictionary for Information Processing Systems.) A byte contains
+CHAR_BIT bits, and the values of type unsigned char range from 0 to 2CHAR_BIT − 1.
+5 Values stored in non-bit-field objects of any other object type are represented usingn×CHAR_BIT bits,
+where n is the size of an object of that type, in bytes. An object that has the value may be copied into
+an object of type unsigned char [n] (e.g., by memcpy); the resulting set of bytes is called the object
+representation of the value. Values stored in bit-fields consist of m bits, where m is the size specified
+for the bit-field. The object representation is the set ofm bits the bit-field comprises in the addressable
+storage unit holding it. Two values (other than NaNs) with the same object representation compare
+equal, but values that compare equal may have different object representations.
+6 Certain object representations need not represent a value of the object type. If such a representation
+is read by an lvalue expression that does not have character type, the behavior is undefined. If such
+a representation is produced by a side effect that modifies all or any part of the object by an lvalue
+expression that does not have character type, the behavior is undefined.55) Such a representation is
+called a non-value representation.
+7 When a value is stored in an object of structure or union type, including in a member object, the bytes
+of the object representation that correspond to any padding bytes take unspecified values.56) The
+object representation of a structure or union object is never a non-value representation, even though
+the byte range corresponding to a member of the structure or union object may be a non-value
+representation for that member.
+8 When a value is stored in a member of an object of union type, the bytes of the object representation
+that do not correspond to that member but do correspond to other members take unspecified values.
+9 Where an operator is applied to a value that has more than one object representation, which object
+representation is used shall not affect the value of the result.57) Where a value is stored in an object
+using a type that has more than one object representation for that value, it is unspecified which
+representation is used, but a non-value representation shall not be generated.
+10 Loads and stores of objects with atomic types are done with memory_order_seq_cst semantics.
+Forward references: declarations (6.7), expressions (6.5), lvalues, arrays, and function designators
+(6.3.2.1), order and consistency (7.17.3).
+6.2.6.2 Integer types
+1 For unsigned integer types the bits of the object representation shall be divided into two groups:
+value bits and padding bits. If there are N value bits, each bit shall represent a different power of
+2 between 1 and 2N −1, so that objects of that type shall be capable of representing values from 0
+to 2N − 1 using a pure binary representation; this shall be known as the value representation. The
+values of any padding bits are unspecified. The number of value bits N is called the width of the
+unsigned integer type. The type bool shall have one value bit and (sizeof(bool)*CHAR_BIT)- 1
+padding bits. Otherwise, there need not be any padding bits; unsigned char shall not have any
+55)Thus, an automatic variable can be initialized to a non-value representation without causing undefined behavior, but the
+value of the variable cannot be used until a proper value is stored in it.
+56)Thus, for example, structure assignment need not copy any padding bits.
+57)It is possible for objects x and y with the same effective type T to have the same value when they are accessed as objects
+of type T, but to have different values in other contexts. In particular, if == is defined for type T, then x == y does not imply
+that memcmp(&x, &y, sizeof(T))== 0 . Furthermore, x == y does not necessarily imply that x and y have the same value;
+other operations on values of type T might distinguish between them.
+§ 6.2.6.2 Language 41
+
+===== PAGE 9 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+padding bits.
+2 For signed integer types, the bits of the object representation shall be divided into three groups:
+value bits, padding bits, and the sign bit. If the corresponding unsigned type has width N, the
+signed type uses the same number of N bits, its width, as value bits and sign bit. N − 1 are value
+bits and the remaining bit is the sign bit. Each bit that is a value bit shall have the same value as the
+same bit in the object representation of the corresponding unsigned type. If the sign bit is zero, it
+shall not affect the resulting value. If the sign bit is one, it has value −(2N −1). There need not be any
+padding bits; signed char shall not have any padding bits.
+3 The values of any padding bits are unspecified. A valid object representation of a signed integer
+type where the sign bit is zero is a valid object representation of the corresponding unsigned type,
+and shall represent the same value. For any integer type, the object representation where all the bits
+are zero shall be a representation of the value zero in that type.
+4 The precision of an integer type is the number of value bits.
+5 NOTE 1 Some combinations of padding bits might generate non-value representations, for example, if one padding bit is a
+parity bit. Regardless, no arithmetic operation on valid values can generate a non-value representation other than as part of
+an exceptional condition such as an integer overflow, and this cannot occur with unsigned types. All other combinations of
+padding bits are alternative object representations of the value specified by the value bits.
+6 NOTE 2 The sign representation defined in this document is called two’s complement. Previous revisions of this document
+additionally allowed other sign representations.
+7 NOTE 3 For unsigned integer types the width and precision are the same, while for signed integer types the width is one
+greater than the precision.
+6.2.7 Compatible type and composite type
+1 Two types are compatible types if they are the same. Additional rules for determining whether two
+types are compatible are described in 6.7.2 for type specifiers, in 6.7.3 for type qualifiers, and in 6.7.6
+for declarators.58) Moreover, two complete structure, union, or enumerated types declared with the
+same tag are compatible if members satisfy the following requirements:
+— there shall be a one-to-one correspondence between their members such that each pair of
+corresponding members are declared with compatible types;
+— if one member of the pair is declared with an alignment specifier, the other is declared with an
+equivalent alignment specifier;
+— and, if one member of the pair is declared with a name, the other is declared with the same
+name.
+For two structures, corresponding members shall be declared in the same order. For two structures or
+unions, corresponding bit-fields shall have the same widths. For two enumerations, corresponding
+members shall have the same values; if one has a fixed underlying type, then the other shall have a
+compatible fixed underlying type. For determining type compatibility, anonymous structures and
+unions are considered a regular member of the containing structure or union type, and the type
+of an anonymous structure or union is considered compatible to the type of another anonymous
+structure or union, respectively, if their members fulfill the above requirements.
+Furthermore, two structure, union, or enumerated types declared in separate translation units are
+compatible in the following cases:
+— both are declared without tags and they fulfill the requirements above;
+— both have the same tag and are completed somewhere in their respective translation units and
+they fulfill the requirements above;
+— both have the same tag and at least one of the two types is not completed in its translation unit.
+58)Two types need not be identical to be compatible.
+42 Language § 6.2.7
+
+===== PAGE 10 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Otherwise, the structure, union, or enumerated types are incompatible.59)
+2 All declarations that refer to the same object or function shall have compatible type; otherwise, the
+behavior is undefined.
+3 A composite type can be constructed from two types that are compatible; it is a type that is compatible
+with both of the two types and satisfies the following conditions:
+— If both types are array types, the following rules are applied:
+• If one type is an array of known constant size, the composite type is an array of that size.
+• Otherwise, if one type is a variable length array whose size is specified by an expression
+that is not evaluated, the behavior is undefined.
+• Otherwise, if one type is a variable length array whose size is specified, the composite
+type is a variable length array of that size.
+• Otherwise, if one type is a variable length array of unspecified size, the composite type is
+a variable length array of unspecified size.
+• Otherwise, both types are arrays of unknown size and the composite type is an array of
+unknown size.
+The element type of the composite type is the composite type of the two element types.
+— If both types are function types, the type of each parameter in the composite parameter type
+list is the composite type of the corresponding parameters.
+— If one of the types has a standard attribute, the composite type also has that attribute.
+These rules apply recursively to the types from which the two types are derived.
+4 For an identifier with internal or external linkage declared in a scope in which a prior declaration of
+that identifier is visible60), if the prior declaration specifies internal or external linkage, the type of
+the identifier at the later declaration becomes the composite type.
+5 EXAMPLE Given the following two file scope declarations:
+int f(int (*)(char *), double (*)[3]);
+int f(int (*)(char *), double (*)[]);
+The resulting composite type for the function is:
+int f(int (*)(char *), double (*)[3]);
+Forward references: array declarators (6.7.6.2).
+6.2.8 Alignment of objects
+1 Complete object types have alignment requirements which place restrictions on the addresses at
+which objects of that type may be allocated. An alignment is an implementation-defined integer
+value representing the number of bytes between successive addresses at which a given object can be
+allocated. An object type imposes an alignment requirement on every object of that type: stricter
+alignment can be requested using the alignas keyword.
+2 A fundamental alignment is a valid alignment less than or equal to alignof(max_align_t). Funda-
+mental alignments shall be supported by the implementation for objects of all storage durations.
+The alignment requirements of the following types shall be fundamental alignments:
+— all atomic, qualified, or unqualified basic types;
+59)A structure, union, or enumerated type without a tag or an incomplete structure, union or enumerated type is not
+compatible with any other structure, union or enum type declared in the same translation unit.
+60)As specified in 6.2.1, the later declaration might hide the prior declaration.
+§ 6.2.8 Language 43
+
+===== PAGE 11 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+— all atomic, qualified, or unqualified enumerated types;
+— all atomic, qualified, or unqualified pointer types;
+— all array types whose element type has a fundamental alignment requirement;
+— all types specified in Clause 7 as complete object types;
+— all structure or union types whose elements have types with fundamental alignment require-
+ments and none of whose elements have an alignment specifier specifying an alignment that is
+not a fundamental alignment.
+3 An extended alignment is represented by an alignment greater than alignof(max_align_t). It is
+implementation-defined whether any extended alignments are supported and the storage durations
+for which they are supported. A type having an extended alignment requirement is an over-aligned
+type.61)
+4 Alignments are represented as values of the typesize_t. Valid alignments include only fundamental
+alignments, plus an additional implementation-defined set of values, which may be empty. Every
+valid alignment value shall be a nonnegative integral power of two.
+5 Alignments have an order from weaker to stronger or stricter alignments. Stricter alignments have
+larger alignment values. An address that satisfies an alignment requirement also satisfies any weaker
+valid alignment requirement.
+6 The alignment requirement of a complete type can be queried using an alignof expression. The
+types char, signed char , and unsigned char shall have the weakest alignment requirement.
+7 Comparing alignments is meaningful and provides the obvious results:
+— Two alignments are equal when their numeric values are equal.
+— Two alignments are different when their numeric values are not equal.
+— When an alignment is larger than another it represents a stricter alignment.
+6.2.9 Encodings
+1 The literal encoding is an implementation-defined mapping of the characters of the execution character
+set to the values in a character constant (6.4.4.4) or string literal (6.4.5). It shall support a mapping
+from all the basic execution character set values into the implementation-defined encoding. It may
+contain multibyte character sequences (5.2.1.1).
+2 The wide literal encoding is an implementation-defined mapping of the characters of the execution
+character set to the values in a wchar_t character constant (6.4.4.4) or a wchar_t string literal (6.4.5).
+It shall support a mapping from all the basic execution character set values into the implementation-
+defined encoding. The mapping shall produce values identical to the literal encoding for all the basic
+execution character set values if an implementation does not define __STDC_MB_MIGHT_NEQ_WC__.
+One or more values may map to one or more values of the extended execution character set.
+6.3 Conversions
+1 Several operators convert operand values from one type to another automatically. This subclause
+specifies the result required from such an implicit conversion, as well as those that result from a cast
+operation (an explicit conversion). The list in 6.3.1.8 summarizes the conversions performed by most
+ordinary operators; it is supplemented as required by the discussion of each operator in 6.5.
+2 Unless explicitly stated otherwise, conversion of an operand value to a compatible type causes no
+change to the value or the representation.
+Forward references: cast operators (6.5.4).
+61)Every over-aligned type is, or contains, a structure or union type with a member to which an extended alignment has
+been applied.
+44 Language § 6.3
+
+===== PAGE 12 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+6.3.1 Arithmetic operands
+6.3.1.1 Boolean, characters, and integers
+1 Every integer type has an integer conversion rank defined as follows:
+— No two signed integer types shall have the same rank, even if they have the same representa-
+tion.
+— The rank of a signed integer type shall be greater than the rank of any signed integer type with
+less precision.
+— The rank of long long int shall be greater than the rank of long int , which shall be greater
+than the rank of int, which shall be greater than the rank of short int , which shall be greater
+than the rank of signed char .
+— The rank of a bit-precise signed integer type shall be greater than the rank of any standard
+integer type with less width or any bit-precise integer type with less width.
+— The rank of any unsigned integer type shall equal the rank of the corresponding signed integer
+type, if any.
+— The rank of any standard integer type shall be greater than the rank of any extended integer
+type with the same width or bit-precise integer type with the same width.
+— The rank of any bit-precise integer type relative to an extended integer type of the same width
+is implementation-defined.
+— The rank of char shall equal the rank of signed char and unsigned char .
+— The rank of bool shall be less than the rank of all other standard integer types.
+— The rank of any enumerated type shall equal the rank of the compatible integer type (see
+6.7.2.2).
+— The rank of any extended signed integer type relative to another extended signed integer
+type with the same precision is implementation-defined, but still subject to the other rules for
+determining the integer conversion rank.
+— For all integer types T1, T2, and T3, if T1 has greater rank than T2 and T2 has greater rank than
+T3, then T1 has greater rank than T3.
+2 The following may be used in an expression wherever an int or unsigned int may be used:
+— An object or expression with an integer type (other than int or unsigned int ) whose integer
+conversion rank is less than or equal to the rank of int and unsigned int .
+— A bit-field of type bool, int, signed int , or unsigned int .
+The value from a bit-field of a bit-precise integer type is converted to the corresponding bit-precise
+integer type. If the original type is not a bit-precise integer type (6.2.5): if an int can represent all
+values of the original type (as restricted by the width, for a bit-field), the value is converted to an
+int62); otherwise, it is converted to an unsigned int . These are called the integer promotions63). All
+other types are unchanged by the integer promotions.
+3 The integer promotions preserve value including sign. As discussed earlier, whether a "plain" char
+can hold negative values is implementation-defined.
+Forward references: enumeration specifiers (6.7.2.2), structure and union specifiers (6.7.2.1).
+62)E.g., unsigned _BitInt(7): 2 is a bit-field that can hold the values 0, 1, 2, 3, and converts to unsigned _BitInt(7).
+63)The integer promotions are applied only: as part of the usual arithmetic conversions, to certain argument expressions, to
+the operands of the unary +, −, and ~ operators, and to both operands of the shift operators, as specified by their respective
+subclauses.
+§ 6.3.1.1 Language 45
+
+===== PAGE 13 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.3.1.2 Boolean type
+1 When any scalar value is converted to bool, the result is false if the value is a zero (for arithmetic
+types), null (for pointer types), or the scalar has type nullptr_t; otherwise, the result is true.
+6.3.1.3 Signed and unsigned integers
+1 When a value with integer type is converted to another integer type other than bool, if the value
+can be represented by the new type, it is unchanged.
+2 Otherwise, if the new type is unsigned, the value is converted by repeatedly adding or subtracting
+one more than the maximum value that can be represented in the new type until the value is in the
+range of the new type.64)
+3 Otherwise, the new type is signed and the value cannot be represented in it; either the result is
+implementation-defined or an implementation-defined signal is raised.
+6.3.1.4 Real floating and integer
+1 When a finite value of standard floating type is converted to an integer type other than bool, the
+fractional part is discarded (i.e., the value is truncated toward zero). If the value of the integral part
+cannot be represented by the integer type, the behavior is undefined.65)
+2 When a finite value of decimal floating type is converted to an integer type other than bool, the
+fractional part is discarded (i.e., the value is truncated toward zero). If the value of the integral part
+cannot be represented by the integer type, the "invalid" floating-point exception shall be raised and
+the result of the conversion is unspecified.
+3 When a value of integer type is converted to a standard floating type, if the value being converted
+can be represented exactly in the new type, it is unchanged. If the value being converted is in the
+range of values that can be represented but cannot be represented exactly, the result is either the
+nearest higher or nearest lower representable value, chosen in an implementation-defined manner.
+If the value being converted is outside the range of values that can be represented, the behavior is
+undefined. Results of some implicit conversions may be represented in greater range and precision
+than that required by the new type (see 6.3.1.8 and 6.8.6.4).
+4 When a value of integer type is converted to a decimal floating type, if the value being converted
+can be represented exactly in the new type, it is unchanged. If the value being converted cannot
+be represented exactly, the result shall be correctly rounded with exceptions raised as specified in
+IEC 60559.
+6.3.1.5 Real floating types
+1 When a value of real floating type is converted to a real floating type, if the value being converted
+can be represented exactly in the new type, it is unchanged.
+2 When a value of real floating type is converted to a standard floating type, if the value being
+converted is in the range of values that can be represented but cannot be represented exactly, the
+result is either the nearest higher or nearest lower representable value, chosen in an implementation-
+defined manner. If the value being converted is outside the range of values that can be represented,
+the behavior is undefined.
+3 When a value of real floating type is converted to a decimal floating type, if the value being converted
+cannot be represented exactly, the result is correctly rounded with exceptions raised as specified in
+IEC 60559.
+4 Results of some implicit conversions may be represented in greater range and precision than that
+required by the new type (see 6.3.1.8 and 6.8.6.4).
+64)The rules describe arithmetic on the mathematical value, not the value of a given type of expression.
+65)The remaindering operation performed when a value of integer type is converted to unsigned type need not be
+performed when a value of real floating type is converted to unsigned type. Thus, the range of portable real floating values is
+(−1, Utype_MAX + 1).
+46 Language § 6.3.1.5
+
+===== PAGE 14 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+6.3.1.6 Complex types
+1 When a value of complex type is converted to another complex type, both the real and imaginary
+parts follow the conversion rules for the corresponding real types.
+6.3.1.7 Real and complex
+1 When a value of real type is converted to a complex type, the real part of the complex result value is
+determined by the rules of conversion to the corresponding real type and the imaginary part of the
+complex result value is a positive zero or an unsigned zero.
+2 When a value of complex type is converted to a real type other than bool,66) the imaginary part of
+the complex value is discarded and the value of the real part is converted according to the conversion
+rules for the corresponding real type.
+6.3.1.8 Usual arithmetic conversions
+1 Many operators that expect operands of arithmetic type cause conversions and yield result types in
+a similar way. The purpose is to determine a common real type for the operands and result. For the
+specified operands, each operand is converted, without change of type domain, to a type whose
+corresponding real type is the common real type. Unless explicitly stated otherwise, the common
+real type is also the corresponding real type of the result, whose type domain is the type domain of
+the operands if they are the same, and complex otherwise. This pattern is called the usual arithmetic
+conversions:
+If one operand has decimal floating type, the other operand shall not have standard floating,
+complex, or imaginary type.
+First, if the type of either operand is _Decimal128, the other operand is converted to
+_Decimal128.
+Otherwise, if the type of either operand is _Decimal64, the other operand is converted to
+_Decimal64.
+Otherwise, if the type of either operand is _Decimal32, the other operand is converted to
+_Decimal32.
+Otherwise, if the corresponding real type of either operand is long double , the other operand
+is converted, without change of type domain, to a type whose corresponding real type is
+long double .
+Otherwise, if the corresponding real type of either operand is double, the other operand is
+converted, without change of type domain, to a type whose corresponding real type is double.
+Otherwise, if the corresponding real type of either operand is float, the other operand is
+converted, without change of type domain, to a type whose corresponding real type isfloat.67)
+Otherwise, the integer promotions are performed on both operands. Then the following rules
+are applied to the promoted operands:
+If both operands have the same type, then no further conversion is needed.
+Otherwise, if both operands have signed integer types or both have unsigned integer
+types, the operand with the type of lesser integer conversion rank is converted to the type
+of the operand with greater rank.
+Otherwise, if the operand that has unsigned integer type has rank greater or equal to
+the rank of the type of the other operand, then the operand with signed integer type is
+converted to the type of the operand with unsigned integer type.
+Otherwise, if the type of the operand with signed integer type can represent all the values
+of the type of the operand with unsigned integer type, then the operand with unsigned
+integer type is converted to the type of the operand with signed integer type.
+66)See 6.3.1.2.
+67)For example, addition of a double _Complex and a float entails just the conversion of the float operand to double
+(and yields a double _Complex result).
+§ 6.3.1.8 Language 47
+
+===== PAGE 15 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Otherwise, both operands are converted to the unsigned integer type corresponding to
+the type of the operand with signed integer type.
+2 The values of floating operands and of the results of floating expressions may be represented in
+greater range and precision than that required by the type; the types are not changed thereby.
+See 5.2.4.2.2 regarding evaluation formats.
+3 EXAMPLE 1 One consequence of _BitInt being exempt from the integer promotion rules (6.3.1) is
+that a _BitInt operand of a binary operator is not always promoted to an int or unsigned int
+as part of the usual arithmetic conversions. Instead, a lower-ranked operand is converted to the
+higher-rank operand type and the result of the operation is the higher-ranked type.
+_BitInt(2) a2 = 1;
+_BitInt(3) a3 = 2;
+_BitInt(33) a33 = 1;
+char c = 3;
+a2 * a3 / * As part of the multiplication, a2 is converted to
+_BitInt(3) and the result type is _BitInt(3). */
+a2 * c / * As part of the multiplication, c is promoted to int,
+a2 is converted to int and the result type is int. */
+a33 * c / * As part of the multiplication, c is promoted to int,
+then converted to _BitInt(33) and the result type
+is _BitInt(33). */
+void func(_BitInt(8) a1, _BitInt(24) a2) {
+/* Cast one of the operands to 32-bits to guarantee the
+result of the multiplication can contain all possible
+values. */
+_BitInt(32) a3 = a1 * (_BitInt(32))a2;
+}
+6.3.2 Other operands
+6.3.2.1 Lvalues, arrays, and function designators
+1 An lvalue is an expression (with an object type other than void) that potentially designates an
+object;68) if an lvalue does not designate an object when it is evaluated, the behavior is undefined.
+When an object is said to have a particular type, the type is specified by the lvalue used to designate
+the object. A modifiable lvalue is an lvalue that does not have array type, does not have an incomplete
+type, does not have a const-qualified type, and if it is a structure or union, does not have any
+member (including, recursively, any member or element of all contained aggregates or unions) with
+a const-qualified type.
+2 Except when it is the operand of the sizeof operator, or the typeof operators, the unary & operator,
+the ++ operator, the -- operator, or the left operand of the . operator or an assignment operator, an
+lvalue that does not have array type is converted to the value stored in the designated object (and is
+no longer an lvalue); this is called lvalue conversion. If the lvalue has qualified type, the value has the
+unqualified version of the type of the lvalue; additionally, if the lvalue has atomic type, the value has
+the non-atomic version of the type of the lvalue; otherwise, the value has the type of the lvalue. If the
+lvalue has an incomplete type and does not have array type, the behavior is undefined. If the lvalue
+designates an object of automatic storage duration that could have been declared with the register
+storage class (never had its address taken), and that object is uninitialized (not declared with an
+initializer and no assignment to it has been performed prior to use), the behavior is undefined.
+3 Except when it is the operand of the sizeof operator, or typeof operators, or the unary & operator,
+68)The name "lvalue" comes originally from the assignment expression E1 = E2 , in which the left operand E1 is required to
+be a (modifiable) lvalue. It is perhaps better considered as representing an object "locator value". What is sometimes called
+"rvalue" is in this document described as the "value of an expression".
+An obvious example of an lvalue is an identifier of an object. As a further example, if E is a unary expression that is a
+pointer to an object, *E is an lvalue that designates the object to which E points.
+48 Language § 6.3.2.1

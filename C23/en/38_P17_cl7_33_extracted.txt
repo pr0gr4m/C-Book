@@ -1,0 +1,143 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.33 Future library directions
+1 Although grouped under individual headers, all the external names identified as reserved identifiers
+or potentially reserved identifiers in this subclause remain so regardless of which headers are
+included in the program.
+7.33.1 Complex arithmetic <complex.h>
+1 The function names
+cacospi
+casinpi
+catanpi
+ccompoundn
+ccospi
+cerfc
+cerf
+cexp10m1
+cexp10
+cexp2m1
+cexp2
+cexpm1
+clgamma
+clog10p1
+clog10
+clog1p
+clog2p1
+clog2
+clogp1
+cpown
+cpowr
+crootn
+crsqrt
+csinpi
+ctanpi
+ctgamma
+and the same names suffixed with f or l are potentially reserved identifiers and may be added to
+the declarations in the <complex.h> header.
+7.33.2 Character handling <ctype.h>
+1 Function names that begin with either is or to, and a lowercase letter are potentially reserved
+identifiers and may be added to the declarations in the <ctype.h> header.
+7.33.3 Errors <errno.h>
+1 Macros that begin with E and a digit or E and an uppercase letter may be added to the macros
+defined in the <errno.h> header by a future revision of this document or by an implementation.
+7.33.4 Floating-point environment <fenv.h>
+1 Macros that begin with FE_ and an uppercase letter may be added to the macros defined in the
+<fenv.h> header by a future revision of this document.
+7.33.5 Characteristics of floating types <float.h>
+1 Macros that begin with DBL_, DEC32_, DEC64_, DEC128_, DEC_, FLT_, or LDBL_ and an uppercase
+letter are potentially reserved identifiers and may be added to the macros defined in the <float.h>
+header.
+2 Use of the DECIMAL_DIG macro is an obsolescent feature. A similar type-specific macro, such as
+LDBL_DECIMAL_DIG, can be used instead.
+3 The use of FLT_HAS_SUBNORM, DBL_HAS_SUBNORM, and LDBL_HAS_SUBNORM macros is an obsolescent
+feature.
+7.33.6 Format conversion of integer types <inttypes.h>
+1 Macros that begin with either PRI or SCN, and either a lowercase letter or X are potentially reserved
+identifiers and may be added to the macros defined in the <inttypes.h> header.
+2 Function names that begin with str, or wcs and a lowercase letter are potentially reserved identifiers
+may be added to the declarations in the <inttypes.h> header.
+7.33.7 Localization <locale.h>
+1 Macros that begin with LC_ and an uppercase letter may be added to the macros defined in the
+<locale.h> header by a future revision of this document or by an implementation.
+7.33.8 Mathematics <math.h>
+1 Macros that begin with FP_ and an uppercase letter may be added to the macros defined in the
+<math.h> header by a future revision of this document or by an implementation.
+456 Library § 7.33.8
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+2 Macros that begin with MATH_ and an uppercase letter are potentially reserved identifiers and may
+be added to the macros in the <math.h> header.
+3 Function names that begin with is and a lowercase letter are potentially reserved identifiers and
+may be added to the declarations in the <math.h> header.
+4 Function names that begin with cr_ are potentially reserved identifiers and may be added to the
+<math.h> header. The cr_ prefix is intended to indicate a correctly rounded version of the function.
+5 Use of the macros INFINITY, DEC_INFINITY, NAN, and DEC_NAN in <math.h> is an obsolescent
+feature. Instead, use the same macros in <float.h>.
+7.33.9 Signal handling <signal.h>
+1 Macros that begin with either SIG and an uppercase letter or SIG_ and an uppercase letter may be
+added to the macros defined in the <signal.h> header by a future revision of this document or by
+an implementation.
+7.33.10 Atomics <stdatomic.h>
+1 Macros that begin with ATOMIC_ and an uppercase letter are potentially reserved identifiers and
+may be added to the macros defined in the <stdatomic.h> header. Typedef names that begin with
+either atomic_ or memory_, and a lowercase letter are potentially reserved identifiers and may be
+added to the declarations in the <stdatomic.h> header. Enumeration constants that begin with
+memory_order_ and a lowercase letter are potentially reserved identifiers and may be added to
+the definition of the memory_order type in the <stdatomic.h> header. Function names that begin
+with atomic_ and a lowercase letter are potentially reserved identifiers and may be added to the
+declarations in the <stdatomic.h> header.
+7.33.11 Boolean type and values <stdbool.h>
+1 The macro __bool_true_false_are_defined is an obsolescent feature.
+7.33.12 Bit and byte utilities <stdbit.h>
+1 Type and function names that begin with stdc_ are potentially reserved identifiers and may be
+added to the declarations in the <stdbit.h> header.
+7.33.13 Checked Arithmetic Functions <stdckdint.h>
+1 Type and function names that begin withckd_ are potentially reserved identifiers and may be added
+to the declarations in the <stdckdint.h> header.
+7.33.14 Integer types <stdint.h>
+1 Typedef names beginning with int or uint and ending with _t are potentially reserved identifiers
+and may be added to the types defined in the <stdint.h> header. Macro names beginning with
+INT or UINT and ending with _MAX, _MIN, _WIDTH, or _C are potentially reserved identifiers and may
+be added to the macros defined in the <stdint.h> header.
+7.33.15 Input/output <stdio.h>
+1 Lowercase letters may be added to the conversion specifiers and length modifiers in fprintf and
+fscanf. Other characters may be used in extensions.
+2 The use of ungetc on a binary stream where the file position indicator is zero prior to the call is an
+obsolescent feature.
+7.33.16 General utilities <stdlib.h>
+1 Function names that begin with str or wcs and a lowercase letter are potentially reserved identifiers
+and may be added to the declarations in the <stdlib.h> header.
+2 Suppressing the macro definition of bsearch to access the actual function is an obsolescent feature.
+§ 7.33.16 Library 457
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.33.17 String handling <string.h>
+1 Function names that begin with str, mem, or wcs and a lowercase letter are potentially reserved
+identifiers and may be added to the declarations in the <string.h> header.
+2 Suppressing the macro definitions of memchr, strchr, strpbrk, strrchr, or strstr to access the
+corresponding actual function is an obsolescent feature.
+7.33.18 Date and time <time.h>
+1 Macros beginning with TIME_ and an uppercase letter may be added to the macros in the <time.h>
+header by a future revision of this document or by an implementation.
+2 The time bases TIME_MONOTONIC, TIME_ACTIVE and TIME_THREAD_ACTIVE may become mandatory
+in future versions of this standard.
+7.33.19 Threads <threads.h>
+1 Function names, type names, and enumeration constants that begin with eithercnd_, mtx_, thrd_, or
+tss_, and a lowercase letter are potentially reserved identifiers and may be added to the declarations
+in the <threads.h> header.
+7.33.20 Extended multibyte and wide character utilities <wchar.h>
+1 Function names that begin with wcs and a lowercase letter are potentially reserved identifiers and
+may be added to the declarations in the <wchar.h> header.
+2 Lowercase letters may be added to the conversion specifiers and length modifiers in fwprintf and
+fwscanf. Other characters may be used in extensions.
+3 Suppressing the macro definitions of wcschr, wcspbrk, wcsrchr, wmemchr, or wcsstr to access the
+corresponding actual function is an obsolescent feature.
+7.33.21 Wide character classification and mapping utilities <wctype.h>
+1 Function names that begin with is or to and a lowercase letter are potentially reserved identifiers
+and may be added to the declarations in the <wctype.h> header.
+458 Library § 7.33.21
+

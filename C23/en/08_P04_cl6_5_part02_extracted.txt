@@ -1,0 +1,354 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+one past the last element of the same array object, they compare equal. If the objects pointed to
+are members of the same aggregate object, pointers to structure members declared later compare
+greater than pointers to members declared earlier in the structure, and pointers to array elements
+with larger subscript values compare greater than pointers to elements of the same array with lower
+subscript values. All pointers to members of the same union object compare equal. If the expression
+P points to an element of an array object and the expression Q points to the last element of the same
+array object, the pointer expression Q+1 compares greater than P. In all other cases, the behavior is
+undefined.
+7 Each of the operators < (less than), > (greater than), <= (less than or equal to), and >= (greater than or
+equal to) shall yield 1 if the specified relation is true and 0 if it is false.120). The result has type int.
+6.5.9 Equality operators
+Syntax
+1 equality-expression:
+relational-expression
+equality-expression == relational-expression
+equality-expression != relational-expression
+Constraints
+2 One of the following shall hold:
+— both operands have arithmetic type;
+— both operands are pointers to qualified or unqualified versions of compatible types;
+— one operand is a pointer to an object type and the other is a pointer to a qualified or unqualified
+version of void;
+— both operands have type nullptr_t;
+— one operand has type nullptr_t and the other is a null pointer constant; or,
+— one operand is a pointer and the other is a null pointer constant.
+3 If either operand has decimal floating type, the other operand shall not have standard floating type,
+complex type, or imaginary type.
+Semantics
+4 The == (equal to) and != (not equal to) operators are analogous to the relational operators except for
+their lower precedence121) Each of the operators yields 1 if the specified relation is true and 0 if it is
+false. The result has type int. For any pair of operands, exactly one of the relations is true.
+5 If both of the operands have arithmetic type, the usual arithmetic conversions are performed.
+Positive zeros compare equal to negative zeros. Values of complex types are equal if and only if both
+their real parts are equal and also their imaginary parts are equal. Any two values of arithmetic
+types from different type domains are equal if and only if the results of their conversions to the
+(complex) result type determined by the usual arithmetic conversions are equal. If both operands
+have type nullptr_t or one operand has type nullptr_t and the other is a null pointer constant,
+they compare equal.
+6 Otherwise, at least one operand is a pointer. If one operand is a pointer and the other is a null
+pointer constant, the null pointer constant is converted to the type of the pointer. If one operand is a
+pointer to an object type and the other is a pointer to a qualified or unqualified version of void, the
+former is converted to the type of the latter.
+120)The expression a<b<c is not interpreted as in ordinary mathematics. As the syntax indicates, it means (a<b)<c; in other
+words, "if a is less than b, compare 1 to c; otherwise, compare 0 to c".
+121)Because of the precedences, a<b == c<d is 1 whenever a<b and c<d have the same truth-value.
+86 Language § 6.5.9
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7 Two pointers compare equal if and only if both are null pointers, both are pointers to the same object
+(including a pointer to an object and a subobject at its beginning) or function, both are pointers to
+one past the last element of the same array object, or one is a pointer to one past the end of one array
+object and the other is a pointer to the start of a different array object that happens to immediately
+follow the first array object in the address space.122)
+8 For the purposes of these operators, a pointer to an object that is not an element of an array behaves
+the same as a pointer to the first element of an array of length one with the type of the object as its
+element type.
+6.5.10 Bitwise AND operator
+Syntax
+1 AND-expression:
+equality-expression
+AND-expression & equality-expression
+Constraints
+2 Each of the operands shall have integer type.
+Semantics
+3 The usual arithmetic conversions are performed on the operands.
+4 The result of the binary & operator is the bitwise AND of the operands (that is, each bit in the result
+is set if and only if each of the corresponding bits in the converted operands is set).
+6.5.11 Bitwise exclusive OR operator
+Syntax
+1 exclusive-OR-expression:
+AND-expression
+exclusive-OR-expression ^ AND-expression
+Constraints
+2 Each of the operands shall have integer type.
+Semantics
+3 The usual arithmetic conversions are performed on the operands.
+4 The result of the ^ operator is the bitwise exclusive OR of the operands (that is, each bit in the result
+is set if and only if exactly one of the corresponding bits in the converted operands is set).
+6.5.12 Bitwise inclusive OR operator
+Syntax
+1 inclusive-OR-expression:
+exclusive-OR-expression
+inclusive-OR-expression | exclusive-OR-expression
+Constraints
+2 Each of the operands shall have integer type.
+122)Two objects can be adjacent in memory because they are adjacent elements of a larger array or adjacent members
+of a structure with no padding between them, or because the implementation chose to place them so, even though they
+are unrelated. If prior invalid pointer operations (such as accesses outside array bounds) produced undefined behavior,
+subsequent comparisons also produce undefined behavior.
+§ 6.5.12 Language 87
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Semantics
+3 The usual arithmetic conversions are performed on the operands.
+4 The result of the | operator is the bitwise inclusive OR of the operands (that is, each bit in the result
+is set if and only if at least one of the corresponding bits in the converted operands is set).
+6.5.13 Logical AND operator
+Syntax
+1 logical-AND-expression:
+inclusive-OR-expression
+logical-AND-expression && inclusive-OR-expression
+Constraints
+2 Each of the operands shall have scalar type.
+Semantics
+3 The && operator shall yield 1 if both of its operands compare unequal to 0; otherwise, it yields 0. The
+result has type int.
+4 Unlike the bitwise binary & operator, the && operator guarantees left-to-right evaluation; if the
+second operand is evaluated, there is a sequence point between the evaluations of the first and
+second operands. If the first operand compares equal to 0, the second operand is not evaluated.
+6.5.14 Logical OR operator
+Syntax
+1 logical-OR-expression:
+logical-AND-expression
+logical-OR-expression || logical-AND-expression
+Constraints
+2 Each of the operands shall have scalar type.
+Semantics
+3 The || operator shall yield 1 if either of its operands compare unequal to 0; otherwise, it yields 0.
+The result has type int.
+4 Unlike the bitwise | operator, the || operator guarantees left-to-right evaluation; if the second
+operand is evaluated, there is a sequence point between the evaluations of the first and second
+operands. If the first operand compares unequal to 0, the second operand is not evaluated.
+6.5.15 Conditional operator
+Syntax
+1 conditional-expression:
+logical-OR-expression
+logical-OR-expression ? expression : conditional-expression
+Constraints
+2 The first operand shall have scalar type.
+3 One of the following shall hold for the second and third operands123):
+— both operands have arithmetic type;
+123)If a second or third operand of type nullptr_t is used that is not a null pointer constant and the other operand is not a
+pointer or does not have type nullptr_t itself, a constraint is violated even if that other operand is a null pointer constant
+such as 0.
+88 Language § 6.5.15
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+— both operands have the same structure or union type;
+— both operands have void type;
+— both operands are pointers to qualified or unqualified versions of compatible types;
+— both operands have nullptr_t type;
+— one operand is a pointer and the other is a null pointer constant or has type nullptr_t; or
+— one operand is a pointer to an object type and the other is a pointer to a qualified or unqualified
+version of void.
+4 If either of the second or third operands has decimal floating type, the other operand shall not have
+standard floating type, complex type, or imaginary type.
+Semantics
+5 The first operand is evaluated; there is a sequence point between its evaluation and the evaluation
+of the second or third operand (whichever is evaluated). The second operand is evaluated only if
+the first compares unequal to 0; the third operand is evaluated only if the first compares equal to 0;
+the result is the value of the second or third operand (whichever is evaluated), converted to the type
+described below.124)
+6 If both the second and third operands have arithmetic type, the result type that would be determined
+by the usual arithmetic conversions, were they applied to those two operands, is the type of the
+result. If both the operands have structure or union type, the result has that type. If both operands
+have void type, the result has void type.
+7 If both the second and third operands are pointers, the result type is a pointer to a type qualified
+with all the type qualifiers of the types referenced by both operands; if one is a null pointer constant
+(other than a pointer) or has type nullptr_t and the other is a pointer, the result type is the pointer
+type; if both the second and third operands have nullptr_t type, the result also has that type.
+Furthermore, if both operands are pointers to compatible types or to differently qualified versions of
+compatible types, the result type is a pointer to an appropriately qualified version of the composite
+type; if one operand is a null pointer constant, the result has the type of the other operand; otherwise,
+one operand is a pointer to void or a qualified version of void, in which case the result type is a
+pointer to an appropriately qualified version of void.
+8 EXAMPLE The common type that results when the second and third operands are pointers is
+determined in two independent stages. The appropriate qualifiers, for example, do not depend on
+whether the two pointers have compatible types.
+9 Given the declarations
+const void *c_vp;
+void *vp;
+const int *c_ip;
+volatile int *v_ip;
+int *ip;
+const char *c_cp;
+the third column in the following table is the common type that is the result of a conditional
+expression in which the first two columns are the second and third operands (in either order):
+c_vp c _ip const void *
+v_ip 0 volatile int *
+c_ip v _ip const volatile int *
+vp c _cp const void *
+ip c _ip const int *
+vp ip void *
+124)A conditional expression does not yield an lvalue.
+§ 6.5.15 Language 89
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.5.16 Assignment operators
+Syntax
+1 assignment-expression:
+conditional-expression
+unary-expression assignment-operator assignment-expression
+assignment-operator: one of
+= *= /= %= += -= <<= >>= &= ^= |=
+Constraints
+2 An assignment operator shall have a modifiable lvalue as its left operand.
+Semantics
+3 An assignment operator stores a value in the object designated by the left operand. An assignment
+expression has the value of the left operand after the assignment,125) but is not an lvalue. The type of
+an assignment expression is the type the left operand would have after lvalue conversion. The side
+effect of updating the stored value of the left operand is sequenced after the value computations of
+the left and right operands. The evaluations of the operands are unsequenced.
+6.5.16.1 Simple assignment
+Constraints
+1 One of the following shall hold126):
+— the left operand has atomic, qualified, or unqualified arithmetic type, and the right operand
+has arithmetic type;
+— the left operand has an atomic, qualified, or unqualified version of a structure or union type
+compatible with the type of the right operand;
+— the left operand has atomic, qualified, or unqualified pointer type, and (considering the type
+the left operand would have after lvalue conversion) both operands are pointers to qualified
+or unqualified versions of compatible types, and the type pointed to by the left operand has all
+the qualifiers of the type pointed to by the right operand;
+— the left operand has atomic, qualified, or unqualified pointer type, and (considering the type
+the left operand would have after lvalue conversion) one operand is a pointer to an object type,
+and the other is a pointer to a qualified or unqualified version of void, and the type pointed to
+by the left operand has all the qualifiers of the type pointed to by the right operand;
+— the left operand has an atomic, qualified, or unqualified version of the nullptr_t type and
+the type of the right is nullptr_t127);
+— the left operand is an atomic, qualified, or unqualified pointer, and the type of the right
+operand is nullptr_t;
+— the left operand is an atomic, qualified, or unqualified bool, and the type of the right operand
+is nullptr_t;
+— the left operand is an atomic, qualified, or unqualified pointer, and the right operand is a null
+pointer constant; or
+— the left operand has type atomic, qualified, or unqualified bool, and the right is a pointer.
+125)The implementation is permitted to read the object to determine the value but is not required to, even when the object
+has volatile-qualified type.
+126)The asymmetric appearance of these constraints with respect to type qualifiers is due to the conversion (specified in
+6.3.2.1) that changes lvalues to "the value of the expression" and thus removes any type qualifiers that were applied to the
+type category of the expression (for example, it removes const but not volatile from the type int volatile * const).
+127)The assignment of an object of type nullptr_t with a value of another type, even if the value is a null pointer constant,
+is a constraint violation.
+90 Language § 6.5.16.1
+
+===== PAGE 6 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Semantics
+2 In simple assignment (=), the value of the right operand is converted to the type of the assignment
+expression and replaces the value stored in the object designated by the left operand. 128)
+3 If the value being stored in an object is read from another object that overlaps in any way the storage
+of the first object, then the overlap shall exactly match and the two objects shall have qualified or
+unqualified versions of a compatible type; otherwise, the behavior is undefined.
+4 EXAMPLE 1 In the program fragment
+int f(void);
+char c;
+/* ... */
+if ((c = f()) == -1)
+/* ... */
+the int value returned by the function could be truncated when stored in the char, and then
+converted back to int width prior to the comparison. In an implementation in which "plain"
+char has the same range of values as unsigned char (and char is narrower than int), the result
+of the conversion cannot be negative, so the operands of the comparison can never compare equal.
+Therefore, for full portability, the variable c would be declared as int.
+5 EXAMPLE 2 In the fragment:
+char c;
+int i;
+long l;
+l = (c = i);
+the value of i is converted to the type of the assignment expression c = i , that is, char type. The
+value of the expression enclosed in parentheses is then converted to the type of the outer assignment
+expression, that is, long int type.
+6 EXAMPLE 3 Consider the fragment:
+const char **cpp;
+char *p;
+const char c = ’A’;
+cpp = &p; // constraint violation
+*cpp = &c; // valid
+*p = 0; // valid
+The first assignment is unsafe because it would allow the following valid code to attempt to change
+the value of the const object c.
+6.5.16.2 Compound assignment
+Constraints
+1 For the operators += and -= only, either the left operand shall be an atomic, qualified, or unqualified
+pointer to a complete object type, and the right shall have integer type; or the left operand shall have
+atomic, qualified, or unqualified arithmetic type, and the right shall have arithmetic type.
+2 For the other operators, the left operand shall have atomic, qualified, or unqualified arithmetic type,
+and (considering the type the left operand would have after lvalue conversion) each operand shall
+have arithmetic type consistent with those allowed by the corresponding binary operator.
+3 If either operand has decimal floating type, the other operand shall not have standard floating type,
+complex type, or imaginary type.
+128)As described in 6.2.6.1, a store to an object with atomic type is done with memory_order_seq_cst semantics.
+§ 6.5.16.2 Language 91
+
+===== PAGE 7 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Semantics
+4 A compound assignment of the form E1 op= E2 is equivalent to the simple assignment expressionE1 =
+E1 op (E2), except that the lvalue E1 is evaluated only once, and with respect to an indeterminately
+sequenced function call, the operation of a compound assignment is a single evaluation. If E1 has an
+atomic type, compound assignment is a read-modify-write operation with memory_order_seq_cst
+memory order semantics.
+5 NOTE 1 Where a pointer to an atomic object can be formed and E1 and E2 have integer type, this is equivalent to the
+following code sequence where T1 is the type of E1 and T2 is the type of E2:
+T1 *addr = &E1;
+T2 val = (E2);
+T1 old = *addr;
+T1 new;
+do {
+new = old op val;
+} while (!atomic_compare_exchange_strong(addr, &old, new));
+with new being the result of the operation.
+If E1 or E2 has floating type, then exceptional conditions or floating-point exceptions encountered during discarded
+evaluations of new would also be discarded to satisfy the equivalence of E1 op= E2 and E1 = E1 op (E2). For example, if
+Annex F is in effect, the floating types involved have IEC 60559 binary formats, and FLT_EVAL_METHOD is 0, the equivalent
+code would be:
+#include <fenv.h>
+#pragma STDC FENV _ACCESS ON
+/* ... */
+fenv_t fenv;
+T1 *addr = &E1;
+T2 val = E2;
+T1 old = *addr;
+T1 new;
+feholdexcept(&fenv);
+for (;;) {
+new = old op val;
+if (atomic_compare_exchange_strong(addr, &old, new))
+break;
+feclearexcept(FE_ALL_EXCEPT);
+}
+feupdateenv(&fenv);
+If FLT_EVAL_METHOD is not 0, then T2 is expected to be a type with the range and precision to which E2 is evaluated to satisfy
+the equivalence.
+6.5.17 Comma operator
+Syntax
+1 expression:
+assignment-expression
+expression , assignment-expression
+Semantics
+2 The left operand of a comma operator is evaluated as a void expression; there is a sequence point
+between its evaluation and that of the right operand. Then the right operand is evaluated; the result
+has its type and value.129)
+3 EXAMPLE As indicated by the syntax, the comma operator (as described in this subclause) cannot
+appear in contexts where a comma is used to separate items in a list (such as arguments to functions
+or lists of initializers). On the other hand, it can be used within a parenthesized expression or within
+129)A comma operator does not yield an lvalue.
+92 Language § 6.5.17
+
+===== PAGE 8 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+the second expression of a conditional operator in such contexts. In the function call
+f(a, (t=3, t+2), c)
+the function has three arguments, the second of which has the value 5.
+Forward references: initialization (6.7.10).
+§ 6.5.17 Language 93

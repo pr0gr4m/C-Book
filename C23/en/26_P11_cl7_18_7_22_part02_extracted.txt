@@ -1,0 +1,81 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.22.2 Widths of specified-width integer types
+1 The following object-like macros specify the width of the types declared in <stdint.h>. Each macro
+name corresponds to a similar type name in 7.22.1.
+2 Each instance of any defined macro shall be replaced by a constant expression suitable for use in
+#if preprocessing directives. Its implementation-defined value shall be equal to or greater than
+the value given below, except where stated to be exactly the given value. An implementation shall
+define only the macros corresponding to those typedef names it actually provides.323)
+7.22.2.1 Width of exact-width integer types
+1 INTN_WIDTH exactly N
+UINTN_WIDTH exactly N
+7.22.2.2 Width of minimum-width integer types
+1 INT_LEASTN_WIDTH exactly UINT_LEASTN_WIDTH
+UINT_LEASTN_WIDTH N
+7.22.2.3 Width of fastest minimum-width integer types
+1 INT_FASTN_WIDTH exactly UINT_FASTN_WIDTH
+UINT_FASTN_WIDTH N
+7.22.2.4 Width of integer types capable of holding object pointers
+1 INTPTR_WIDTH exactly UINTPTR_WIDTH
+UINTPTR_WIDTH 16
+7.22.2.5 Width of greatest-width integer types
+1 INTMAX_WIDTH exactly UINTMAX_WIDTH
+UINTMAX_WIDTH 64
+7.22.3 Width of other integer types
+1 The following object-like macros specify the width of integer types corresponding to types defined
+in other standard headers.
+2 Each instance of these macros shall be replaced by a constant expression suitable for use in #if
+preprocessing directives. Its implementation-defined value shall be equal to or greater than the
+corresponding value given below. An implementation shall define only the macros corresponding
+to those typedef names it actually provides.324)
+7.22.3.1 Width of ptrdiff_t
+1 PTRDIFF_WIDTH 16
+7.22.3.2 Width of sig_atomic_t
+1 SIG_ATOMIC_WIDTH 8
+323)The exact-width and pointer-holding integer types are optional.
+324)A freestanding implementation need not provide all these types.
+320 Library § 7.22.3.2
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+7.22.3.3 Width of size_t
+1 SIZE_WIDTH 16
+7.22.3.4 Width of wchar_t
+1 WCHAR_WIDTH 8
+7.22.3.5 Width of wint_t
+1 WINT_WIDTH 16
+7.22.4 Macros for integer constants
+1 The following function-like macros expand to integer constants suitable for initializing objects that
+have integer types corresponding to types defined in <stdint.h>. Each macro name corresponds to
+a similar type name in 7.22.1.2 or 7.22.1.5.
+2 The argument in any instance of these macros shall be an unsuffixed integer constant (as defined in
+6.4.4.1) with a value that does not exceed the limits for the corresponding type.
+3 Each invocation of one of these macros shall expand to an integer constant expression. The type of
+the expression shall have the same type as would an expression of the corresponding type converted
+according to the integer promotions. The value of the expression shall be that of the argument. If
+the value is in the range of the type intmax_t (for a signed type) or the type uintmax_t (for an
+unsigned type), see 7.22.1.5, the expression is suitable for use in conditional expression inclusion
+preprocessing directives.
+7.22.4.1 Macros for minimum-width integer constants
+1 The macro INTN_C(value) expands to an integer constant expression corresponding to the type
+int_leastN_t. The macro UINTN_C(value) expands to an integer constant expression correspond-
+ing to the type uint_leastN_t. For example, if uint_least64_t is a name for the type unsigned
+long long int , then UINT64_C(0x123) might expand to the integer constant 0x123ULL.
+7.22.4.2 Macros for greatest-width integer constants
+1 The following macro expands to an integer constant expression having the value specified by its
+argument and the type intmax_t:
+INTMAX_C(value)
+The following macro expands to an integer constant expression having the value specified by its
+argument and the type uintmax_t:
+UINTMAX_C(value)
+7.22.5 Maximal and minimal values of integer types
+1 For all integer types for which there is a macro with suffix _WIDTH holding the width, maximum
+macros with suffix _MAX and, for all signed types, minimum macros with suffix _MIN are defined as
+by 5.2.4.2. If it is unspecified if a type is signed or unsigned and the implementation has it as an
+unsigned type, a minimum macro with extension _MIN, and value 0 of the corresponding type is
+defined.
+§ 7.22.5 Library 321
+

@@ -1,0 +1,330 @@
+
+
+===== PAGE 1 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+INTERNATIONAL STANDARD ©ISO/IEC ISO/IEC 9899: 2023
+Programming languages — C
+1. Scope
+1 This document specifies the form and establishes the interpretation of programs written in the C
+programming language.1) It specifies
+— the representation of C programs;
+— the syntax and constraints of the C language;
+— the semantic rules for interpreting C programs;
+— the representation of input data to be processed by C programs;
+— the representation of output data produced by C programs;
+— the restrictions and limits imposed by a conforming implementation of C.
+2 This document does not specify
+— the mechanism by which C programs are transformed for use by a data-processing system;
+— the mechanism by which C programs are invoked for use by a data-processing system;
+— the mechanism by which input data are transformed for use by a C program;
+— the mechanism by which output data are transformed after being produced by a C program;
+— the size or complexity of a program and its data that will exceed the capacity of any specific
+data-processing system or the capacity of a particular processor;
+— all minimal requirements of a data-processing system that is capable of supporting a conform-
+ing implementation.
+1)This document is designed to promote the portability of C programs among a variety of data-processing systems. It is
+intended for use by implementors and programmers. Annex J gives an overview of portability issues that a C program might
+encounter.
+§ 1 General 1
+
+===== PAGE 2 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+2. Normative references
+1 The following documents are referred to in the text in such a way that some or all their content
+constitutes requirements of this document. For dated references, only the edition cited applies.
+For undated references, the latest edition of the referenced document (including any amendments)
+applies.
+2 ISO/IEC 2382:2015, Information technology — Vocabulary . Available from the ISO online browsing
+platform at http://www.iso.org/obp.
+3 ISO 4217, Codes for the representation of currencies and funds.
+4 ISO 8601, Data elements and interchange formats — Information interchange — Representation of dates and
+times.
+5 ISO/IEC 10646, Information technology —Universal Coded Character Set (UCS) . Available from the
+ISO/IEC Information Technology Task Force (ITTF) web site athttp://isotc.iso.org/livelink/
+livelink/fetch/2000/2489/Ittf_Home/PubliclyAvailableStandards.htm.
+6 ISO/IEC 60559:2020, Floating-point arithmetic.
+7 ISO 80000–2, Quantities and units — Part 2: Mathematical signs and symbols to be used in the natural
+sciences and technology.
+8 ISO 80000–3, Quantities and units — Part 3: Space and time .
+9 The Unicode Consortium. Unicode Standard Annex, UAX #44, Unicode Character Database [online] .
+Edited by Ken Whistler and Laurentiu Iancu. Available at http://www.unicode.org/reports/
+tr44.
+10 The Unicode Consortium. Unicode Standard Annex, UAX #31, Unicode Character Database [online] .
+Edited by Ken Whistler and Laurentiu Iancu. Available at http://www.unicode.org/reports/
+tr31.
+11 The Unicode Consortium. The Unicode Standard, Derived Core Properties . Available at https:
+//www.unicode.org/Public/UCD/latest/ucd/DerivedCoreProperties.txt.
+2 General § 2
+
+===== PAGE 3 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+3. Terms, definitions, and symbols
+1 For the purposes of this document, the terms and definitions given in ISO/IEC 2382, ISO 80000–2,
+and the following apply.
+2 ISO and IEC maintain terminological databases for use in standardization at the following addresses:
+— ISO Online browsing platform: available at https://www.iso.org/obp
+— IEC Electropedia: available at http://www.electropedia.org/
+3 Additional terms are defined where they appear in italic type or on the left side of a syntax rule.
+Terms explicitly defined in this document are not to be presumed to refer implicitly to similar terms
+defined elsewhere.
+3.1
+1 access (verb)
+⟨execution-time action⟩ to read or modify the value of an object
+2 Note 1 to entry: Where only one of these two actions is meant, "read" or "modify" is used.
+3 Note 2 to entry: "Modify" includes the case where the new value being stored is the same as the previous value.
+4 Note 3 to entry: Expressions that are not evaluated do not access objects.
+3.2
+1 alignment
+requirement that objects of a particular type be located on storage boundaries with addresses that
+are particular multiples of a byte address
+3.3
+1 argument
+actual argument (DEPRECATED: actual parameter)
+expression in the comma-separated list bounded by the parentheses in a function call expression, or
+a sequence of preprocessing tokens in the comma-separated list bounded by the parentheses in a
+function-like macro invocation
+3.4
+1 behavior
+external appearance or action
+3.4.1
+1 implementation-defined behavior
+unspecified behavior where each implementation documents how the choice is made
+2 Note 1 to entry: J.3 gives an overview over properties of C programs that lead to implementation-defined behavior.
+3 EXAMPLE An example of implementation-defined behavior is the propagation of the high-order
+bit when a signed integer is shifted right.
+3.4.2
+1 locale-specific behavior
+behavior that depends on local conventions of nationality, culture, and language that each implemen-
+tation documents
+2 Note 1 to entry: J.4 gives an overview over properties of C programs that lead to locale-specific behavior.
+§ 3.4.2 General 3
+
+===== PAGE 4 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+3 EXAMPLE An example of locale-specific behavior is whether the islower function returns true
+for characters other than the 26 lowercase Latin letters.
+3.4.3
+1 undefined behavior
+behavior, upon use of a nonportable or erroneous program construct or of erroneous data, for which
+this document imposes no requirements
+2 Note 1 to entry: Possible undefined behavior ranges from ignoring the situation completely with unpredictable results,
+to behaving during translation or program execution in a documented manner characteristic of the environment (with or
+without the issuance of a diagnostic message), to terminating a translation or execution (with the issuance of a diagnostic
+message).
+3 Note 2 to entry: J.2 gives an overview over properties of C programs that lead to undefined behavior.
+4 EXAMPLE An example of undefined behavior is the behavior on dereferencing a null pointer.
+3.4.4
+1 unspecified behavior
+behavior, that results from the use of an unspecified value, or other behavior upon which this
+document provides two or more possibilities and imposes no further requirements on which is
+chosen in any instance
+2 Note 1 to entry: J.1 gives an overview over properties of C programs that lead to unspecified behavior.
+3 EXAMPLE An example of unspecified behavior is the order in which the arguments to a function
+are evaluated.
+3.5
+1 bit
+unit of data storage in the execution environment large enough to hold an object that can have one
+of two values
+2 Note 1 to entry: It need not be possible to express the address of each individual bit of an object.
+3.6
+1 byte
+addressable unit of data storage large enough to hold any member of the basic character set of the
+execution environment
+2 Note 1 to entry: It is possible to express the address of each individual byte of an object uniquely.
+3 Note 2 to entry: A byte is composed of a contiguous sequence of bits, the number of which is implementation-defined. The
+least significant bit is called the low-order bit; the most significant bit is called the high-order bit.
+3.7
+1 character
+⟨abstract⟩ member of a set of elements used for the organization, control, or representation of data
+3.7.1
+1 character
+single-byte character
+⟨C⟩ bit representation that fits in a byte
+3.7.2
+1 multibyte character
+sequence of one or more bytes representing a member of the extended character set of either the
+source or the execution environment
+2 Note 1 to entry: The extended character set is a superset of the basic character set.
+4 General § 3.7.2
+
+===== PAGE 5 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+3.7.3
+1 wide character
+value representable by an object of type wchar_t, capable of representing any character in the
+current locale
+3.8
+1 constraint
+restriction, either syntactic or semantic, by which the exposition of language elements is to be
+interpreted
+3.9
+1 correctly rounded result
+representation in the result format that is nearest in value, subject to the current rounding mode, to
+what the result would be given unlimited range and precision
+2 Note 1 to entry: In this document, when the words "correctly rounded" are not immediately followed by "result", this is the
+intended usage.
+3 Note 2 to entry: IEC 60559 or implementation-defined rules apply for extreme magnitude results if the result format contains
+infinity.
+3.10
+1 diagnostic message
+message belonging to an implementation-defined subset of the implementation’s message output
+3.11
+1 forward reference
+reference to a later subclause of this document that contains additional information relevant to this
+subclause
+3.12
+1 implementation
+particular set of software, running in a particular translation environment under particular con-
+trol options, that performs translation of programs for, and supports execution of functions in, a
+particular execution environment
+3.13
+1 implementation limit
+restriction imposed upon programs by the implementation
+3.14
+1 memory location
+either an object of scalar type, or a maximal sequence of adjacent bit-fields all having nonzero width
+2 Note 1 to entry: Two threads of execution can update and access separate memory locations without interfering with each
+other.
+3 Note 2 to entry: A bit-field and an adjacent non-bit-field member are in separate memory locations. The same applies to
+two bit-fields, if one is declared inside a nested structure declaration and the other is not, or if the two are separated by a
+zero-length bit-field declaration, or if they are separated by a non-bit-field member declaration. It is not safe to concurrently
+update two non-atomic bit-fields in the same structure if all members declared between them are also (nonzero-length)
+bit-fields, no matter what the sizes of those intervening bit-fields happen to be.
+4 EXAMPLE A structure declared as
+struct {
+char a;
+int b:5, c:11,:0, d:8;
+§ 3.14 General 5
+
+===== PAGE 6 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+struct { int ee:8; } e;
+}
+contains four separate memory locations: The member a, and bit-fields d and e.ee are each separate
+memory locations, and can be modified concurrently without interfering with each other. The
+bit-fields b and c together constitute the fourth memory location. The bit-fields b and c cannot be
+concurrently modified, but b and a, for example, can be.
+3.15
+1 object
+region of data storage in the execution environment, the contents of which can represent values
+2 Note 1 to entry: When referenced, an object can be interpreted as having a particular type; see 6.3.2.1.
+3.16
+1 parameter
+formal parameter
+DEPRECATED: formal argument
+object declared as part of a function declaration or definition that acquires a value on entry to the
+function, or an identifier from the comma-separated list bounded by the parentheses immediately
+following the macro name in a function-like macro definition
+3.17
+1 recommended practice
+specification that is strongly recommended as being in keeping with the intent of the standard, but
+that might be impractical for some implementations
+3.18
+1 runtime-constraint
+requirement on a program when calling a library function
+2 Note 1 to entry: Despite the similar terms, a runtime-constraint is not a kind of constraint as defined by 3.8, and need not be
+diagnosed at translation time.
+3 Note 2 to entry: Implementations that support the extensions in Annex K are required to verify that the runtime-constraints
+for a library function are not violated by the program; see K.3.1.4.
+4 Note 3 to entry: Implementations that support Annex L are permitted to invoke a runtime-constraint handler when they
+perform a trap.
+3.19
+1 value
+precise meaning of the contents of an object when interpreted as having a specific type
+3.19.1
+1 implementation-defined value
+unspecified value where each implementation documents how the choice is made
+3.19.2
+1 indeterminate representation
+object representation that either represents an unspecified value or is a non-value representation
+3.19.3
+1 unspecified value
+valid value of the relevant type where this document imposes no requirements on which value is
+6 General § 3.19.3
+
+===== PAGE 7 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+chosen in any instance
+3.19.4
+1 non-value representation
+an object representation that does not represent a value of the object type
+3.19.5
+1 perform a trap
+interrupt execution of the program such that no further operations are performed2)
+2 Note 1 to entry: Implementations that support Annex L are permitted to invoke a runtime-constraint handler when they
+perform a trap.
+3.20
+1 ⌈x⌉
+ceiling of x
+the least integer greater than or equal to x
+2 EXAMPLE ⌈2.4⌉ is 3, ⌈−2.4⌉ is −2.
+3.21
+1 ⌊x⌋
+floor of x
+the greatest integer less than or equal to x
+2 EXAMPLE ⌊2.4⌋ is 2, ⌊−2.4⌋ is −3.
+3.22
+1 wraparound
+the process by which a value is reduced modulo 2N , where N is the width of the resulting type
+2)Note that fetching a non-value representation might perform a trap but is not required to (see 6.2.6.1).
+§ 3.22 General 7
+
+===== PAGE 8 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+4. Conformance
+1 In this document, "shall" is to be interpreted as a requirement on an implementation or on a program;
+conversely, "shall not" is to be interpreted as a prohibition.
+2 If a "shall" or "shall not" requirement that appears outside of a constraint or runtime-constraint is
+violated, the behavior is undefined. Undefined behavior is otherwise indicated in this document by
+the words "undefined behavior" or by the omission of any explicit definition of behavior. There is
+no difference in emphasis among these three; they all describe "behavior that is undefined".
+3 A program that is correct in all other aspects, operating on correct data, containing unspecified
+behavior shall be a correct program and act in accordance with 5.1.2.3.
+4 The implementation shall not successfully translate a preprocessing translation unit containing a
+#error preprocessing directive unless it is part of a group skipped by conditional inclusion.
+5 A strictly conforming program shall use only those features of the language and library specified
+in this document. 3) It shall not produce output dependent on any unspecified, undefined, or
+implementation-defined behavior, and shall not exceed any minimum implementation limit.
+6 The two forms of conforming implementation are hosted and freestanding. A conforming hosted
+implementation shall accept any strictly conforming program. A conforming freestanding implementation
+shall accept any strictly conforming program in which the use of the features specified in the library
+clause (Clause 7) is confined to the contents of the standard headers <float.h>, <iso646.h>,
+<limits.h>, <stdalign.h>, <stdarg.h>, <stdbit.h>, <stdbool.h>, <stddef.h>, <stdint.h>,
+and <stdnoreturn.h>. Additionally, a conforming freestanding implementation shall accept any
+strictly conforming program where:
+— the features specified in the header <string.h> are used, except the following functions:
+strdup, strndup, strcoll, strxfrm, strerror; and/or,
+the selected function memalignment from <stdlib.h> is used.
+A conforming implementation may have extensions (including additional library functions), pro-
+vided they do not alter the behavior of any strictly conforming program.4)
+7 The strictly conforming programs that shall be accepted by a conforming freestanding implementa-
+tion that defines __STDC_IEC_60559_BFP__ or __STDC_IEC_60559_DFP__ may also use features in
+the contents of the standard headers <fenv.h>, <math.h>, and the strto* floating-point numeric
+conversion functions (7.24.1) of the standard header <stdlib.h>, provided the program does not
+set the state of the FENV_ACCESS pragma to " ON".
+All identifiers that are reserved when <stdlib.h> is included in a hosted implementation are
+reserved when it is included in a freestanding implementation.
+8 A conforming program is one that is acceptable to a conforming implementation. 5)
+3)A strictly conforming program can use conditional features (see 6.10.9.3) provided the use is guarded by an appropriate
+conditional inclusion preprocessing directive using the related macro. For example:
+#ifdef __STDC_IEC_60559_BFP__ /* FE_UPWARD defined */
+/* ... */
+fesetround(FE_UPWARD);
+/* ... */
+#endif
+4)This implies that a conforming implementation reserves no identifiers other than those explicitly reserved in this
+document.
+5)Strictly conforming programs are intended to be maximally portable among conforming implementations. Conforming
+programs can depend upon nonportable features of a conforming implementation.
+8 General § 4
+
+===== PAGE 9 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+9 An implementation shall be accompanied by a document that defines all implementation-defined
+and locale-specific characteristics and all extensions.
+Forward references: conditional inclusion (6.10.1), error directive (6.10.6), characteristics of floating
+types <float.h> (7.7), alternative spellings <iso646.h> (7.9), sizes of integer types <limits.h>
+(7.10), alignment <stdalign.h> (7.15), variable arguments <stdarg.h> (7.16), boolean type and
+values <stdbool.h> (7.19), common definitions <stddef.h> (7.21), integer types <stdint.h> (7.22),
+<stdnoreturn.h> (7.25).
+§ 4 General 9

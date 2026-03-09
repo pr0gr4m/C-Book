@@ -1,0 +1,749 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+extended floating types are for the extended floating type itself, not for the basic format that it
+extends.
+5 If __STDC_WANT_IEC_60559_TYPES_EXT__ is defined (by the user) at the point in the code where
+<float.h> is first included, the following applies (H.8). For each interchange or extended floating
+type that the implementation provides, <float.h> shall define the associated macros in the fol-
+lowing lists. Conversely, for each such type that the implementation does not provide, <float.h>
+shall not define the associated macros in the following list, except, the implementation shall define
+the macros FLTN_DECIMAL_DIG and FLTN_DIG if it supports the IEC 60559 non-arithmetic binary
+interchange format of width N (H.2.2).
+6 The signaling NaN macros
+FLTN_SNAN
+DECN_SNAN
+FLTNX_SNAN
+DECNX_SNAN
+expand to constant expressions of types _FloatN, _DecimalN, _FloatNx, and _DecimalNx respec-
+tively, representing a signaling NaN. If an optional unary+ or − operator followed by a signaling
+NaN macro is used for initializing an object of the same type that has static or thread storage
+duration, the object is initialized with a signaling NaN value.
+7 The integer values given in the following lists shall be replaced by integer constant expressions:
+— radix of exponent representation, b (2 for binary, 10 for decimal)
+For the standard floating types, this value is implementation-defined and is specified
+by the macro FLT_RADIX. For the interchange and extended floating types there is no
+corresponding macro; the radix is an inherent property of the types.
+— The number of bits in the floating-point significand, p
+FLTN_MANT_DIG
+FLTNX_MANT_DIG
+— The number of digits in the coefficient, p
+DECN_MANT_DIG
+DECNX_MANT_DIG
+— number of decimal digits, n, such that any floating-point number with p bits can be rounded
+to a floating-point number with n decimal digits and back again without change to the value,
+⌈1 + p log10(2)⌉
+FLTN_DECIMAL_DIG
+FLTNX_DECIMAL_DIG
+— number of decimal digits, q, such that any floating-point number with q decimal digits can
+be rounded to a floating-point number with p bits and back again without a change to the q
+decimal digits, ⌊(p − 1) log10(2)⌋
+FLTN_DIG
+FLTNX_DIG
+— minimum negative integer such that the radix raised to one less than that power is a normalized
+floating-point number, emin
+554 IEC 60559 interchange and extended types § H.3
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+FLTN_MIN_EXP
+FLTNX_MIN_EXP
+DECN_MIN_EXP
+DECNX_MIN_EXP
+— minimum negative integer such that 10 raised to that power is in the range of normalized
+floating-point numbers, ⌈ log10(2)emin−1⌉
+FLTN_MIN_10_EXP
+FLTNX_MIN_10_EXP
+— maximum negative integer such that the radix raised to one less than that power is a repre-
+sentable finite floating-point number, emax
+FLTN_MAX_EXP
+FLTNX_MAX_EXP
+DECN_MAX_EXP
+DECNX_MAX_EXP
+— maximum integer such that 10 raised to that power is in the range of representable finite
+floating-point numbers, ⌊ log10((1 − 2−p)2emax)⌋
+FLTN_MAX_10_EXP
+FLTNX_MAX_10_EXP
+— maximum representable finite floating-pointer number, (1 − b−p)bemax
+FLTN_MAX
+FLTNX_MAX
+DECN_MAX
+DECNX_MAX
+— the difference between 1 and the least value greater than 1 that is representable in the given
+floating type, b1−p
+FLTN_EPSILON
+FLTNX_EPSILON
+DECN_EPSILON
+DECNX_EPSILON
+— minimum normalized positive floating-point number, bemin−1
+FLTN_MIN
+FLTNX_MIN
+DECN_MIN
+DECNX_MIN
+— minimum positive floating-point number, bemin−p
+FLTN_TRUE_MIN
+FLTNX_TRUE_MIN
+DECN_TRUE_MIN
+DECNX_TRUE_MIN
+§ H.3 IEC 60559 interchange and extended types 555
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+H.4 Conversions
+1 This subclause enhances the usual arithmetic conversions (6.3.1.8) to handle interchange and ex-
+tended floating types. It supports the IEC 60559 recommendation against allowing implicit conver-
+sions of operands to obtain a common type where the conversion is between types where neither is
+a subset of (or equivalent to) the other.
+2 This subclause also broadens the operation binding in F.3 for the IEC 60559 convertFormat operation
+to apply to IEC 60559 arithmetic and non-arithmetic formats.
+H.4.1 Real floating and integer
+1 When a finite value of interchange or extended floating type is converted to an integer type other
+than bool, the fractional part is discarded (i.e., the value is truncated toward zero). If the value of
+the integral part cannot be represented by the integer type, the "invalid" floating-point exception
+shall be raised and the result of the conversion is unspecified.
+2 When a value of integer type is converted to an interchange or extended floating type, if the value
+being converted can be represented exactly in the new type, it is unchanged. If the value being
+converted cannot be represented exactly, the result shall be correctly rounded with exceptions raised
+as specified in IEC 60559.
+H.4.2 Usual arithmetic conversions
+1 If either operand is of floating type, the common real type is determined as follows:
+— If one operand has decimal floating type, the other operand shall not have standard floating
+type, binary floating type, complex type, or imaginary type.
+— If only one operand has a floating type, the other operand is converted to the corresponding
+real type of the operand of floating type.
+— If both operands have the same corresponding real type, no further conversion is needed.
+— If both operands have floating types and neither of the sets of values of their corresponding
+real types is a subset of (or equivalent to) the other, the behavior is undefined.
+— Otherwise, if both operands are floating types and the sets of values of their corresponding
+real types are not equivalent, the operand whose set of values of its corresponding real type
+is a strict subset of the set of values of the corresponding real type of the other operand is
+converted, without change of type domain, to a type with the corresponding real type of that
+other operand.
+— Otherwise, if both operands are floating types and the sets of values of their corresponding
+real types are equivalent, then the following rules are applied:
+– If the corresponding real type of either operand is an interchange floating type, the other
+operand is converted, without change of type domain, to a type whose corresponding
+real type is that same interchange floating type.
+– Otherwise, if the corresponding real type of either operand is long double , the other
+operand is converted, without change of type domain, to a type whose corresponding
+real type is long double .
+– Otherwise, if the corresponding real type of either operand is double, the other operand
+is converted, without change of type domain, to a type whose corresponding real type is
+double464).
+– Otherwise, if the corresponding real type of either operand is _Float128x or
+_Decimal128x, the other operand is converted, without change of type domain, to a type
+whose corresponding real type is _Float128x or _Decimal128x, respectively.
+– Otherwise, if the corresponding real type of either operand is_Float64x or _Decimal64x
+, the other operand is converted, without change of type domain, to a type whose
+corresponding real type is _Float64x or _Decimal64x, respectively.
+464)All cases where float might have the same format as another type are covered above.
+556 IEC 60559 interchange and extended types § H.4.2
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+H.4.3 Arithmetic and non-arithmetic formats
+1 The operation binding in F.3 for the IEC 60559 convertFormat operation applies to IEC 60559
+arithmetic and non-arithmetic formats as follows:
+— For conversions between arithmetic formats supported by floating types (same or different
+radix) – casts and implicit conversions.
+— For same-radix conversions between non-arithmetic interchange formats – encoding-to-
+encoding conversion functions (H.11.3.2).
+— For conversions between non-arithmetic interchange formats (same or different radix) – compo-
+sitions of string-from-encoding functions (H.12.3) (converting exactly) and string-to-encoding
+functions (H.12.4).
+— For same-radix conversions from interchange formats supported by interchange floating types
+to non-arithmetic interchange formats – compositions of encode functions (H.11.3.1.1, 7.12.16.1,
+7.12.16.3) and encoding-to-encoding functions (H.11.3.2).
+— For same radix conversions from non-arithmetic interchange formats to interchange formats
+supported by interchange floating types – compositions of encoding-to-encoding conversion
+functions (H.11.3.2) and decode functions (H.11.3.1.2, 7.12.16.2, 7.12.16.4). See the example in
+H.11.3.2.1.
+— For conversions from non-arithmetic interchange formats to arithmetic formats supported
+by floating types (same or different radix) – compositions of string-from-encoding functions
+(H.12.3) (converting exactly) and numeric conversion functions strtod, etc. (7.24.1.5, 7.24.1.6).
+See the example in H.12.2.
+— For conversions from arithmetic formats supported by floating types to non-arithmetic in-
+terchange formats (same or different radix) – compositions of numeric conversion func-
+tions strfromd, etc. (7.24.1.3, 7.24.1.4) (converting exactly) and string-to-encoding functions
+(H.12.4).
+H.5 Lexical Elements
+H.5.1 Keywords
+1 This subclause expands the list of keywords (6.4.1) to also include:
+— _FloatN, where N is 16, 32, 64, or ≥ 128 and a multiple of 32
+— _Float32x
+— _Float64x
+— _Float128x
+— _DecimalN, where N is 96 or > 128 and a multiple of 32
+— _Decimal64x
+— _Decimal128x
+H.5.2 Constants
+1 This subclause specifies constants of interchange and extended floating types.
+2 This subclause expands floating-suffix (6.4.4.2) to also include: fN, FN, fNx, FNx, dN, DN, dNx, or DNx.
+3 A floating suffix dN, DN, dNx, or DNx shall not be used in a hexadecimal-floating-constant.
+4 A floating suffix shall not designate a type that the implementation does not provide.
+§ H.5.2 IEC 60559 interchange and extended types 557
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+5 If a floating constant is suffixed by fN or FN, it has type _FloatN. If suffixed by fNx or FNx, it has
+type _FloatNx. If suffixed by dN or DN, it has type _DecimalN. If suffixed by dNx or DNx, it has type
+_DecimalNx.
+6 The quantum exponent of a floating constant of decimal floating type is the same as for the result
+value of the corresponding strtodN or strtodNx function (H.12.2) for the same numeric string.
+7 NOTE 1 For N = 32, 64, and 128, the suffixes dN and DN in this subclause for constants of type _DecimalN are equivalent
+alternatives to the suffixes df, dd, dl, DF, DD, and DL in 6.4.4.2 for the same types.
+H.6 Expressions
+1 This subclause expands the specification of expressions to also cover interchange and extended
+floating types.
+2 Operators involving operands of interchange or extended floating type are evaluated according to
+the semantics of IEC 60559, including production of decimal floating-point results with the preferred
+quantum exponent as specified in IEC 60559 (see 5.2.4.2.3).
+3 For multiplicative operators (6.5.5), additive operators (6.5.6), relational operators (6.5.8), equality
+operators (6.5.9), and compound assignment operators (6.5.16.2), if either operand has decimal
+floating type, the other operand shall not have standard floating type, binary floating type, complex
+type, or imaginary type.
+4 For conditional operators (6.5.15), if the second or third operand has decimal floating type, the
+other of those operands shall not have standard floating type, binary floating type, complex type, or
+imaginary type.
+5 The equivalence of expressions noted in F.9.2 apply to expressions of binary floating types, as well
+as standard floating types.
+H.7 Declarations
+1 This subclause expands the list of type specifiers (6.7.2) to also include:
+— _FloatN, where N is 16, 32, 64, or ≥ 128 and a multiple of 32
+— _Float32x
+— _Float64x
+— _Float128x
+— _DecimalN, where N is 96 or > 128 and a multiple of 32
+— _Decimal64x
+— _Decimal128x
+2 The type specifiers _FloatN (where N is 16, 32, 64, or ≥ 128 and a multiple of 32), _Float32x,
+_Float64x, _Float128x, _DecimalN (where N is 96 or > 128 and a multiple of 32), _Decimal64x,
+and _Decimal128x shall not be used if the implementation does not support the corresponding
+types (see 6.10.9.3 and H.2).
+3 This subclause also expands the list under Constraints in 6.7.2 to also include:
+— _FloatN, where N is 16, 32, 64, or ≥ 128 and a multiple of 32
+— _Float32x
+— _Float64x
+— _Float128x
+— _DecimalN, where N is 96 or > 128 and a multiple of 32
+558 IEC 60559 interchange and extended types § H.7
+
+===== PAGE 6 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+— _Decimal64x
+— _Decimal128x
+— _FloatN _Complex, where N is 16, 32, 64, or ≥ 128 and a multiple of 32
+— _Float32x _Complex
+— _Float64x _Complex
+— _Float128x _Complex
+H.8 Identifiers in standard headers
+1 The identifiers added to library headers by this annex are defined or declared by their respective
+headers only if the macro __STDC_WANT_IEC_60559_TYPES_EXT__ is defined (by the user) at the
+point in the code where the appropriate header is first included.
+H.9 Complex arithmetic <complex.h>
+1 This subclause specifies complex functions for corresponding real types that are binary floating
+types.
+2 Each function synopsis in 7.3 specifies a family of functions including a principal function with
+one or more double complex parameters and a double complex or double return value. This
+subclause expands the synopsis to also include other functions, with the same name as the principal
+function but with fN and fNx suffixes, which are corresponding functions whose parameters and
+return values have corresponding real types _FloatN and _FloatNx.
+3 The following function prototypes are added to the synopses of the respective subclauses in 7.3.
+For each binary floating type that the implementation provides, <complex.h> shall declare the
+associated functions (see H.8). Conversely, for each such type that the implementation does not
+provide, <complex.h> shall not declare the associated functions.
+7.3.5 Trigonometric functions
+_FloatN complex cacosf N(_FloatN complex z);
+_FloatNx complex cacosf Nx(_FloatNx complex z);
+_FloatN complex casinf N(_FloatN complex z);
+_FloatNx complex casinf Nx(_FloatNx complex z);
+_FloatN complex catanf N(_FloatN complex z);
+_FloatNx complex catanf Nx(_FloatNx complex z);
+_FloatN complex ccosf N(_FloatN complex z);
+_FloatNx complex ccosf Nx(_FloatNx complex z);
+_FloatN complex csinf N(_FloatN complex z);
+_FloatNx complex csinf Nx(_FloatNx complex z);
+_FloatN complex ctanf N(_FloatN complex z);
+_FloatNx complex ctanf Nx(_FloatNx complex z);
+7.3.6 Hyperbolic functions
+_FloatN complex cacoshf N(_FloatN complex z);
+_FloatNx complex cacoshf Nx(_FloatNx complex z);
+_FloatN complex casinhf N(_FloatN complex z);
+_FloatNx complex casinhf Nx(_FloatNx complex z);
+_FloatN complex catanhf N(_FloatN complex z);
+_FloatNx complex catanhf Nx(_FloatNx complex z);
+_FloatN complex ccoshf N(_FloatN complex z);
+_FloatNx complex ccoshf Nx(_FloatNx complex z);
+_FloatN complex csinhf N(_FloatN complex z);
+_FloatNx complex csinhf Nx(_FloatNx complex z);
+_FloatN complex ctanhf N(_FloatN complex z);
+_FloatNx complex ctanhf Nx(_FloatNx complex z);
+§ H.9 IEC 60559 interchange and extended types 559
+
+===== PAGE 7 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+7.3.7 Exponential and logarithmic functions
+_FloatN complex cexpf N(_FloatN complex z);
+_FloatNx complex cexpf Nx(_FloatNx complex z);
+_FloatN complex clogf N(_FloatN complex z);
+_FloatNx complex clogf Nx(_FloatNx complex z);
+7.3.8 Power and absolute value functions
+_FloatN cabsfN(_FloatN complex z);
+_FloatNx cabsfNx(_FloatNx complex z);
+_FloatN complex cpowf N(_FloatN complex x, _FloatN complex y);
+_FloatNx complex cpowf Nx(_FloatNx complex x, _FloatNx complex y);
+_FloatN complex csqrtf N(_FloatN complex z);
+_FloatNx complex csqrtf Nx(_FloatNx complex z);
+7.3.9 Manipulation functions
+_FloatN cargfN(_FloatN complex z);
+_FloatNx cargfNx(_FloatNx complex z);
+_FloatN cimagfN(_FloatN complex z);
+_FloatNx cimagfNx(_FloatNx complex z);
+_FloatN complex CMPLXF N(_FloatN x, _FloatN y);
+_FloatNx complex CMPLXF NX(_FloatNx x, _FloatNx y);
+_FloatN complex conjf N(_FloatN complex z);
+_FloatNx complex conjf Nx(_FloatNx complex z);
+_FloatN complex cprojf N(_FloatN complex z);
+_FloatNx complex cprojf Nx(_FloatNx complex z);
+_FloatN crealfN(_FloatN complex z);
+_FloatNx crealfNx(_FloatNx complex z);
+4 For the functions listed in "future library directions" for <complex.h> (7.33.1), the possible suffixes
+are expanded to also include fN and fNx.
+H.10 Floating-point environment
+1 This subclause broadens the effects of the floating-point environment (7.6) to apply to types and
+formats specified in this annex.
+2 The same floating-point status flags are used by floating-point operations for all floating types,
+including those types introduced in this annex, and by conversions for IEC 60559 non-arithmetic
+interchange formats.
+3 Both the dynamic rounding direction mode accessed by fegetround and fesetround and the
+FENV_ROUND rounding control pragma apply to operations for binary floating types, as well as
+for standard floating types, and also to conversions for radix-2 non-arithmetic interchange for-
+mats. Likewise, both the dynamic rounding direction mode accessed by fe_dec_getround and
+fe_dec_setround and the FENV_DEC_ROUND rounding control pragmas apply to operations for all
+the decimal floating types, including those decimal floating types introduced in this annex, and to
+conversions for radix-10 non-arithmetic interchange formats.
+4 In 7.6.2, the table of functions affected by constant rounding modes for standard floating types
+applies also for binary floating types. Each <math.h> function family listed in the table indicates
+the family of functions of all standard and binary floating types (for example, the acos family
+includes acosf, acosl, acosfN, and acosfNx as well as acos). The fMencfN, strfromencfN, and
+strtoencfN functions are also affected by these constant rounding modes.
+5 In 7.6.3, in the table of functions affected by constant rounding modes for decimal floating types, each
+<math.h> function family indicates the family of functions of all decimal floating types (for example,
+the acos family includes acosdN and acosdNx). The dMencbindN, dMencdecdN, strfromencbindN,
+strfromencdecdN, strtoencbindN, and strtoencdecdN functions are also affected by these con-
+stant rounding modes.
+560 IEC 60559 interchange and extended types § H.10
+
+===== PAGE 8 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+H.11 Mathematics <math.h>
+1 This subclause specifies types, functions, and macros for interchange and extended floating types,
+generally corresponding to those specified in 7.12 and F.10.
+2 All classification macros (7.12.3) and comparison macros (7.12.17) naturally extend to handle inter-
+change and extended floating types. For comparison macros, if neither of the sets of values of the
+argument formats is a subset of (or equivalent to) the other, the behavior is undefined.
+3 This subclause also specifies encoding conversion functions that are part of support for the non-
+arithmetic interchange formats in IEC 60559 (see H.2.2).
+4 Most function synopses in 7.12 specify a family of functions including a principal function with
+one or more double parameters, a double return value, or both. The synopses are expanded to
+also include functions with the same name as the principal function but with fN, fNx, dN, and dNx
+suffixes, which are corresponding functions whose parameters, return values, or both are of types
+_FloatN, _FloatNx, _DecimalN, and _DecimalNx, respectively.
+5 For each interchange or extended floating type that the implementation provides, <math.h> shall
+define the associated types and macros and declare the associated functions (see H.8). Conversely, for
+each such type that the implementation does not provide, <math.h> shall not define the associated
+types and macros or declare the associated functions unless explicitly specified otherwise.
+6 With the types
+float_t
+double_t
+in 7.12 are included the type
+long_double_t
+and for each supported type _FloatN, the type
+_FloatN_t
+and for each supported type _DecimalN, the type
+_DecimalN_t
+These are floating types, such that:
+— each of the types has at least the range and precision of the corresponding real floating type;
+— long_double_t has at least the range and precision of double_t;
+— _FloatN_t
+has at least the range and precision of _FloatM_t if N > M ;
+— _DecimalN_t
+has at least the range and precision of _DecimalM_t if N > M .
+If FLT_RADIX is 2 and FLT_EVAL_METHOD (H.3) is nonnegative, then each of the types corresponding
+to a standard or binary floating type is the type whose range and precision are specified by
+FLT_EVAL_METHOD to be used for evaluating operations and constants of that standard or binary
+floating type. If DEC_EVAL_METHOD (H.3) is nonnegative, then each of the types corresponding to a
+decimal floating type is the type whose range and precision are specified by DEC_EVAL_METHOD to
+be used for evaluating operations and constants of that decimal floating type.
+7 EXAMPLE If the supported standard and binary floating types are
+§ H.11 IEC 60559 interchange and extended types 561
+
+===== PAGE 9 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+Type IEC 60559 format
+_Float16 binary16
+float, _Float32 binary32
+double, _Float64, _Float32x binary64
+long double , _Float64x 80-bit binary64-extended
+_Float128 binary128
+then the following tables gives the types with _t suffixes for various values for a FLT_EVAL_METHOD
+of a given value m:
+_t type/m 0 1 2 32
+_Float16_t float double long double _Float32
+float_t float double long double float
+_Float32_t _Float32 double long double _Float32
+double_t double double long double double
+_Float64_t _Float64 _Float64 long double _Float64
+long_double_t long double long double long double long double
+_Float128_t _Float128 _Float128 _Float128 _Float128
+_t type/m 64 128 33 65
+_Float16_t _Float64 _Float128 _Float32x _Float64x
+float_t _Float64 _Float128 _Float32x _Float64x
+_Float32_t _Float64 _Float128 _Float32x _Float64x
+double_t double _Float128 double _Float64x
+_Float64_t _Float64 _Float128 _Float64 _Float64x
+long_double_t long double _Float128 long double long double
+_Float128_t _Float128 _Float128 _Float128 _Float128
+H.11.1 Macros
+1 This subclause adds macros in 7.12 as follows.
+2 The macros
+HUGE_VAL_FN
+HUGE_VAL_DN
+HUGE_VAL_FNX
+HUGE_VAL_DNX
+expand to constant expressions of types _FloatN, _DecimalN, _FloatNx, and _DecimalNx, respec-
+tively, representing positive infinity.
+3 The macros
+FP_FAST_FMAFN
+FP_FAST_FMADN
+FP_FAST_FMAFNX
+FP_FAST_FMADNX
+are, respectively, _FloatN, _DecimalN, _FloatNx, and _DecimalNx analogues of FP_FAST_FMA.
+4 The macros in the following lists are interchange and extended floating type analogues of
+FP_FAST_FADD, FP_FAST_FADDL, FP_FAST_DADDL, etc.
+5 For M < N , the macros
+FP_FAST_FMADDFN
+FP_FAST_FMSUBFN
+FP_FAST_FMMULFN
+FP_FAST_FMDIVFN
+562 IEC 60559 interchange and extended types § H.11.1
+
+===== PAGE 10 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+FP_FAST_FMFMAFN
+FP_FAST_FMSQRTFN
+FP_FAST_DMADDDN
+FP_FAST_DMSUBDN
+FP_FAST_DMMULDN
+FP_FAST_DMDIVDN
+FP_FAST_DMFMADN
+FP_FAST_DMSQRTDN
+characterize the corresponding functions whose arguments are of an interchange floating type of
+width N and whose return type is an interchange floating type of width M.
+6 For M ≤ N, the macros
+FP_FAST_FMADDFNX
+FP_FAST_FMSUBFNX
+FP_FAST_FMMULFNX
+FP_FAST_FMDIVFNX
+FP_FAST_FMFMAFNX
+FP_FAST_FMSQRTFNX
+FP_FAST_DMADDDNX
+FP_FAST_DMSUBDNX
+FP_FAST_DMMULDNX
+FP_FAST_DMDIVDNX
+FP_FAST_DMFMADNX
+FP_FAST_DMSQRTDNX
+characterize the corresponding functions whose arguments are of an extended floating type that
+extends a format of width N and whose return type is an interchange floating type of width M.
+7 For M < N , the macros
+FP_FAST_FMXADDFN
+FP_FAST_FMXSUBFN
+FP_FAST_FMXMULFN
+FP_FAST_FMXDIVFN
+FP_FAST_FMXFMAFN
+FP_FAST_FMXSQRTFN
+FP_FAST_DMXADDDN
+FP_FAST_DMXSUBDN
+FP_FAST_DMXMULDN
+FP_FAST_DMXDIVDN
+FP_FAST_DMXFMADN
+FP_FAST_DMXSQRTDN
+characterize the corresponding functions whose arguments are of an interchange floating type of
+width N and whose return type is an extended floating type that extends a format of width M.
+8 For M < N , the macros
+FP_FAST_FMXADDFNX
+FP_FAST_FMXSUBFNX
+FP_FAST_FMXMULFNX
+FP_FAST_FMXDIVFNX
+FP_FAST_FMXFMAFNX
+FP_FAST_FMXSQRTFNX
+FP_FAST_DMXADDDNX
+FP_FAST_DMXSUBDNX
+FP_FAST_DMXMULDNX
+FP_FAST_DMXDIVDNX
+FP_FAST_DMXFMADNX
+FP_FAST_DMXSQRTDNX
+§ H.11.1 IEC 60559 interchange and extended types 563
+
+===== PAGE 11 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+characterize the corresponding functions whose arguments are of an extended floating type that
+extends a format of width N and whose return type is an extended floating type that extends a
+format of width M.
+H.11.2 Functions
+1 This sublause adds the following functions to the synopses of the respective subclauses in 7.12.
+7.12.4 Trigonometric functions
+_FloatN acosfN(_FloatN x);
+_FloatNx acosf Nx(_FloatNx x);
+_DecimalN acosdN(_DecimalN x);
+_DecimalNx acosd Nx(_DecimalNx x);
+_FloatN asinfN(_FloatN x);
+_FloatNx asinf Nx(_FloatNx x);
+_DecimalN asindN(_DecimalN x);
+_DecimalNx asind Nx(_DecimalNx x);
+_FloatN atanfN(_FloatN x);
+_FloatNx atanf Nx(_FloatNx x);
+_DecimalN atandN(_DecimalN x);
+_DecimalNx atand Nx(_DecimalNx x);
+_FloatN atan2fN(_FloatN y, _FloatN x);
+_FloatNx atan2f Nx(_FloatNx y, _FloatNx x);
+_DecimalN atan2dN(_DecimalN y, _DecimalN x);
+_DecimalNx atan2d Nx(_DecimalNx y, _DecimalNx x);
+_FloatN cosfN(_FloatN x);
+_FloatNx cosf Nx(_FloatNx x);
+_DecimalN cosdN(_DecimalN x);
+_DecimalNx cosd Nx(_DecimalNx x);
+_FloatN sinfN(_FloatN x);
+_FloatNx sinf Nx(_FloatNx x);
+_DecimalN sindN(_DecimalN x);
+_DecimalNx sind Nx(_DecimalNx x);
+_FloatN tanfN(_FloatN x);
+_FloatNx tanf Nx(_FloatNx x);
+_DecimalN tandN(_DecimalN x);
+_DecimalNx tand Nx(_DecimalNx x);
+_FloatN acospifN(_FloatN x);
+_FloatNx acospif Nx(_FloatNx x);
+_DecimalN acospidN(_DecimalN x);
+_DecimalNx acospid Nx(_DecimalNx x);
+_FloatN asinpifN(_FloatN x);
+_FloatNx asinpif Nx(_FloatNx x);
+_DecimalN asinpidN(_DecimalN x);
+_DecimalNx asinpid Nx(_DecimalNx x);
+_FloatN atanpifN(_FloatN x);
+_FloatNx atanpif Nx(_FloatNx x);
+_DecimalN atanpidN(_DecimalN x);
+_DecimalNx atanpid Nx(_DecimalNx x);
+_FloatN atan2pifN(_FloatN y, _FloatN x);
+_FloatNx atan2pif Nx(_FloatNx y, _FloatNx x);
+564 IEC 60559 interchange and extended types § H.11.2
+
+===== PAGE 12 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+_DecimalN atan2pidN(_DecimalN y, _DecimalN x);
+_DecimalNx atan2pid Nx(_DecimalNx y, _DecimalNx x);
+_FloatN cospifN(_FloatN x);
+_FloatNx cospif Nx(_FloatNx x);
+_DecimalN cospidN(_DecimalN x);
+_DecimalNx cospid Nx(_DecimalNx x);
+_FloatN sinpifN(_FloatN x);
+_FloatNx sinpif Nx(_FloatNx x);
+_DecimalN sinpidN(_DecimalN x);
+_DecimalNx sinpid Nx(_DecimalNx x);
+_FloatN tanpifN(_FloatN x);
+_FloatNx tanpif Nx(_FloatNx x);
+_DecimalN tanpidN(_DecimalN x);
+_DecimalNx tanpid Nx(_DecimalNx x);
+7.12.5 Hyperbolic functions
+_FloatN acoshfN(_FloatN x);
+_FloatNx acoshf Nx(_FloatNx x);
+_DecimalN acoshdN(_DecimalN x);
+_DecimalNx acoshd Nx(_DecimalNx x);
+_FloatN asinhfN(_FloatN x);
+_FloatNx asinhf Nx(_FloatNx x);
+_DecimalN asinhdN(_DecimalN x);
+_DecimalNx asinhd Nx(_DecimalNx x);
+_FloatN atanhfN(_FloatN x);
+_FloatNx atanhf Nx(_FloatNx x);
+_DecimalN atanhdN(_DecimalN x);
+_DecimalNx atanhd Nx(_DecimalNx x);
+_FloatN coshfN(_FloatN x);
+_FloatNx coshf Nx(_FloatNx x);
+_DecimalN coshdN(_DecimalN x);
+_DecimalNx coshd Nx(_DecimalNx x);
+_FloatN sinhfN(_FloatN x);
+_FloatNx sinhf Nx(_FloatNx x);
+_DecimalN sinhdN(_DecimalN x);
+_DecimalNx sinhd Nx(_DecimalNx x);
+_FloatN tanhfN(_FloatN x);
+_FloatNx tanhf Nx(_FloatNx x);
+_DecimalN tanhdN(_DecimalN x);
+_DecimalNx tanhd Nx(_DecimalNx x);
+7.12.6 Exponential and logarithmic functions
+_FloatN expfN(_FloatN x);
+_FloatNx expf Nx(_FloatNx x);
+_DecimalN expdN(_DecimalN x);
+_DecimalNx expd Nx(_DecimalNx x);
+_FloatN exp10fN(_FloatN x);
+_FloatNx exp10f Nx(_FloatNx x);
+_DecimalN exp10dN(_DecimalN x);
+_DecimalNx exp10d Nx(_DecimalNx x);
+§ H.11.2 IEC 60559 interchange and extended types 565
+
+===== PAGE 13 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+_FloatN exp10m1fN(_FloatN x);
+_FloatNx exp10m1f Nx(_FloatNx x);
+_DecimalN exp10m1dN(_DecimalN x);
+_DecimalNx exp10m1d Nx(_DecimalNx x);
+_FloatN exp2fN(_FloatN x);
+_FloatNx exp2f Nx(_FloatNx x);
+_DecimalN exp2dN(_DecimalN x);
+_DecimalNx exp2d Nx(_DecimalNx x);
+_FloatN exp2m1fN(_FloatN x);
+_FloatNx exp2m1f Nx(_FloatNx x);
+_DecimalN exp2m1dN(_DecimalN x);
+_DecimalNx exp2m1d Nx(_DecimalNx x);
+_FloatN expm1fN(_FloatN x);
+_FloatNx expm1f Nx(_FloatNx x);
+_DecimalN expm1dN(_DecimalN x);
+_DecimalNx expm1d Nx(_DecimalNx x);
+_FloatN frexpfN(_FloatN value, int *exp);
+_FloatNx frexpf Nx(_FloatNx value, int *exp);
+_DecimalN frexpdN(_DecimalN value, int *exp);
+_DecimalNx frexpd Nx(_DecimalNx value, int *exp);
+int ilogbf N(_FloatN x);
+int ilogbf Nx(_FloatNx x);
+int ilogbd N(_DecimalNx x);
+int ilogbd Nx(_DecimalNx x);
+_FloatN ldexpfN(_FloatN value, int exp );
+_FloatNx ldexpf Nx(_FloatNx value, int exp );
+_DecimalN ldexpdN(_DecimalN value, int exp );
+_DecimalNx ldexpd Nx(_DecimalNx value, int exp );
+long int llogbf N(_FloatN x);
+long int llogbf Nx(_FloatNx x);
+long int llogbd N(_DecimalN x);
+long int llogbd Nx(_DecimalNx x);
+_FloatN logfN(_FloatN x);
+_FloatNx logf Nx(_FloatNx x);
+_DecimalN logdN(_DecimalN x);
+_DecimalNx logd Nx(_DecimalNx x);
+_FloatN log10fN(_FloatN x);
+_FloatNx log10f Nx(_FloatNx x);
+_DecimalN log10dN(_DecimalN x);
+_DecimalNx log10d Nx(_DecimalNx x);
+_FloatN log10p1fN(_FloatN x);
+_FloatNx log10p1f Nx(_FloatNx x);
+_DecimalN log10p1dN(_DecimalN x);
+_DecimalNx log10p1d Nx(_DecimalNx x);
+_FloatN log1pfN(_FloatN x);
+_FloatNx log1pf Nx(_FloatNx x);
+_FloatN logp1fN(_FloatN x);
+_FloatNx logp1f Nx(_FloatNx x);
+_DecimalN log1pdN(_DecimalN x);
+566 IEC 60559 interchange and extended types § H.11.2
+
+===== PAGE 14 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+_DecimalNx log1pd Nx(_DecimalNx x);
+_DecimalN logp1dN(_DecimalN x);
+_DecimalNx logp1d Nx(_DecimalNx x);
+_FloatN log2fN(_FloatN x);
+_FloatNx log2f Nx(_FloatNx x);
+_DecimalN log2dN(_DecimalN x);
+_DecimalNx log2d Nx(_DecimalNx x);
+_FloatN log2p1fN(_FloatN x);
+_FloatNx log2p1f Nx(_FloatNx x);
+_DecimalN log2p1dN(_DecimalN x);
+_DecimalNx log2p1d Nx(_DecimalNx x);
+_FloatN logbfN(_FloatN x);
+_FloatNx logbf Nx(_FloatNx x);
+_DecimalN logbdN(_DecimalN x);
+_DecimalNx logbd Nx(_DecimalNx x);
+_FloatN modffN(_FloatN x, _FloatN *iptr);
+_FloatNx modff Nx(_FloatNx x, _FloatNx *iptr);
+_DecimalN modfdN(_DecimalN x, _DecimalN *iptr);
+_DecimalNx modfd Nx(_DecimalNx x, _DecimalNx *iptr);
+_FloatN scalbnfN(_FloatN value, int exp );
+_FloatNx scalbnf Nx(_FloatNx value, int exp );
+_DecimalN scalbndN(_DecimalN value, int exp );
+_DecimalNx scalbnd Nx(_DecimalNx value, int exp );
+_FloatN scalblnfN(_FloatN value, long int exp );
+_FloatNx scalblnf Nx(_FloatNx value, long int exp );
+_DecimalN scalblndN(_DecimalN value, long int exp );
+_DecimalNx scalblnd Nx(_DecimalNx value, long int exp );
+7.12.7 Power and absolute-value functions
+_FloatN cbrtfN(_FloatN x);
+_FloatNx cbrtf Nx(_FloatNx x);
+_DecimalN cbrtdN(_DecimalN x);
+_DecimalNx cbrtd Nx(_DecimalNx x);
+_FloatN compoundnfN(_FloatN x, long long int n);
+_FloatNx compoundnf Nx(_FloatNx x, long long int n);
+_DecimalN compoundndN(_DecimalN x, long long int n);
+_DecimalNx compoundnd Nx(_DecimalNx x, long long int n);
+_FloatN fabsfN(_FloatN x);
+_FloatNx fabsf Nx(_FloatNx x);
+_DecimalN fabsdN(_DecimalN x);
+_DecimalNx fabsd Nx(_DecimalNx x);
+_FloatN hypotfN(_FloatN x, _FloatN y);
+_FloatNx hypotf Nx(_FloatNx x, _FloatNx y);
+_DecimalN hypotdN(_DecimalN x, _DecimalN y);
+_DecimalNx hypotd Nx(_DecimalNx x, _DecimalNx y);
+_FloatN powfN(_FloatN x, _FloatN y);
+_FloatNx powf Nx(_FloatNx x, _FloatNx y);
+_DecimalN powdN(_DecimalN x, _DecimalN y);
+_DecimalNx powd Nx(_DecimalNx x, _DecimalNx y);
+§ H.11.2 IEC 60559 interchange and extended types 567
+
+===== PAGE 15 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+_FloatN pownfN(_FloatN x, long long int n);
+_FloatNx pownf Nx(_FloatNx x, long long int n);
+_DecimalN powndN(_DecimalN x, long long int n);
+_DecimalNx pownd Nx(_DecimalNx x, long long int n);
+_FloatN powrfN(_FloatN x, _FloatN y);
+_FloatNx powrf Nx(_FloatNx x, _FloatNx y);
+_DecimalN powrdN(_DecimalN x, _DecimalN y);
+_DecimalNx powrd Nx(_DecimalNx x, _DecimalNx y);
+_FloatN rootnfN(_FloatN x, long long int n);
+_FloatNx rootnf Nx(_FloatNx x, long long int n);
+_DecimalN rootndN(_DecimalN x, long long int n);
+_DecimalNx rootnd Nx(_DecimalNx x, long long int n);
+_FloatN rsqrtfN(_FloatN x);
+_FloatNx rsqrtf Nx(_FloatNx x);
+_DecimalN rsqrtdN(_DecimalN x);
+_DecimalNx rsqrtd Nx(_DecimalNx x);
+_FloatN sqrtfN(_FloatN x);
+_FloatNx sqrtf Nx(_FloatNx x);
+_DecimalN sqrtdN(_DecimalN x);
+_DecimalNx sqrtd Nx(_DecimalNx x);
+7.12.8 Error and gamma functions
+_FloatN erffN(_FloatN x);
+_FloatNx erff Nx(_FloatNx x);
+_DecimalN erfdN(_DecimalN x);
+_DecimalNx erfd Nx(_DecimalNx x);
+_FloatN erfcfN(_FloatN x);
+_FloatNx erfcf Nx(_FloatNx x);
+_DecimalN erfcdN(_DecimalN x);
+_DecimalNx erfcd Nx(_DecimalNx x);
+_FloatN lgammafN(_FloatN x);
+_FloatNx lgammaf Nx(_FloatNx x);
+_DecimalN lgammadN(_DecimalN x);
+_DecimalNx lgammad Nx(_DecimalNx x);
+_FloatN tgammafN(_FloatN x);
+_FloatNx tgammaf Nx(_FloatNx x);
+_DecimalN tgammadN(_DecimalN x);
+_DecimalNx tgammad Nx(_DecimalNx x);
+7.12.9 Nearest integer functions
+_FloatN ceilfN(_FloatN x);
+_FloatNx ceilf Nx(_FloatNx x);
+_DecimalN ceildN(_DecimalN x);
+_DecimalNx ceild Nx(_DecimalNx x);
+_FloatN floorfN(_FloatN x);
+_FloatNx floorf Nx(_FloatNx x);
+_DecimalN floordN(_DecimalN x);
+_DecimalNx floord Nx(_DecimalNx x);
+_FloatN nearbyintfN(_FloatN x);
+_FloatNx nearbyintf Nx(_FloatNx x);
+568 IEC 60559 interchange and extended types § H.11.2
+

@@ -1,0 +1,612 @@
+
+
+===== PAGE 1 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+#ifndef SHADER_TARGET
+#define SHADER_TARGET "edith-impl.glsl"
+#endif
+extern char * null_term_shader_data;
+void fill_in_data () {
+const char internal_data[] = {
+#embed SHADER_TARGET \
+suffix(, 0) \
+if_empty(0)
+};
+strcpy(null_term_shader_data, internal _data);
+}
+4 EXAMPLE 3 This resource is considered empty due to the limit(0) embed parameter, meaning
+an if_empty expression replaces the directive as specified above. A constraint is still violated if the
+search for the resource is unsuccessful.
+int main () {
+return
+#embed <infinite-resource> limit(0) if_empty(45540)
+;
+}
+becomes:
+int main () {
+return 45540;
+}
+6.10.4 Macro replacement
+Constraints
+1 Two replacement lists are identical if and only if the preprocessing tokens in both have the same
+number, ordering, spelling, and white-space separation, where all white-space separations are
+considered identical.
+2 An identifier currently defined as an object-like macro shall not be redefined by another#define
+preprocessing directive unless the second definition is an object-like macro definition and the two
+replacement lists are identical. Likewise, an identifier currently defined as a function-like macro
+shall not be redefined by another #define preprocessing directive unless the second definition is a
+function-like macro definition that has the same number and spelling of parameters, and the two
+replacement lists are identical.
+3 There shall be white space between the identifier and the replacement list in the definition of an
+object-like macro.
+4 If the identifier-list in the macro definition does not end with an ellipsis, the number of arguments
+(including those arguments consisting of no preprocessing tokens) in an invocation of a function-like
+macro shall equal the number of parameters in the macro definition. Otherwise, there shall be at
+least as many arguments in the invocation as there are parameters in the macro definition (excluding
+the ...). There shall exist a ) preprocessing token that terminates the invocation.
+5 The identifiers __VA_ARGS__ and __VA_OPT__ shall occur only in the replacement-list of a function-
+like macro that uses the ellipsis notation in the parameters.
+6 A parameter identifier in a function-like macro shall be uniquely declared within its scope.
+178 Language § 6.10.4
+
+===== PAGE 2 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+Semantics
+7 The identifier immediately following the define is called the macro name. There is one name
+space for macro names. Any white-space characters preceding or following the replacement list of
+preprocessing tokens are not considered part of the replacement list for either form of macro.
+8 If a # preprocessing token, followed by an identifier, occurs lexically at the point at which a prepro-
+cessing directive could begin, the identifier is not subject to macro replacement.
+9 A preprocessing directive of the form
+# define identifier replacement-list new-line
+defines an object-like macro that causes each subsequent instance of the macro name217) to be replaced
+by the replacement list of preprocessing tokens that constitute the remainder of the directive. The
+replacement list is then rescanned for more macro names as specified below.
+10 A preprocessing directive of the form
+# define identifier lparen identifier-list opt ) replacement-list new-line
+# define identifier lparen ... ) replacement-list new-line
+# define identifier lparen identifier-list , ... ) replacement-list new-line
+defines a function-like macro with parameters, whose use is similar syntactically to a function call. The
+parameters are specified by the optional list of identifiers, whose scope extends from their declaration
+in the identifier list until the new-line character that terminates the #define preprocessing directive.
+Each subsequent instance of the function-like macro name followed by a ( as the next preprocessing
+token introduces the sequence of preprocessing tokens that is replaced by the replacement list
+in the definition (an invocation of the macro). The replaced sequence of preprocessing tokens is
+terminated by the matching ) preprocessing token, skipping intervening matched pairs of left and
+right parenthesis preprocessing tokens. Within the sequence of preprocessing tokens making up an
+invocation of a function-like macro, new-line is considered a normal white-space character.
+11 The sequence of preprocessing tokens bounded by the outside-most matching parentheses forms
+the list of arguments for the function-like macro. The individual arguments within the list are
+separated by comma preprocessing tokens, but comma preprocessing tokens between matching
+inner parentheses do not separate arguments. If there are sequences of preprocessing tokens within
+the list of arguments that would otherwise act as preprocessing directives, 218) the behavior is
+undefined.
+12 If there is a ... in the identifier-list in the macro definition, then the trailing arguments (if any),
+including any separating comma preprocessing tokens, are merged to form a single item: thevariable
+arguments. The number of arguments so combined is such that, following merger, the number of
+arguments is one more than the number of parameters in the macro definition (excluding the ...),
+except that if there are as many arguments as named parameters, the macro invocation behaves as if
+a comma token has been appended to the argument list such that variable arguments are formed
+that contain no pp-tokens.
+6.10.4.1 Argument substitution
+Syntax
+1 va-opt-replacement:
+__VA_OPT__ ( pp-tokensopt )
+Description
+2 Argument substitution is a process during macro expansion in which identifiers corresponding to
+the parameters of the macro definition and the special constructs __VA_ARGS__ and __VA_OPT__
+are replaced with token sequences from the arguments of the macro invocation and possibly of the
+217)Since, by macro-replacement time, all character constants and string literals are preprocessing tokens, not sequences
+possibly containing identifier-like subsequences (see 5.1.1.2, translation phases), they are never scanned for macro names or
+parameters.
+218)Despite the name, a non-directive is a preprocessing directive.
+§ 6.10.4.1 Language 179
+
+===== PAGE 3 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+argument of the feature __VA_OPT__. The latter process allows to control a substitute token sequence
+that is only expanded if the argument list that corresponds to a trailing ... of the parameter list is
+present and has a non-empty substitution.
+Constraints
+3 The identifier __VA_OPT__ shall always occur as part of the preprocessing token sequence va-opt-
+replacement; its closing ) is determined by skipping intervening pairs of matching left and right
+parentheses in its pp-tokens. The pp-tokens of a va-opt-replacement shall not contain __VA_OPT__.
+The pp-tokens shall form a valid replacement list for the current function-like macro.
+Semantics
+4 After the arguments for the invocation of a function-like macro have been identified, argument
+substitution takes place. A va-opt-replacement is treated as if it were a parameter. For each parameter
+in the replacement list that is neither preceded by a # or ## preprocessing token nor followed by a
+## preprocessing token, the preprocessing tokens naming the parameter are replaced by a token
+sequence determined as follows:
+— If the parameter is of the form va-opt-replacement, the replacement preprocessing tokens are
+the preprocessing token sequence for the corresponding argument, as specified below.
+— Otherwise, the replacement preprocessing tokens are the preprocessing tokens of the corre-
+sponding argument after all macros contained therein have been expanded. The argument’s
+preprocessing tokens are completely macro replaced before being substituted as if they formed
+the rest of the preprocessing file with no other preprocessing tokens being available.
+5 EXAMPLE 1
+#define LPAREN() (
+#define G(Q) 42
+#define F(R, X, ...) __VA_OPT__(G R X) )
+int x = F(LPAREN(), 0, <:-); // replaced by int x = 42;
+6 An identifier __VA_ARGS__ that occurs in the replacement list is treated as if it were a parameter,
+and the variable arguments form the preprocessing tokens used to replace it.
+7 The preprocessing token sequence for the corresponding argument of a va-opt-replacement is
+defined as follows. If a (hypothetical) substitution of __VA_ARGS__ as neither an operand of # nor
+## consists of no preprocessing tokens, the argument consists of a single placemarker preprocessing
+token (6.10.4.3, 6.10.4.4). Otherwise, the argument consists of the results of the expansion of the
+contained pp-tokens as the replacement list of the current function-like macro before removal of
+placemarker tokens, rescanning, and further replacement.
+8 NOTE 1 The placemarker tokens are removed before stringization (6.10.4.2), and can be removed by rescanning and further
+replacement (6.10.4.4).
+9 EXAMPLE 2
+#define F(...) f(0 __VA_OPT__(,) __VA_ARGS__)
+#define G(X, ...) f(0, X __VA_OPT__(,) __VA_ARGS__)
+#define SDEF(sname, ...) S sname __VA_OPT__(= { __VA_ARGS__ })
+#define EMP
+F(a, b, c) // replaced by f(0, a, b, c)
+F() // replaced by f(0)
+F(EMP) // replaced by f(0)
+G(a, b, c) // replaced by f(0, a, b, c)
+G(a, ) // replaced by f(0, a)
+G(a) // replaced by f(0, a)
+SDEF(foo); // replaced by S foo;
+180 Language § 6.10.4.1
+
+===== PAGE 4 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+SDEF(bar, 1, 2); // replaced by S bar = { 1, 2 };
+#define H1(X, ...) X __VA_OPT__(##) __VA_ARGS__
+// error: ## on line above
+// may not appear at the beginning of a replacement
+// list (6.10.4.3)
+#define H2(X, Y, ...) __VA_OPT__(X ## Y,) __VA_ARGS__
+H2(a, b, c, d) // replaced by ab, c, d
+#define H3(X, ...) # __VA_OPT__(X##X X ##X)
+H3(, 0) // replaced by ""
+#define H4(X, ...) __VA_OPT__(a X ## X) ## b
+H4(, 1) // replaced by a b
+#define H5A(...) __VA_OPT__()/**/__VA_OPT__()
+#define H5B(X) a ## X ## b
+#define H5C(X) H5B(X)
+H5C(H5A()) // replaced by ab
+6.10.4.2 The # operator
+Constraints
+1 Each # preprocessing token in the replacement list for a function-like macro shall be followed by a
+parameter as the next preprocessing token in the replacement list.
+Semantics
+2 If, in the replacement list, a parameter is immediately preceded by a # preprocessing token, both
+are replaced by a single character string literal preprocessing token that contains the spelling of the
+preprocessing token sequence for the corresponding argument (excluding placemarker tokens). Let
+the stringizing argument be the preprocessing token sequence for the corresponding argument with
+placemarker tokens removed. Each occurrence of white space between the stringizing argument’s
+preprocessing tokens becomes a single space character in the character string literal. White space
+before the first preprocessing token and after the last preprocessing token composing the stringizing
+argument is deleted. Otherwise, the original spelling of each preprocessing token in the stringizing
+argument is retained in the character string literal, except for special handling for producing the
+spelling of string literals and character constants: a \ character is inserted before each " and \
+character of a character constant or string literal (including the delimiting " characters), except that
+it is implementation-defined whether a \ character is inserted before the \ character beginning a
+universal character name. If the replacement that results is not a valid character string literal, the
+behavior is undefined. The character string literal corresponding to an empty stringizing argument
+is "". The order of evaluation of # and ## operators is unspecified.
+6.10.4.3 The ## operator
+Constraints
+1 A ## preprocessing token shall not occur at the beginning or at the end of a replacement list for
+either form of macro definition.
+Semantics
+2 If, in the replacement list of a function-like macro, a parameter is immediately preceded or followed
+by a ## preprocessing token, the parameter is replaced by the corresponding argument’s preprocess-
+ing token sequence; however, if an argument consists of no preprocessing tokens, the parameter is
+replaced by a placemarker preprocessing token instead.219)
+3 For both object-like and function-like macro invocations, before the replacement list is reexamined
+219)Placemarker preprocessing tokens do not appear in the syntax because they are temporary entities that exist only within
+translation phase 4.
+§ 6.10.4.3 Language 181
+
+===== PAGE 5 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+for more macro names to replace, each instance of a ## preprocessing token in the replacement list
+(not from an argument) is deleted and the preceding preprocessing token is concatenated with the
+following preprocessing token. Placemarker preprocessing tokens are handled specially: concatena-
+tion of two placemarkers results in a single placemarker preprocessing token, and concatenation
+of a placemarker with a non-placemarker preprocessing token results in the non-placemarker pre-
+processing token. If the result is not a valid preprocessing token, the behavior is undefined. The
+resulting token is available for further macro replacement. The order of evaluation of ## operators is
+unspecified.
+4 EXAMPLE In the following fragment:
+#define hash_hash # ## #
+#define mkstr(a) # a
+#define in_between(a) mkstr(a)
+#define join(c, d) in _between(c hash _hash d)
+char p[] = join(x, y); // equivalent to
+// char p[] = "x ## y";
+The expansion produces, at various stages:
+join(x, y)
+in_between(x hash _hash y)
+in_between(x ## y)
+mkstr(x ## y)
+"x ## y"
+In other words, expanding hash_hash produces a new token, consisting of two adjacent sharp signs,
+but this new token is not the ## operator.
+6.10.4.4 Rescanning and further replacement
+1 After all parameters in the replacement list have been substituted and # and ## processing has
+taken place, all placemarker preprocessing tokens are removed. The resulting preprocessing token
+sequence is then rescanned, along with all subsequent preprocessing tokens of the source file, for
+more macro names to replace.
+2 If the name of the macro being replaced is found during this scan of the replacement list (not
+including the rest of the source file’s preprocessing tokens), it is not replaced. Furthermore, if any
+nested replacements encounter the name of the macro being replaced, it is not replaced. These
+nonreplaced macro name preprocessing tokens are no longer available for further replacement even
+if they are later (re)examined in contexts in which that macro name preprocessing token would
+otherwise have been replaced.
+3 The resulting completely macro-replaced preprocessing token sequence is not processed as a prepro-
+cessing directive even if it resembles one, but all pragma unary operator expressions within it are
+then processed as specified in 6.10.10 below.
+4 EXAMPLE There are cases where it is not clear whether a replacement is nested or not. For example,
+given the following macro definitions:
+#define f(a) a *g
+#define g(a) f(a)
+the invocation
+f(2)(9)
+182 Language § 6.10.4.4
+
+===== PAGE 6 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+could expand to either
+2*f(9)
+or
+2*9*g
+Strictly conforming programs are not permitted to depend on such unspecified behavior.
+6.10.4.5 Scope of macro definitions
+1 A macro definition lasts (independent of block structure) until a corresponding #undef directive is
+encountered or (if none is encountered) until the end of the preprocessing translation unit. Macro
+definitions have no significance after translation phase 4.
+2 A preprocessing directive of the form
+# undef identifier new-line
+causes the specified identifier no longer to be defined as a macro name. It is ignored if the specified
+identifier is not currently defined as a macro name.
+3 EXAMPLE 1 The simplest use of this facility is to define a "manifest constant", as in
+#define TABSIZE 100
+int table[TABSIZE];
+4 EXAMPLE 2 The following defines a function-like macro whose value is the maximum of its
+arguments. It has the advantages of working for any compatible types of the arguments and
+of generating in-line code without the overhead of function calling. It has the disadvantages of
+evaluating one or the other of its arguments a second time (including side effects) and generating
+more code than a function if invoked several times. It also cannot have its address taken, as it has
+none.
+#define max(a, b) ((a) > (b) ? (a): (b))
+The parentheses ensure that the arguments and the resulting expression are bound properly.
+5 EXAMPLE 3 To illustrate the rules for redefinition and reexamination, the sequence
+#define x 3
+#define f(a) f(x * (a))
+#undef x
+#define x 2
+#define g f
+#define z z[0]
+#define h g(\~{ }
+#define m(a) a(w)
+#define w 0,1
+#define t(a) a
+#define p() int
+#define q(x) x
+#define r(x,y) x ## y
+#define str(x) # x
+f(y+1) + f(f(z)) % t(t(g)(0) + t)(1);
+g(x+(3,4)-w) | h 5) & m
+(f)^m(m);
+p() i[q()] = { q(1), r(2,3), r(4,), r(,5), r(,) };
+char c[2][6] = { str(hello), str() };
+§ 6.10.4.5 Language 183
+
+===== PAGE 7 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+results in
+f(2 * (y+1)) + f(2 * (f(2 * (z[0])))) % f(2 * (0)) + t(1);
+f(2 * (2+(3,4)-0,1)) | f(2 * (\~{ } 5)) & f(2 * (0,1))^m(0,1);
+int i[] = { 1, 23, 4, 5, };
+char c[2][6] = { "hello", "" };
+6 EXAMPLE 4 To illustrate the rules for creating character string literals and concatenating tokens,
+the sequence
+#define str(s) # s
+#define xstr(s) str(s)
+#define debug(s, t) printf("x" # s "= %d, x" # t "= %s", \
+x ## s, x ## t)
+#define INCFILE(n) vers ## n
+#define glue(a, b) a ## b
+#define xglue(a, b) glue(a, b)
+#define HIGHLOW "hello"
+#define LOW LOW ", world"
+debug(1, 2);
+fputs(str(strncmp("abc\0d", "abc", ’\4’) // this goes away
+== 0) str(: @\n), s);
+#include xstr(INCFILE(2).h)
+glue(HIGH, LOW);
+xglue(HIGH, LOW)
+results in
+printf("x" "1" "= %d, x" "2" "= %s", x1, x2);
+fputs(
+"strncmp(\"abc\\0d\", \"abc\", ’\\4’) == 0" ": @\n",
+s);
+#include "vers2.h" (after macro replacement, before file access)
+"hello";
+"hello" ", world"
+or, after concatenation of the character string literals,
+printf("x1= %d, x2= %s", x1, x2);
+fputs(
+"strncmp(\"abc\\0d\", \"abc\", ’\\4’) == 0: @\n",
+s);
+#include "vers2.h" (after macro replacement, before file access)
+"hello";
+"hello, world"
+Space around the # and ## tokens in the macro definition is optional.
+7 EXAMPLE 5 To illustrate the rules for placemarker preprocessing tokens, the sequence
+#define t(x,y,z) x ## y ## z
+int j[] = { t(1,2,3), t(,4,5), t(6,,7), t(8,9,),
+t(10,,), t(,11,), t(,,12), t(,,) };
+results in
+int j[] = { 123, 45, 67, 89,
+10, 11, 12, };
+8 EXAMPLE 6 To demonstrate the redefinition rules, the following sequence is valid.
+184 Language § 6.10.4.5
+
+===== PAGE 8 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+#define OBJ_LIKE (1-1)
+#define OBJ_LIKE / * white space */ (1-1) / * other */
+#define FUNC_LIKE(a) (a)
+#define FUNC_LIKE(a)( / * note the white space */ \
+a / * other stuff on this line
+*/)
+But the following redefinitions are invalid:
+#define OBJ_LIKE (0) // different token sequence
+#define OBJ_LIKE (1 - 1) // different white space
+#define FUNC_LIKE(b) (a) // different parameter usage
+#define FUNC_LIKE(b) (b) // different parameter spelling
+9 EXAMPLE 7 Finally, to show the variable argument list macro facilities:
+#define debug(...) fprintf(stderr, __VA_ARGS__)
+#define showlist(...) puts(#__VA_ARGS__)
+#define report(test, ...) ((test)? puts(#test):\
+printf(__VA_ARGS__))
+debug("Flag");
+debug("X = %d\n", x);
+showlist(The first, second, and third items.);
+report(x>y, "x is %d but y is %d", x, y);
+results in
+fprintf(stderr, "Flag");
+fprintf(stderr, "X = %d\n", x);
+puts("The first, second, and third items.");
+((x>y)?puts("x>y"):
+printf("x is %d but y is %d", x, y));
+6.10.5 Line control
+Constraints
+1 The string literal of a #line directive, if present, shall be a character string literal.
+Semantics
+2 The line number of the current source line is one greater than the number of new-line characters read
+or introduced in translation phase 1 (5.1.1.2) while processing the source file to the current token.
+3 If a preprocessing token (in particular __LINE__) spans two or more physical lines, it is unspecified
+which of those line numbers is associated with that token. If a preprocessing directive spans two or
+more physical lines, it is unspecified which of those line numbers is associated with the preprocessing
+directive. If a macro invocation spans multiple physical or logical lines, it is unspecified which of
+those line numbers is associated with that invocation. The line number of a preprocessing token is
+independent of the context (in particular, as a macro argument or in a preprocessing directive). The
+line number of a __LINE__ in a macro body is the line number of the macro invocation.
+4 A preprocessing directive of the form
+# line digit-sequence new-line
+causes the implementation to behave as if the following sequence of source lines begins with a
+source line that has a line number as specified by the digit sequence (interpreted as a decimal integer,
+ignoring any optional digit separators (6.4.4.1) in the digit sequence). The digit sequence shall not
+specify zero, nor a number greater than 2147483647.
+5 A preprocessing directive of the form
+§ 6.10.5 Language 185
+
+===== PAGE 9 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+# line digit-sequence " s-char-sequenceopt " new-line
+sets the presumed line number similarly and changes the presumed name of the source file to be the
+contents of the character string literal.
+6 A preprocessing directive of the form
+# line pp-tokens new-line
+(that does not match one of the two previous forms) is permitted. The preprocessing tokens after
+line on the directive are processed just as in normal text (each identifier currently defined as a
+macro name is replaced by its replacement list of preprocessing tokens). The directive resulting after
+all replacements shall match one of the two previous forms and is then processed as appropriate.220)
+Recommended practice
+7 The line number associated with a pp-token should be the line number of the first character of the
+pp-token. The line number associated with a preprocessing directive should be the line number of
+the line with the first # token. The line number associated with a macro invocation should be the
+line number of the first character of the macro name in the invocation.
+6.10.6 Diagnostic directives
+Semantics
+1 A preprocessing directive of either form
+# error pp-tokensopt new-line
+# warning pp-tokensopt new-line
+causes the implementation to produce a diagnostic message that includes the specified sequence of
+preprocessing tokens.
+6.10.7 Pragma directive
+Semantics
+1 A preprocessing directive of the form
+# pragma pp-tokensopt new-line
+where the preprocessing token STDC does not immediately follow pragma in the directive (prior to
+any macro replacement)221) causes the implementation to behave in an implementation-defined man-
+ner. The behavior might cause translation to fail or cause the translator or the resulting program to
+behave in a non-conforming manner. Any such pragma that is not recognized by the implementation
+is ignored.
+2 If the preprocessing token STDC does immediately follow pragma in the directive (prior to any macro
+replacement), then no macro replacement is performed on the directive, and the directive shall have
+one of the following forms222) whose meanings are described elsewhere:
+standard-pragma:
+# pragma STDC FP _CONTRACT on-off-switch
+# pragma STDC FENV _ACCESS on-off-switch
+# pragma STDC FENV _DEC_ROUND dec-direction
+# pragma STDC FENV _ROUND direction
+# pragma STDC CX _LIMITED_RANGE on-off-switch
+220)Because a new-line is explicitly included as part of the #line directive, the number of new-line characters read while
+processing to the first pp-token can be different depending on whether the implementation uses a one-pass preprocessor.
+Therefore, there are two possible values for the line number following a directive of the form #line __LINE__ new-line.
+221)An implementation is not required to perform macro replacement in pragmas, but it is permitted except for in standard
+pragmas (where STDC immediately follows pragma). If the result of macro replacement in a non-standard pragma has the
+same form as a standard pragma, the behavior is still implementation-defined; an implementation is permitted to behave as
+if it were the standard pragma, but is not required to.
+222)See "future language directions" (6.11.6).
+186 Language § 6.10.7
+
+===== PAGE 10 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+on-off-switch: one of
+ON OFF DEFAULT
+direction: one of
+FE_DOWNWARD FE _TONEAREST FE _TONEARESTFROMZERO
+FE_TOWARDZERO FE _UPWARD FE _DYNAMIC
+dec-direction: one of
+FE_DEC_DOWNWARD FE _DEC_TONEAREST FE _DEC_TONEARESTFROMZERO
+FE_DEC_TOWARDZERO FE _DEC_UPWARD FE _DEC_DYNAMIC
+Forward references: the FP_CONTRACT pragma (7.12.2), the FENV_ACCESS pragma
+(7.6.1), the FENV_DEC_ROUND pragma (7.6.3), the FENV_ROUND pragma (7.6.2), the
+CX_LIMITED_RANGE pragma (7.3.4).
+6.10.8 Null directive
+Semantics
+1 A preprocessing directive of the form
+# new-line
+has no effect.
+6.10.9 Predefined macro names
+1 The values of the predefined macros listed in the following subclauses223) (except for __FILE__ and
+__LINE__) remain constant throughout the translation unit.
+2 None of these macro names, nor the identifiers defined, __has_c_attribute, __has_include
+, or __has_embed shall be the subject of a #define or a #undef preprocessing directive. Any
+other predefined macro names: shall begin with a leading underscore followed by an uppercase
+letter; or, a second underscore; or, shall be any of the identifiers alignas, alignof, bool, false,
+static_assert, thread_local, or true.
+3 The implementation shall not predefine the macro__cplusplus, nor shall it define it in any standard
+header.
+Forward references: standard headers (7.1.2).
+6.10.9.1 Mandatory macros
+1 The following macro names shall be defined by the implementation:
+__DATE__ The date of translation of the preprocessing translation unit: a character string literal of
+the form "Mmm dd yyyy" , where the names of the months are the same as those generated
+by the asctime function, and the first character of dd is a space character if the value is
+less than 10. If the date of translation is not available, an implementation-defined valid
+date shall be supplied.
+__FILE__ The presumed name of the current source file (a character string literal).224)
+__LINE__ The presumed line number (within the current source file) of the current source line (an
+integer constant).224)
+__STDC__ The integer constant 1, intended to indicate a conforming implementation.
+__STDC_HOSTED__ The integer constant 1 if the implementation is a hosted implementation or the
+integer constant 0 if it is not.
+223)See "future language directions" (6.11.7).
+224)The presumed source file name and line number can be changed by the #line directive.
+§ 6.10.9.1 Language 187
+
+===== PAGE 11 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+__STDC_UTF_16__ The integer constant 1, intended to indicate that values of type char16_t are
+UTF–16 encoded.
+__STDC_UTF_32__ The integer constant 1, intended to indicate that values of type char32_t are
+UTF–32 encoded.
+__STDC_VERSION__ The integer constant 202311L.225)
+__TIME__ The time of translation of the preprocessing translation unit: a character string literal of
+the form "hh:mm:ss" as in the time generated by the asctime functions. If the time of
+translation is not available, an implementation-defined valid time shall be supplied.
+Forward references: the asctime functions (7.29.3.1).
+6.10.9.2 Environment macros
+1 The following macro names are conditionally defined by the implementation:
+__STDC_ISO_10646__ An integer constant of the form yyyymmL (for example, 199712L). If this
+symbol is defined, then every character in the Unicode required set, when stored in an
+object of type wchar_t, has the same value as the short identifier of that character. The
+Unicode required set consists of all the characters that are defined by ISO/IEC 10646, along
+with all amendments and technical corrigenda, as of the specified year and month. If
+some other encoding is used, the macro shall not be defined and the actual encoding
+used is implementation-defined.
+__STDC_MB_MIGHT_NEQ_WC__ The integer constant 1, intended to indicate that, in the encoding for
+wchar_t, a member of the basic character set need not have a code value equal to its
+value when used as the lone character in an integer character constant.
+Forward references: common definitions (7.21), Unicode utilities (7.30).
+6.10.9.3 Conditional feature macros
+1 The following macro names are conditionally defined by the implementation:
+__STDC_ANALYZABLE__ The integer constant 1, intended to indicate conformance to the specifica-
+tions in Annex L (Analyzability).
+__STDC_IEC_60559_BFP__ The integer constant 202311L, intended to indicate conformance to
+Annex F (IEC 60559 floating-point arithmetic) for binary floating-point arithmetic.
+__STDC_IEC_559__ The integer constant 1, intended to indicate conformance to the specifications
+in Annex F (IEC 60559 floating-point arithmetic) for binary floating-point arithmetic. Use
+of this macro is an obsolescent feature.
+__STDC_IEC_60559_DFP__ The integer constant 202311L, intended to indicate support of decimal
+floating types and conformance to Annex F (IEC 60559 floating-point arithmetic) for
+decimal floating-point arithmetic.
+__STDC_IEC_60559_COMPLEX__ The integer constant 202311L, intended to indicate conformance
+to the specifications in Annex G (IEC 60559 compatible complex arithmetic).
+__STDC_IEC_60559_TYPES__ The integer constant 202311L, intended to indicate conformance to
+the specification in Annex H (IEC 60559 interchange and extended types).
+__STDC_IEC_559_COMPLEX__ The integer constant 1, intended to indicate adherence to the specifi-
+cations in Annex G (IEC 60559 compatible complex arithmetic). Use of this macro is an
+obsolescent feature.
+225)See Annex M for the values in previous revisions. The intention is that this will remain an integer constant of type
+long int that is increased with each revision of this document.
+188 Language § 6.10.9.3
+
+===== PAGE 12 =====
+N3054 working draft — September 3, 2022 ISO/IEC 9899:2023 (E)
+__STDC_LIB_EXT1__ The integer constant 202311L, intended to indicate support for the extensions
+defined in Annex K (Bounds-checking interfaces)226).
+__STDC_NO_ATOMICS__ The integer constant 1, intended to indicate that the implementation does
+not support atomic types (including the _Atomic type qualifier) and the <stdatomic.h>
+header.
+__STDC_NO_COMPLEX__ The integer constant 1, intended to indicate that the implementation does
+not support complex types or the <complex.h> header.
+__STDC_NO_THREADS__ The integer constant 1, intended to indicate that the implementation does
+not support the <threads.h> header.
+__STDC_NO_VLA__ The integer constant 1, intended to indicate that the implementation does not
+support variable length arrays with automatic storage duration. Parameters declared
+with variable length array types are adjusted and then define objects of automatic storage
+duration with pointer types. Thus, support for such declarations is mandatory.
+2 An implementation that defines__STDC_NO_COMPLEX__ shall not define__STDC_IEC_60559_COMPLEX__
+or __STDC_IEC_559_COMPLEX__.
+6.10.10 Pragma operator
+Semantics
+1 A unary operator expression of the form:
+_Pragma ( string-literal )
+is processed as follows: The string literal is destringized by deleting any encoding prefix, deleting
+the leading and trailing double-quotes, replacing each escape sequence \" by a double-quote, and
+replacing each escape sequence \\ by a single backslash. The resulting sequence of characters
+is processed through translation phase 3 to produce preprocessing tokens that are executed as if
+they were the pp-tokens in a pragma directive. The original four preprocessing tokens in the unary
+operator expression are removed.
+2 EXAMPLE A directive of the form:
+#pragma listing on "..\listing.dir"
+can also be expressed as:
+_Pragma ("listing on \"..\\listing.dir\"")
+The latter form is processed in the same way whether it appears literally as shown, or results from
+macro replacement, as in:
+#define LISTING(x) PRAGMA(listing on #x)
+#define PRAGMA(x) _Pragma(#x)
+LISTING (..\listing.dir)
+226)The intention is that this will remain an integer constant of type long int that is increased with each revision of this
+document.
+§ 6.10.10 Language 189
+
+===== PAGE 13 =====
+ISO/IEC 9899:2023 (E) working draft — September 3, 2022 N3054
+6.11 Future language directions
+6.11.1 Floating types
+1 Future standardization may include additional floating types, including those with greater range,
+precision, or both than long double .
+6.11.2 Linkages of identifiers
+1 Declaring an identifier with internal linkage at file scope without the static storage-class specifier
+is an obsolescent feature.
+6.11.3 External names
+1 Restriction of the significance of an external name to fewer than 255 characters (considering each
+universal character name or extended source character as a single character) is an obsolescent feature
+that is a concession to existing implementations.
+6.11.4 Character escape sequences
+1 Lowercase letters as escape sequences are reserved for future standardization. Other characters may
+be used in extensions.
+6.11.5 Storage-class specifiers
+1 The placement of a storage-class specifier other than at the beginning of the declaration specifiers in
+a declaration is an obsolescent feature.
+6.11.6 Pragma directives
+1 Pragmas whose first preprocessing token is STDC are reserved for future standardization.
+6.11.7 Predefined macro names
+1 Macro names beginning with __STDC_ are reserved for future standardization.
+2 Uses of the __STDC_IEC_559__ and __STDC_IEC_559_COMPLEX__ macros are obsolescent features.
+190 Language § 6.11.7
+
